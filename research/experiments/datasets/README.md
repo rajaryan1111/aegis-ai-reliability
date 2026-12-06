@@ -1,6 +1,6 @@
 # RCAEval feasibility run · 2026-12-06
 
-**Purpose** · Validate real-case loading, schema variation and repeatable CPU baselines without installing packages or executing upstream code. The selected cases cover one system per suite. They are development examples. Their results cannot estimate held-out performance.
+**Purpose** · Validate real-case loading, schema variation and repeatable CPU baselines using installed packages. The original probe uses AEGIS code. A separate reproduction runs the pinned upstream BARO implementation. The selected cases cover one system per suite. They are development examples. Their results cannot estimate held-out performance.
 
 **Provenance** · Luan Pham, [RCAEval v2](https://zenodo.org/records/14590730), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Pham, Zhang, Ha, Salim and Zhang, [WWW Companion 2025](https://doi.org/10.1145/3701716.3715290). AEGIS extracted selected members and computed profiles and diagnostic summaries. The separate [author-hosted index and Parquet copy](https://huggingface.co/datasets/phamquiluan/RCAEval/tree/8b6c06a7a15bcecdbf70b611a13b789c5925dc17) declares MIT. The [manifest](manifest.json) lists retrieval paths, byte counts and SHA-256. Keep it outside model inputs because the path and service fields reveal the answers.
 
@@ -32,3 +32,31 @@ The Isolation Forest fits per incident on the first half of pre-injection rows, 
 | RE3-TT F1 | 450 / 225 | 225 | 157 | 180 | 0.451827 | 3 / 73 |
 
 The separate descriptive ranker orders prefixes by their largest absolute median shift divided by training IQR. It excludes zero-IQR channels, uses a lexical tie break, and receives the known onset interval. Prefixes can include infrastructure, and one RE1 prefix had no eligible feature. This method differs from BARO's maximum signed transformed point score. The high Train Ticket false-alarm count and severe schema variation rule out treating these thresholds as deployable. [Per-case aggregates](results.json) · [Analysis code](profile.py) · [Split gate](../../dataset-cards/RCAEVAL.md)
+
+## Published BARO implementation · 2026-12-07
+
+We executed the unmodified RCAEval `baro()` function and its `time_series.py` preprocessing dependency from commit `3c3e25f3f50a511beb777117b63ead4acb8fdf5a` on the same three archived CSVs. The driver checks both source SHA-256 values before importing them, plus the original sample digests before each call. The implementation is MIT © 2024 Luan Pham. The study used existing local source and data files. [BARO paper, FSE 2024](https://doi.org/10.1145/3660805) · [Pinned implementation](https://github.com/phamquiluan/RCAEval/blob/3c3e25f3f50a511beb777117b63ead4acb8fdf5a/RCAEval/e2e/baro.py) · [Method license](https://github.com/phamquiluan/RCAEval/blob/3c3e25f3f50a511beb777117b63ead4acb8fdf5a/LICENSES/LICENSE-BARO)
+
+The default metric-only window uses 600 one-second rows before injection and 600 beginning at injection, with no simulated detection delay or optional feature selection. The driver mirrors the harness's CSV cleanup, including forward fill, remaining nulls set to zero and latency-percentile selection. Within the method, each side is filtered separately. BARO ranks eligible intersecting indicators by the **maximum signed** post-onset deviation after `RobustScaler` fits the preceding window. The evaluator maps indicators to service prefixes, folds `-db` and keeps each service's first appearance. No labels enter the scorer except the oracle onset. Gold service names enter only when evaluating ranks. [Upstream harness](https://github.com/phamquiluan/RCAEval/blob/3c3e25f3f50a511beb777117b63ead4acb8fdf5a/main.py#L190) · [Service mapping](https://github.com/phamquiluan/RCAEval/blob/3c3e25f3f50a511beb777117b63ead4acb8fdf5a/RCAEval/benchmark/scoring.py)
+
+| Case | Archive view | Ranked indicators | Gold service rank / services |
+|---|---|---:|---:|
+| RE1-OB adservice CPU 1 | `data.csv`, upstream selected view | 44 | 1 / 13 |
+| RE2-SS catalogue memory 1 | `metrics.csv`, wide raw view | 259 | 2 / 17 |
+| RE3-TT authentication F1 1 | `metrics.csv`, wide raw view | 799 | 16 / 73 |
+
+Each invocation returned a nonempty unique metric ranking with finite scores. No Python warnings were recorded during the three method calls with default warning reporting restored. The upstream full-suite harness prefers `simple_metrics.csv` for the last two cases. These ranks therefore measure the implementation on stated inputs. The three development cases and oracle-onset localization task cannot reproduce a paper-wide aggregate, assess detection ability or establish superiority over the earlier independent shift ranker. [Published file-selection tests](https://github.com/phamquiluan/RCAEval/blob/3c3e25f3f50a511beb777117b63ead4acb8fdf5a/tests/test_metric_files.py) · [Results with ranking digests](baro_results.json) · [Driver](baro_sample.py)
+
+With the same environment and `sample_dir` as above, run the driver against a local source snapshot. An existing checkout at the pinned commit can supply `rca_source`. To fetch just the two required files into temporary storage, use the following commands.
+
+```sh
+rca_source=$(mktemp -d)
+baro_rev=3c3e25f3f50a511beb777117b63ead4acb8fdf5a
+for name in RCAEval/e2e/baro.py RCAEval/io/time_series.py; do
+  mkdir -p "$rca_source/$(dirname "$name")"
+  curl --fail --silent --show-error --location --max-time 30 --max-filesize 100000 \
+    "https://raw.githubusercontent.com/phamquiluan/RCAEval/$baro_rev/$name" -o "$rca_source/$name"
+done
+python3 baro_sample.py "$sample_dir" "$rca_source" > "$sample_dir/baro_results.json"
+diff -u baro_results.json "$sample_dir/baro_results.json"
+```
