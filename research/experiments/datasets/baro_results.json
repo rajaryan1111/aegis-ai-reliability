@@ -1,0 +1,35 @@
+{
+  "cases": {
+    "re1ob_adservice_cpu_1": {
+      "gold_service_rank": 1,
+      "metric_file": "data.csv",
+      "metric_ranking_sha256": "97157133685880e19895d19f5a665accc9b362b6a03bc5d776e290918d4dd0b7",
+      "post_rows": 600,
+      "pre_rows": 600,
+      "ranked_metrics": 44,
+      "ranked_services": 13,
+      "warnings": {}
+    },
+    "re2ss_catalogue_mem_1": {
+      "gold_service_rank": 2,
+      "metric_file": "metrics.csv",
+      "metric_ranking_sha256": "b970f67c818e7e1847f8f1badbc114b97a6d0e125ee1b9d7141772c429d35af6",
+      "post_rows": 600,
+      "pre_rows": 600,
+      "ranked_metrics": 259,
+      "ranked_services": 17,
+      "warnings": {}
+    },
+    "re3tt_ts-auth-service_f1_1": {
+      "gold_service_rank": 16,
+      "metric_file": "metrics.csv",
+      "metric_ranking_sha256": "5f24d2f15e4624f010dd91ad6d63dc0f2783251e2e1f1bdedbdcb27dbcd7c9ce",
+      "post_rows": 600,
+      "pre_rows": 600,
+      "ranked_metrics": 799,
+      "ranked_services": 73,
+      "warnings": {}
+    }
+  },
+  "upstream_commit": "3c3e25f3f50a511beb777117b63ead4acb8fdf5a"
+}

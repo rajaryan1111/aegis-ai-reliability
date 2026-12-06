@@ -1,0 +1,13 @@
+# Research tracker
+
+| Stage | Recorded disposition and evidence |
+|---|---|
+| R0–R1 | Ten originals preserved with byte parity at 924fe8a. [Manifest](MANIFEST.md) |
+| R2–R4 | 236 registry rows screened, 45 targeted content checks, 48 scoped findings, 38 additional references. Remaining semantic coverage is explicit. [Claim matrix](verification/CLAIMS_MATRIX.md) · [Errata](verification/ERRATA.md) |
+| R5–R6 | Pinned source-code and license review, 735 index records and three profiled incidents. Unexamined cases require admission checks. [Data](verification/DATASET_AUDIT.md) · [Repositories](verification/REPOSITORY_AUDIT.md) |
+| R7 | Host, native components, model and schema checks measured. Docker/live footprint blocked. [Experiment ledger](experiments/feasibility/README.md) |
+| R8–R9 | All 24 supplied gaps and twelve handoff tasks tracked. Five technology classifications and acceptance gates recorded. [Gaps](verification/GAP_REGISTER.md) · [Matrix](decisions/TECHNOLOGY_MATRIX.md) |
+| R10–R13 | Architecture, security, scientific protocol and synthesis reviewed within stated limits. [Synthesis](FINAL_RESEARCH_SYNTHESIS.md) |
+| D0–D2 | Product and contracts, roadmap, traceability and independent design review captured. [Gate](../docs/PRE_IMPLEMENTATION_AUDIT.md) |
+
+Subsequent work needs a new implementation authorization. Reopen a research item only for its missing observation or changed source version.

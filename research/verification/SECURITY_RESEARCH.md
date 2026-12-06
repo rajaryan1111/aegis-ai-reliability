@@ -1,0 +1,18 @@
+# Independent security research
+
+Checked 2026-12-06. These are design constraints and candidate test oracles. Execution evidence for the future product requires its own report.
+
+| Additional ID | Primary material and observed fact | Decision affected |
+|---|---|---|
+| SEC-01 | The maintainer's versioning page identifies the current MCP revision as 2026-07-28. Request metadata carries a version and the HTTP header must agree. [Versioning](https://modelcontextprotocol.io/docs/2026-07-28/learn/versioning) | Pin the adapter's supported revision, reject incompatible versions and test negotiation before enabling remote tools. |
+| SEC-02 | The HTTP authorization section describes optional protocol support, protected resource metadata and resource-audience checks. Its stdio guidance differs. [Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) · [security guidance](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices) | AEGIS requires authenticated, audience-bound least-privilege access for any remote private tool. Authorize each call again under tenant, resource and incident scope. OAuth cannot grant an operator's approval of a proposed sandbox change. |
+| SEC-03 | Table owners typically bypass PostgreSQL row policies. Superusers and BYPASSRLS roles bypass them. Referential integrity checks can disclose information. [PostgreSQL 16](https://www.postgresql.org/docs/16/ddl-rowsecurity.html) | Separate owner/migration identities, FORCE RLS, restrict grants, use composite tenant keys, tenant-local idempotency, and opaque errors. Test with real application identities and pooled connections. |
+| SEC-04 | A LangGraph interrupt resumes at the start of the interrupted node and pre-interrupt side effects can run again. [Interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts) | Checkpoint only references. Store authenticated decisions and dispatch keys outside graph state. A replayed node cannot consume a second grant or execute a second effect. |
+| SEC-05 | RFC 8785 specifies a deterministic representation for JSON and constraints on input. [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785) | Validate a closed typed action first, reject duplicate keys, then hash canonical bytes. Include target, desired value, resource generation, policy and expiry. |
+| SEC-06 | OWASP publishes separate risk taxonomies for LLM and agentic applications. They identify risks rather than proving control effectiveness. [LLM 2025](https://genai.owasp.org/llm-top-10/) · [Agentic 2026](https://genai.owasp.org/top-10-for-agentic-applications-2026/) | Map both to bounded negative tests, privilege separation, tenant scoping, egress restrictions and a human review of independent evidence. |
+
+## Decision on remediation
+
+Use an owner-authored demonstration target with one versioned, reversible flag that restores a known healthy configuration. The runner may call only the target's local control interface. A separate observer samples the user-facing service. Persist baseline, fault, post-action windows and guard metrics before resolving. A replay of stored before/after samples can demonstrate the interface. Only a fresh observer run in an isolated live environment can provide recovery evidence.
+
+Telemetry and retrieved runbooks may influence a proposed explanation. Identity, permissions, tool definitions, budgets, payable usage and approval decisions are assigned by trusted code. Keep evidence support and action authorization as separate checks. Never allow a graph checkpoint, verified citation or model confidence value to grant a write.

@@ -1,0 +1,10 @@
+langgraph
+langgraph-checkpoint-postgres
+langgraph-checkpoint-sqlite
+fastapi
+pydantic
+duckdb
+pgvector
+psycopg[binary]
+mlflow-skinny
+opentelemetry-sdk

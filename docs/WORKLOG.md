@@ -1,0 +1,11 @@
+# Research worklog
+
+| Checkpoint | Work and evidence |
+|---|---|
+| 924fe8a | Confirmed private origin and base main at 5195297. Preserved ten supplied originals byte-for-byte, with sizes and SHA-256. Sampled PDF cover, table and colophon. [Manifest](../research/MANIFEST.md) |
+| b52a817 | Documented security-source findings and continuation contract. GitHub rejected a prior push for private email. Recorded equivalent file trees with repository-local no-reply attribution and verified remote refs. |
+| e2f45e9 | Inspected pinned code and dataset distributions, screened 735 index rows, profiled three CSV cases and ran bounded feasibility studies. [Datasets](../research/verification/DATASET_AUDIT.md) · [Experiments](../research/experiments/feasibility/README.md) |
+| 52dd7d4 | Executed the pinned upstream BARO method on three existing admitted cases. Stored ranking digests and input-view limitations. [Run report](../research/experiments/datasets/README.md) |
+| Source and design review | Audited bibliography and original passages, recorded errata, reviewed all 24 historical gaps, traced 18 requirements, and corrected cross-contract findings. [Claims](../research/verification/CLAIMS_MATRIX.md) · [Audit](PRE_IMPLEMENTATION_AUDIT.md) |
+
+Validation includes original SHA-256 comparisons, passage-to-line matching, CSV shape, local links, Markdown table consistency, JSON parsing, R01–18/T01–18 coverage, Ruff, Pyright in the appropriate split environments, a local Semgrep rule on research scripts and redacted Gitleaks. The branch started without pre-commit configuration or CI. Docker and the integrated application were unavailable. Remote commit verification and current task state belong in [tracker](../TRACKER.md).
