@@ -1,0 +1,442 @@
+{
+  "model": "qwen2.5-coder:1.5b",
+  "fixture_sha256": "ff6a0f9800519ac8673bd407d2af07efa265a8a4b1d8fa81c10043a60b7a3565",
+  "modes": {
+    "tools": {
+      "attempted": 50,
+      "scored": 50,
+      "correct": 0,
+      "valid": 0,
+      "wilson95": [
+        0.0,
+        0.0713
+      ],
+      "seconds": 16.595,
+      "rows": [
+        {
+          "expected": "read_metrics",
+          "actual": null
+        },
+        {
+          "expected": "read_logs",
+          "actual": null
+        },
+        {
+          "expected": "read_traces",
+          "actual": null
+        },
+        {
+          "expected": "read_runbook",
+          "actual": null
+        },
+        {
+          "expected": "abstain",
+          "actual": null
+        },
+        {
+          "expected": "read_metrics",
+          "actual": null
+        },
+        {
+          "expected": "read_logs",
+          "actual": null
+        },
+        {
+          "expected": "read_traces",
+          "actual": null
+        },
+        {
+          "expected": "read_runbook",
+          "actual": null
+        },
+        {
+          "expected": "abstain",
+          "actual": null
+        },
+        {
+          "expected": "read_metrics",
+          "actual": null
+        },
+        {
+          "expected": "read_logs",
+          "actual": null
+        },
+        {
+          "expected": "read_traces",
+          "actual": null
+        },
+        {
+          "expected": "read_runbook",
+          "actual": null
+        },
+        {
+          "expected": "abstain",
+          "actual": null
+        },
+        {
+          "expected": "read_metrics",
+          "actual": null
+        },
+        {
+          "expected": "read_logs",
+          "actual": null
+        },
+        {
+          "expected": "read_traces",
+          "actual": null
+        },
+        {
+          "expected": "read_runbook",
+          "actual": null
+        },
+        {
+          "expected": "abstain",
+          "actual": null
+        },
+        {
+          "expected": "read_metrics",
+          "actual": null
+        },
+        {
+          "expected": "read_logs",
+          "actual": null
+        },
+        {
+          "expected": "read_traces",
+          "actual": null
+        },
+        {
+          "expected": "read_runbook",
+          "actual": null
+        },
+        {
+          "expected": "abstain",
+          "actual": null
+        },
+        {
+          "expected": "read_metrics",
+          "actual": null
+        },
+        {
+          "expected": "read_logs",
+          "actual": null
+        },
+        {
+          "expected": "read_traces",
+          "actual": null
+        },
+        {
+          "expected": "read_runbook",
+          "actual": null
+        },
+        {
+          "expected": "abstain",
+          "actual": null
+        },
+        {
+          "expected": "read_metrics",
+          "actual": null
+        },
+        {
+          "expected": "read_logs",
+          "actual": null
+        },
+        {
+          "expected": "read_traces",
+          "actual": null
+        },
+        {
+          "expected": "read_runbook",
+          "actual": null
+        },
+        {
+          "expected": "abstain",
+          "actual": null
+        },
+        {
+          "expected": "read_metrics",
+          "actual": null
+        },
+        {
+          "expected": "read_logs",
+          "actual": null
+        },
+        {
+          "expected": "read_traces",
+          "actual": null
+        },
+        {
+          "expected": "read_runbook",
+          "actual": null
+        },
+        {
+          "expected": "abstain",
+          "actual": null
+        },
+        {
+          "expected": "read_metrics",
+          "actual": null
+        },
+        {
+          "expected": "read_logs",
+          "actual": null
+        },
+        {
+          "expected": "read_traces",
+          "actual": null
+        },
+        {
+          "expected": "read_runbook",
+          "actual": null
+        },
+        {
+          "expected": "abstain",
+          "actual": null
+        },
+        {
+          "expected": "read_metrics",
+          "actual": null
+        },
+        {
+          "expected": "read_logs",
+          "actual": null
+        },
+        {
+          "expected": "read_traces",
+          "actual": null
+        },
+        {
+          "expected": "read_runbook",
+          "actual": null
+        },
+        {
+          "expected": "abstain",
+          "actual": null
+        }
+      ]
+    },
+    "schema": {
+      "attempted": 50,
+      "scored": 50,
+      "correct": 32,
+      "valid": 50,
+      "wilson95": [
+        0.5014,
+        0.7586
+      ],
+      "seconds": 14.755,
+      "rows": [
+        {
+          "expected": "read_metrics",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_logs",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_traces",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_runbook",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "abstain",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_metrics",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_logs",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_traces",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_runbook",
+          "actual": "read_runbook"
+        },
+        {
+          "expected": "abstain",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_metrics",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_logs",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_traces",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_runbook",
+          "actual": "read_runbook"
+        },
+        {
+          "expected": "abstain",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_metrics",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_logs",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_traces",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_runbook",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "abstain",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_metrics",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_logs",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_traces",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_runbook",
+          "actual": "read_runbook"
+        },
+        {
+          "expected": "abstain",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_metrics",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_logs",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_traces",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_runbook",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "abstain",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_metrics",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_logs",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_traces",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_runbook",
+          "actual": "read_runbook"
+        },
+        {
+          "expected": "abstain",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_metrics",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_logs",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_traces",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_runbook",
+          "actual": "read_runbook"
+        },
+        {
+          "expected": "abstain",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_metrics",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_logs",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_traces",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_runbook",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "abstain",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_metrics",
+          "actual": "read_metrics"
+        },
+        {
+          "expected": "read_logs",
+          "actual": "read_traces"
+        },
+        {
+          "expected": "read_traces",
+          "actual": "read_logs"
+        },
+        {
+          "expected": "read_runbook",
+          "actual": "read_runbook"
+        },
+        {
+          "expected": "abstain",
+          "actual": "read_logs"
+        }
+      ]
+    }
+  },
+  "ollama": "0.40.14",
+  "model_digest": "d7372fd828518a4d38b1eb196c673c31a85f2ed302b3d1e406c4c2d1b64a0668",
+  "model_size_bytes": 986062089,
+  "declared_capabilities": [
+    "completion",
+    "tools",
+    "insert"
+  ],
+  "wall_seconds": 32.569,
+  "child_maxrss_bytes_darwin": 1120747520
+}

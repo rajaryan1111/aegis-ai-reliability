@@ -1,0 +1,163 @@
+{
+  "case_name_label_disagreements": 0,
+  "duplicate_case_ids": 0,
+  "duplicate_system_onsets": 0,
+  "inconsistent_partition_counts": 0,
+  "null_index_cells": 0,
+  "onset_outside_range": 0,
+  "overlapping_time_range_pairs_by_system": {
+    "ob": 0,
+    "ss": 1,
+    "tt": 0
+  },
+  "records": 735,
+  "repeated_dataset_service_fault_groups": 192,
+  "suites": {
+    "RE1-OB": {
+      "cases": 125,
+      "faults": [
+        "cpu",
+        "delay",
+        "disk",
+        "loss",
+        "mem"
+      ],
+      "logs": 0,
+      "metric_range": [
+        49,
+        59
+      ],
+      "traces": 0
+    },
+    "RE1-SS": {
+      "cases": 125,
+      "faults": [
+        "cpu",
+        "delay",
+        "disk",
+        "loss",
+        "mem"
+      ],
+      "logs": 0,
+      "metric_range": [
+        57,
+        63
+      ],
+      "traces": 0
+    },
+    "RE1-TT": {
+      "cases": 125,
+      "faults": [
+        "cpu",
+        "delay",
+        "disk",
+        "loss",
+        "mem"
+      ],
+      "logs": 0,
+      "metric_range": [
+        198,
+        238
+      ],
+      "traces": 0
+    },
+    "RE2-OB": {
+      "cases": 90,
+      "faults": [
+        "cpu",
+        "delay",
+        "disk",
+        "loss",
+        "mem",
+        "socket"
+      ],
+      "logs": 90,
+      "metric_range": [
+        69,
+        77
+      ],
+      "traces": 90
+    },
+    "RE2-SS": {
+      "cases": 90,
+      "faults": [
+        "cpu",
+        "delay",
+        "disk",
+        "loss",
+        "mem",
+        "socket"
+      ],
+      "logs": 90,
+      "metric_range": [
+        74,
+        82
+      ],
+      "traces": 0
+    },
+    "RE2-TT": {
+      "cases": 90,
+      "faults": [
+        "cpu",
+        "delay",
+        "disk",
+        "loss",
+        "mem",
+        "socket"
+      ],
+      "logs": 89,
+      "metric_range": [
+        340,
+        376
+      ],
+      "traces": 90
+    },
+    "RE3-OB": {
+      "cases": 30,
+      "faults": [
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "f5"
+      ],
+      "logs": 30,
+      "metric_range": [
+        68,
+        101
+      ],
+      "traces": 30
+    },
+    "RE3-SS": {
+      "cases": 30,
+      "faults": [
+        "f1",
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "logs": 30,
+      "metric_range": [
+        80,
+        107
+      ],
+      "traces": 0
+    },
+    "RE3-TT": {
+      "cases": 30,
+      "faults": [
+        "f1",
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "logs": 30,
+      "metric_range": [
+        294,
+        322
+      ],
+      "traces": 30
+    }
+  },
+  "truth_sidecars": 8
+}

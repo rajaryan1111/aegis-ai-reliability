@@ -1,0 +1,134 @@
+{
+  "hf_revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "hf_repo": "phamquiluan/RCAEval",
+  "hf_dataset_license": "MIT",
+  "zenodo_doi": "10.5281/zenodo.14590730",
+  "zenodo_dataset_license": "CC-BY-4.0",
+  "attribution": "Luan Pham, RCAEval (Zenodo v2); Luan Pham, Hongyu Zhang, Huong Ha, Flora Salim and Xiuzhen Zhang, WWW Companion 2025. AEGIS computed profiles and baseline summaries from these records.",
+  "samples": [
+    {
+      "case": "re1ob_adservice_cpu_1",
+      "service": "adservice",
+      "fault": "cpu",
+      "inject_time": 1685202688,
+      "members": [
+        {
+          "archive": "https://zenodo.org/records/14590730/files/RE1-OB.zip",
+          "member": "RE1-OB/adservice_cpu/1/inject_time.txt",
+          "compressed": 10,
+          "extracted": 10,
+          "sha256": "392017698b9b1df43c5b9a5e96dfb9c19676348d67d2ee6a4ad2061abe729112",
+          "crc32": "38294958"
+        },
+        {
+          "archive": "https://zenodo.org/records/14590730/files/RE1-OB.zip",
+          "member": "RE1-OB/adservice_cpu/1/data.csv",
+          "compressed": 404733,
+          "extracted": 2669597,
+          "sha256": "42e972d3691a20a4db8b0864b50e88212dd24690252c6b29fdecb343e6e6d387",
+          "crc32": "7fbf3ba5"
+        }
+      ]
+    },
+    {
+      "case": "re2ss_catalogue_mem_1",
+      "service": "catalogue",
+      "fault": "mem",
+      "inject_time": 1705819416,
+      "members": [
+        {
+          "archive": "https://zenodo.org/records/14590730/files/RE2-SS.zip",
+          "member": "RE2-SS/catalogue_mem/1/inject_time.txt",
+          "compressed": 10,
+          "extracted": 10,
+          "sha256": "9a23fe7a2739d6e7adfd0b24eace49ca5c2b617e75b14e2b17480e43e915cb5e",
+          "crc32": "82b38959"
+        },
+        {
+          "archive": "https://zenodo.org/records/14590730/files/RE2-SS.zip",
+          "member": "RE2-SS/catalogue_mem/1/metrics.csv",
+          "compressed": 647124,
+          "extracted": 6845038,
+          "sha256": "56ff359290000b151e01fbc8bf72ada54face50c9ebdac21faf05b592b8d49be",
+          "crc32": "ab38d185"
+        }
+      ]
+    },
+    {
+      "case": "re3tt_ts-auth-service_f1_1",
+      "service": "ts-auth-service",
+      "fault": "f1",
+      "inject_time": 1733591947,
+      "members": [
+        {
+          "archive": "https://zenodo.org/records/14590730/files/RE3-TT.zip",
+          "member": "RE3-TT/ts-auth-service_f1/1/inject_time.txt",
+          "compressed": 10,
+          "extracted": 10,
+          "sha256": "ab6f5cef15bc3b8468c961f6ab6d467731fd71fa05d928cc7f3579b02157e179",
+          "crc32": "241e9cf0"
+        },
+        {
+          "archive": "https://zenodo.org/records/14590730/files/RE3-TT.zip",
+          "member": "RE3-TT/ts-auth-service_f1/1/metrics.csv",
+          "compressed": 1760233,
+          "extracted": 21419712,
+          "sha256": "eda406b68923995085adc4608852fdddb9e87cde56a7ac03505bbcf4d4e096f8",
+          "crc32": "f6b88204"
+        }
+      ]
+    }
+  ],
+  "hf_files": [
+    {
+      "path": "README.md",
+      "bytes": 7887,
+      "sha256": "c2990bbe2e040a8d2f55fdd47c4f47f02223d8ea098e5d6e8851585a64956a0f"
+    },
+    {
+      "path": "cases.parquet",
+      "bytes": 31157,
+      "sha256": "ec0008c90d0c97076bc98370ac824c3c5a49be95d00bd6d6044ea8061861d271"
+    },
+    {
+      "path": "re1ob_adservice_cpu_1/inject_time.txt",
+      "bytes": 10,
+      "sha256": "392017698b9b1df43c5b9a5e96dfb9c19676348d67d2ee6a4ad2061abe729112"
+    },
+    {
+      "path": "re1ob_adservice_cpu_1/metrics.parquet",
+      "bytes": 368024,
+      "sha256": "464dcc215afe145d37f8b107ea291df7ffc0691756d375c54ddc1c09d0a2ac74"
+    },
+    {
+      "path": "re2ss_catalogue_mem_1/inject_time.txt",
+      "bytes": 10,
+      "sha256": "9a23fe7a2739d6e7adfd0b24eace49ca5c2b617e75b14e2b17480e43e915cb5e"
+    },
+    {
+      "path": "re2ss_catalogue_mem_1/metrics.parquet",
+      "bytes": 167902,
+      "sha256": "13d067f4d128ac64a949744dc4f6363bf517651f91d7333d46132fc9f1ac7d5f"
+    },
+    {
+      "path": "re3tt_ts-auth-service_f1_1/inject_time.txt",
+      "bytes": 10,
+      "sha256": "ab6f5cef15bc3b8468c961f6ab6d467731fd71fa05d928cc7f3579b02157e179"
+    },
+    {
+      "path": "re3tt_ts-auth-service_f1_1/logs.parquet",
+      "bytes": 412495,
+      "sha256": "fd2f60e54a4e826e673531ea7aba7a46f0858b7983c720bb83a1517a0aec9baf"
+    },
+    {
+      "path": "re3tt_ts-auth-service_f1_1/metrics.parquet",
+      "bytes": 820880,
+      "sha256": "af69748890750682c0c65117d83baa6229f30988ae4c52074d89ecde6a4ee220"
+    },
+    {
+      "path": "re3tt_ts-auth-service_f1_1/traces.parquet",
+      "bytes": 2676070,
+      "sha256": "6b1588cac9ec8e92fc3d0c0b3292d9fc1d3ec654d411dbd794f3f9fbdb363cee"
+    }
+  ]
+}
