@@ -1,0 +1,12 @@
+# Canonical documentation
+
+| Responsibility | Authoritative documents |
+|---|---|
+| Goal and operator workflow | [Requirements](PRD.md), [design](DESIGN.md), [incident states](APP_FLOW.md) |
+| Architecture and contracts | [System boundaries](ARCHITECTURE.md), [internal interfaces](TECHNICAL_ARCHITECTURE.md), [schema](SCHEMA.md), [API](API_CONTRACTS.md), [ADRs](DECISIONS.md) |
+| Data, models and agents | [Data policy](DATA_POLICY.md), [models](MODEL_PLAN.md), [agent](AGENT_ARCHITECTURE.md), [scientific evaluation](EVALUATION_PLAN.md) |
+| Security and correctness | [Security](SECURITY.md), [permissions](ACCESS_CONTROL.md), [threat model](THREAT_MODEL.md), [software tests](TEST_PLAN.md), [traceability](REQUIREMENTS_TRACEABILITY.md) |
+| Delivery and operations | [Roadmap](PHASES.md), [deployment](DEPLOYMENT.md), [cost](COST_AND_RESOURCE_BUDGET.md), [MLOps](MLOPS_PLAN.md), [observability](OBSERVABILITY.md) |
+| Review and handoff | [Risks](RISK_REGISTER.md), [integration](INTEGRATION_GUIDE.md), [portfolio](PORTFOLIO_PLAN.md), [worklog](WORKLOG.md), [readiness audit](PRE_IMPLEMENTATION_AUDIT.md) |
+
+Security invariants and product requirements define intended behavior. Accepted ADRs and contracts define the design. Executable tests and evaluation artifacts establish observed behavior. [Tracker](../TRACKER.md) · [Evidence](../research/README.md)

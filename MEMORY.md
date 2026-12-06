@@ -1,7 +1,7 @@
 # Continuation snapshot
 
-Branch `research/verified-foundation`. Research and design only. Verified preservation checkpoint `c835c30712a7268b380b416333a622ed25c517b5`. [Manifest](research/MANIFEST.md)
+Branch `research/verified-foundation`. The pre-implementation research and design gate is **CONDITIONALLY READY** for native read-only P1. Research evidence checkpoints are 924fe8a (originals), e2f45e9 (dataset/host probes) e1de590 (source audit) and 52dd7d4 (pinned BARO sample). Consult the [tracker](TRACKER.md) and [audit](docs/PRE_IMPLEMENTATION_AUDIT.md) for the current decision.
 
-The 8 GiB M3 and absent Docker CLI rule out assuming a concurrent full demo. Separate offline research, replay and isolated live profiles. Treat archive and model licenses individually. Use a bounded investigation with an external action policy and independent observer.
+The host has 8 GiB of unified RAM. Run profiles sequentially. Maintain artifact-specific data rights, independent action approval and observer verification. Retain the three profiled cases in development. Docker footprint, live enforcement, independent final evaluation and customer evidence remain open.
 
-Next action at this checkpoint is to finish the pinned source/dataset and feasibility audits, integrate their results into the decisions, then review the contracts and readiness gate. [Tracker](TRACKER.md) · [Research tracker](research/RESEARCH_TRACKER.md)
+Stop here under the current authorization. After separately authorized implementation, begin P1 with an owned fixture and scoped native store, and pass reimport and isolation tests before advancing. [Roadmap](docs/PHASES.md)

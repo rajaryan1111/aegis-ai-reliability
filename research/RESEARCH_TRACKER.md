@@ -1,12 +1,13 @@
 # Research tracker
 
-| Protocol stage | Deliverable | Current evidence |
-|---|---|---|
-| R0/R1 | Remote privacy, branch and byte inventory | Private repository, default main, originals preserved. [Manifest](MANIFEST.md) |
-| R2–R4 | Claim inventory, evidence, errata, literature | Under independent review; inspect primary sources for critical claims |
-| R5/R6 | Upstream implementation, artifacts and integrity | Separate code, archive, converted data and model rights; real case profiling underway |
-| R7 | Host, compatibility, experiments | 8 GiB host identified; capture resource and capability outcomes per run |
-| R8/R9 | Historical gaps and technology choices | [Technology matrix](decisions/TECHNOLOGY_MATRIX.md) under review |
-| R10–R13 | Architecture, evaluation, security, synthesis | [Security sources](verification/SECURITY_RESEARCH.md); contracts depend on scoped results |
+| Stage | Recorded disposition and evidence |
+|---|---|
+| R0–R1 | Ten originals preserved with byte parity at 924fe8a. [Manifest](MANIFEST.md) |
+| R2–R4 | 236 registry rows screened, 45 targeted content checks, 48 scoped findings, 38 additional references. Remaining semantic coverage is explicit. [Claim matrix](verification/CLAIMS_MATRIX.md) · [Errata](verification/ERRATA.md) |
+| R5–R6 | Pinned source-code and license review, 735 index records and three profiled incidents. Unexamined cases require admission checks. [Data](verification/DATASET_AUDIT.md) · [Repositories](verification/REPOSITORY_AUDIT.md) |
+| R7 | Host, native components, model and schema checks measured. Docker/live footprint blocked. [Experiment ledger](experiments/feasibility/README.md) |
+| R8–R9 | All 24 supplied gaps and twelve handoff tasks tracked. Five technology classifications and acceptance gates recorded. [Gaps](verification/GAP_REGISTER.md) · [Matrix](decisions/TECHNOLOGY_MATRIX.md) |
+| R10–R13 | Architecture, security, scientific protocol and synthesis reviewed within stated limits. [Synthesis](FINAL_RESEARCH_SYNTHESIS.md) |
+| D0–D2 | Product and contracts, roadmap, traceability and independent design review captured. [Gate](../docs/PRE_IMPLEMENTATION_AUDIT.md) |
 
-The first incomplete task is R2/source and claim reconciliation. R5–R7 can proceed independently. Close a limitation only when its required observation has been made.
+Subsequent work needs a new implementation authorization. Reopen a research item only for its missing observation or changed source version.

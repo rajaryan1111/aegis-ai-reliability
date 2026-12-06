@@ -52,3 +52,7 @@ For two independent equal-sized arms, baseline 0.35, two-sided α = 0.05, 80% po
 | 1,430 | 2.47 | 5.07 | 2.34 / 3.70 / 4.69 |
 
 The earlier 7-point estimate assumes 735 observations **per arm** under independence. Reusing identical held-out incidents creates pairing. Estimate disagreement on a development pilot, freeze the primary comparison and minimum worthwhile effect before testing, and recalculate with the actual independent groups. Use exact McNemar for independent paired binary outcomes with few discordances, paired group resampling for correlated incidents, and separate intervals for ranking metrics. Correct secondary comparisons or present them descriptively. Failure to exceed an MDE alone does not determine significance. [Evaluation plan](EVALUATION_PLAN.md)
+
+## Maximum model spend at the proposed agent limits
+
+At 12,000 input and 2,000 output tokens total per investigation, the published rates above imply USD 0.0022 / 0.044 / 0.176 at the low, middle and flagship tiers. For 2,205 investigations this gives USD 4.851 / 97.02 / 388.08 if each consumes its full allowance at one tier. Retries consume the same persisted token reservation. The operative paid-spend limit remains zero.
