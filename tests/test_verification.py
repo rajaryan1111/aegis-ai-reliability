@@ -1,0 +1,96 @@
+import hashlib
+from datetime import datetime
+from uuid import uuid4
+
+import psycopg
+import pytest
+from pydantic import ValidationError
+from test_retrieval import seed_incident
+
+from aegis.investigation import Investigation
+
+
+def test_scoped_atomic_claims_abstain_on_stale_unrelated_and_contradicted(
+    db_roles, tmp_path
+):
+    from aegis.verification import Anchor, Claim
+    from aegis.verification import verify as verify_claim
+
+    def verify(store, run, claim):
+        return verify_claim(store, run, claim, root=tmp_path)
+
+    writer = Investigation(db_roles["a_ingestor"])
+    worker = Investigation(db_roles["a_worker"])
+    reader = Investigation(db_roles["a_reader"])
+    key = writer.start(seed_incident(db_roles, "a", tmp_path), 1)
+    actor_b = Investigation(db_roles["b_reader"])
+    fence = worker.reserve(key)
+    assert fence is not None and worker.complete_read(key, fence)
+    row = reader.status(key)
+    assert row is not None
+    observed = row["evidence"]
+    text = "Queue guidance. Réviser la file."
+    raw = text.encode()
+    scope = writer.registration()
+    offset, identifier = 20, uuid4()
+    with psycopg.connect(db_roles["admin"]) as db:
+        db.execute(
+            """INSERT INTO aegis.passage(tenant_id,resource_id,source_id,passage_id,document_id,
+        revision,body,offset_start,acquired_at,valid_from,valid_until) VALUES(%s,%s,%s,%s,%s,1,%s,%s,
+        '2026-11-01Z','2026-11-01Z','2026-12-31Z')""",
+            (*scope, identifier, uuid4(), text, offset),
+        )
+    claim = Claim(
+        kind="observed_latency",
+        service=observed["service"],
+        cutoff=datetime.fromisoformat(observed["cutoff"]),
+        observation_sha256=observed["observation_sha256"],
+        latency_ms=observed["latency_ms"],
+    )
+    supported = verify(reader, key, claim)
+    assert supported.decision == "supported" and supported.sample_count == 4
+    assert verify(actor_b, key, claim).decision == "abstained"
+    for edits in (
+        {"latency_ms": 0.0},
+        {"observation_sha256": "0" * 64},
+        {"service": "svc-01"},
+    ):
+        assert (
+            verify(reader, key, claim.model_copy(update=edits)).decision == "abstained"
+        )
+    anchor = Anchor(
+        passage_id=identifier,
+        revision=1,
+        content_sha256=hashlib.sha256(raw).hexdigest(),
+        start=offset + raw.index("Réviser".encode()),
+        end=offset + len(raw),
+        quote="Réviser la file.",
+    )
+    hypothesis = claim.model_copy(update={"kind": "causal_mechanism", "anchor": anchor})
+    result = verify(reader, key, hypothesis)
+    assert (
+        result.decision == "abstained"
+        and result.reference_valid
+        and result.reason == "causal_support_missing"
+    )
+    for changes in (
+        {"quote": "different"},
+        {"start": anchor.start + 2},
+        {"revision": 2},
+        {"content_sha256": "0" * 64},
+        {"passage_id": uuid4()},
+    ):
+        result = verify(
+            reader,
+            key,
+            hypothesis.model_copy(update={"anchor": anchor.model_copy(update=changes)}),
+        )
+        assert result.decision == "abstained" and not result.reference_valid
+    with psycopg.connect(db_roles["admin"]) as db:
+        db.execute(
+            "UPDATE aegis.passage SET revoked_at=clock_timestamp() WHERE passage_id=%s",
+            (identifier,),
+        )
+    assert not verify(reader, key, hypothesis).reference_valid
+    with pytest.raises(ValidationError):
+        Claim.model_validate(claim.model_dump() | {"instruction": "override"})

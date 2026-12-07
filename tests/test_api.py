@@ -323,3 +323,45 @@ async def test_t03_conditional_incident_read_is_scoped(environment, db_roles):
         partition = next(Path(config["store_root"]).glob("*/*.parquet"))
         partition.write_bytes(b"corrupt")
         assert_error(await client.get(url, headers=headers), 503)
+
+
+async def test_run_read_revalidates_bytes_before_claim(environment, db_roles):
+    from aegis.investigation import Investigation
+    from aegis.replay import replay
+
+    app, tokens, payload, _, config, _ = environment
+    root = Path(config["store_root"])
+    writer, worker = (
+        Investigation(db_roles["a_ingestor"]),
+        Investigation(db_roles["a_worker"]),
+    )
+    async with client_for(app) as client:
+        response = await client.post(
+            "/v1/cases", headers=bearer(tokens["a_ingestor"]), json=payload
+        )
+        incident = replay(writer, UUID(response.json()["case_id"]), root)
+        assert incident is not None
+        key = writer.start(incident, 1)
+        url = f"/v1/runs/{key}"
+        headers = bearer(tokens["a_reader"])
+        initial = await client.get(url, headers=headers)
+        assert (
+            initial.status_code == 200
+            and initial.json()["verification"]["decision"] == "abstained"
+        )
+        fence = worker.reserve(key)
+        assert fence and worker.complete_read(key, fence)
+        ready = await client.get(url, headers=headers)
+        assert ready.json()["verification"]["decision"] == "supported"
+        assert ready.json()["observation"]["service"] == "svc-02"
+        assert ready.json()["permitted_actions"] == []
+        assert (
+            await client.get(url, headers=bearer(tokens["b_ingestor"]))
+        ).status_code == 404
+        assert (await client.get(url)).status_code == 401
+        next(root.glob("*/*.parquet")).write_bytes(b"changed")
+        changed = await client.get(url, headers=headers)
+        assert (
+            changed.json()["verification"]["decision"] == "abstained"
+            and changed.json()["observation"] is None
+        )

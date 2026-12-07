@@ -7,6 +7,7 @@ import math
 import os
 import stat
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID, uuid4
@@ -32,8 +33,10 @@ from aegis.ingestion import (
     ingest_registered,
     parse_manifest,
 )
+from aegis.investigation import Investigation
 from aegis.replay import describe
-from aegis.store import FoundationStore, ImportConflict, ScopeDenied
+from aegis.store import ImportConflict, ScopeDenied
+from aegis.verification import Claim, Decision, verify
 
 
 class Registration(ClosedModel):
@@ -67,7 +70,7 @@ class CaseRequest(ClosedModel):
 class Session:
     config: Config
     actor: Principal
-    store: FoundationStore
+    store: Investigation
 
 
 def error(status: int, code: str) -> JSONResponse:
@@ -147,7 +150,7 @@ def authorize(request: Request) -> Session:
         raise HTTPException(503) from None
     for actor in config.principals:
         if hmac.compare_digest(actor.token_sha256, digest):
-            store = FoundationStore(actor.dsn)
+            store = Investigation(actor.dsn)
             if store.tenant_id() != actor.tenant_id:
                 raise HTTPException(403)
             return Session(config, actor, store)
@@ -305,5 +308,30 @@ def create_app() -> FastAPI:
             return Response(status_code=304, headers={"ETag": etag})
         response.headers["ETag"] = etag
         return response
+
+    @app.get("/v1/runs/{run_id}")
+    def get_run(run_id: UUID, session: Annotated[Session, Depends(authorize)]):
+        row = session.store.status(run_id)
+        if row is None:
+            raise HTTPException(404)
+        evidence = row.pop("evidence")
+        decision = Decision("abstained", "observation_unavailable")
+        if evidence is not None:
+            claim = Claim(
+                kind="observed_latency",
+                service=evidence["service"],
+                cutoff=datetime.fromisoformat(evidence["cutoff"]),
+                latency_ms=evidence["latency_ms"],
+                observation_sha256=evidence["observation_sha256"],
+            )
+            decision = verify(
+                session.store, run_id, claim, root=session.config.store_root
+            )
+        return {
+            **row,
+            "verification": decision,
+            "observation": evidence if decision.decision == "supported" else None,
+            "permitted_actions": [],
+        }
 
     return app

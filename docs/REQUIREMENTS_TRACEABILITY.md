@@ -11,7 +11,7 @@ Status reflects the latest tested surface. See [native P1 evidence](LOCAL_FOUNDA
 | R05 | Ranker | candidate, evidence | P2 | T05 | Gold isolation | AC@K, MRR | [T05](P2_DEVELOPMENT.md) sealed synthetic replay, 12 cases, six candidates, renamed, prior and identity controls. Independent evaluation pending |
 | R06 | Retriever | passage, query results | P3 | T06 | RLS and ACL | Recall@K, nDCG | [T06 local retrieval](../research/experiments/p3/README.md) measured. Independent grading and cited-ID checks pending |
 | R07 | Agent worker | job, graph checkpoint | P3 | T07 | Scoped gateway | tool exactness, completion | [Native worker](LOCAL_FOUNDATION.md) restart, fenced retry and capacity tested. Graph, provider budgets and terminal incident transitions pending |
-| R08 | Claim verifier | claim, evidence anchor | P3 | T08 | Evidence gate | unsupported rate, selective risk | Specified, unimplemented |
+| R08 | Claim verifier | claim, evidence anchor | P3 | T08 | Evidence gate | unsupported rate, selective risk | [Scoped verifier](LOCAL_FOUNDATION.md) recomputes the observation and checks quote bytes. Terminal transition and independent judge pending |
 | R09 | API and data layer | membership, scoped APIs | P1 | T09 | Tenant/session isolation | zero disclosures in suite | P1 DB and local API passed. OIDC and later surfaces pending |
 | R10 | Policy and approval API | proposal, approval, outbox | P4 | T10 | Exact human grant | denial count, effect count | Specified, unimplemented |
 | R11 | Sandbox runner | dispatch, receipt | P4 | T11 | Least privilege | duplicate effects, latency | Specified, unimplemented |
