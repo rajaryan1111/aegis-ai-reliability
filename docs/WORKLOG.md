@@ -13,3 +13,7 @@ Validation includes original SHA-256 comparisons, passage-to-line matching, CSV 
 ## P1 · native foundation
 
 Verified PR #1 at 18dc90a, private origin, unchanged hashes and 282 local references. Merged without override at 4743f11. Created codex/native-foundation. Locked Python 3.12 and exercised the documented Unix-socket lab. Fixed a credential-file opening error and the handling of out-of-order duplicate observations. Native tests require host shared memory. Fresh locked install, loopback retry/restart and isolated DB tests are recorded in [P1 evidence](LOCAL_FOUNDATION.md). Static review covers Ruff, Pyright, redacted Gitleaks and one targeted Semgrep security rule over six application/script files. The scoped P1 checks leave later T09/T14/T18 surfaces pending.
+
+## P2 · preregistered development design
+
+P1 passed local acceptance and the push workflow at c3b1928. PR #2 is the review boundary. The P2 branch adds a [development protocol](P2_DEVELOPMENT.md) for 36 disjoint groups and a label-free projection of normalized telemetry into causal windows. The owned smoke fixture produced one latency event at 75 seconds and no quiet alerts. The subsequent synthetic scores require their own run report.

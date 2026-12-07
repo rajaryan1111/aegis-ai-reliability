@@ -11,3 +11,5 @@
 | P3–P7 | Pending eligibility. External mutations, paid inference, deployment and publication disabled. | [Roadmap](docs/PHASES.md) |
 
 Latest verified merged foundation: 4743f1198d47d7df0fb13b31bae2061fd5be8753. The first implementation branch checkpoint contains the P1 evidence.
+
+P1 verified at c3b1928. P2 development gates have a [frozen design](docs/P2_DEVELOPMENT.md) and initial T03 window tests on codex/p2-causal-baselines. Fit the development controls next.
