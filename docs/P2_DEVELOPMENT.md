@@ -42,3 +42,20 @@ The core suite reconstructs the manifest and features independently and checks t
 Use two new synthetic inventories, gamma and delta, with six slots each. Create six cases per inventory, one per target, in a seeded shuffle using Python Random(43) for both shuffles and the per-case 64-bit noise seeds in generation order. Assign the channel by target index modulo three. Use the existing 32-tick generator with the 43 ms nominal latency profile for both inventories. Start on 1 February 2026 UTC and advance 20 minutes per case. The inventories share a generator and fault templates. Treat all twelve as synthetic software checks.
 
 Ingest each generated artifact under an opaque ordinal, seal the target in PostgreSQL using the evaluator identity, and give the reader only scoped observations. Freeze all predictions before evaluator reads. Compare all six candidates at the 360 s oracle cut by maximum absolute deviation from the first 60 s window using the fixture scales, then rename slots by a cyclic shift of one and map predictions back. Include pooled frequency and one-hot logistic controls fitted only on the original 20 alpha/beta training assignments, lexical tie order and a seeded random order. Report per-system ranks, AC@1/3/5, Avg@5 and MRR, along with one signal explanation. Keep unscorable cases in the denominator. A balanced target inventory limits identity-based accuracy by construction. This gate tests isolation, reproducibility and rank behavior. Independent scientific confirmation requires a separate frozen population.
+
+## Measured T05 acceptance · 7 December 2026
+
+Protocol frozen in `79be00f`. The [sealed replay report](../research/experiments/p2/sealed.json) records all 12 prediction sets, their joint SHA-256 before grading, observation hashes, signal explanations, ranks and metrics. Each arm ranked all six services in every case. Each system had six cases. The local operator harness holds both identities, uses separate restricted database sessions, serializes all predictions before reading labels and passes only window projections and fitted controls into the ranker. This tests the application boundary in one trusted process. A blinded human study and process-level credential isolation require separate work.
+
+| Arm | Gamma AC@1 | Gamma MRR | Delta AC@1 | Delta MRR |
+|---|---|---|---|---|
+| Maximum deviation | 6/6 | 1.000 | 6/6 | 1.000 |
+| Renamed deviation | 6/6 | 1.000 | 6/6 | 1.000 |
+| Prior, identity and lexical, each | 1/6 | 0.408 | 1/6 | 0.408 |
+| Random | 1/6 | 0.417 | 2/6 | 0.519 |
+
+For the first gamma case, svc-5 averaged 114 requests at the 360 s diagnosis cut against a 65-request reference. A scale of one request gives a deviation of 49. The full command `uv run --no-sync python -m aegis.sealed` requires the models extra and native PostgreSQL. It ran for 2.78 s wall time with 178,864,128 bytes maximum process RSS and zero reported swaps on the M3. The figure excludes aggregate database memory. Reproduce only for a changed implementation or investigation.
+
+## Reproducing development features across hosts
+
+Linux CI generated a different alpha binary64 digest at the original 36-case reconstruction check. The original host reproduced both archived digests. Gaussian draws depend on platform math. To make model inputs exact, [the original synthetic values](../research/experiments/p2/synthetic-values.json) are pinned by digest and seed in tick, service, channel order. The loader checks all 20,736 regenerated samples against the archive with relative tolerance 1e-14 and absolute tolerance 1e-16, then rebuilds the windows from the archived values. Both original feature hashes must match exactly. A deliberate 0.000001 change fails before scoring.

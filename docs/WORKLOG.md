@@ -25,3 +25,7 @@ The [full study](P2_DEVELOPMENT.md) records 36 synthetic groups and 38 CPU runs.
 ## P2 · R03 / T03 scoped incident replay
 
 Added migration 002, operator replay and scoped incident detail with an integrity-checked conditional read. Both tenant tests exposed local-time rendering. Set UTC at transaction entry and verified the API timestamp. Five concurrent replays per tenant produced one receipt per case with one opening event. A failed audit rolled back the incident. Corrupt bytes failed closed even with a matching cached ETag. All 37 core and model tests passed in 7.77 s. Recorded the [T05 software protocol](P2_DEVELOPMENT.md) before generating its new cohorts.
+
+## P2 · R05 / T05 and R04 reproducibility
+
+Ran the sealed acceptance protocol from 79be00f on a temporary native cluster. All 12 rankings were serialized before evaluator reads. The renamed and original deviation ranks agreed at top one on all 12. See the [report and limitations](P2_DEVELOPMENT.md). PR #3 Linux checks failed on the raw alpha feature digest. Pinned the original synthetic input values after independently reproducing both original feature hashes on the M3. Preserved exact feature checks and added a drift failure test. Local core and optional model suites passed 40 tests in 6.27 s.

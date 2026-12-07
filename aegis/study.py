@@ -1,9 +1,14 @@
 """Synthetic development design. Evaluator-only identity and fault assignment."""
 
+import hashlib
+import json
+import math
 import random
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from functools import cache
 from itertools import product
+from pathlib import Path
 
 from aegis.detection import CHANNELS, causal_windows
 
@@ -33,7 +38,7 @@ def design() -> list[Scenario]:
     return cases
 
 
-def simulate(case: Scenario):
+def observations(case: Scenario) -> list[dict]:
     rng = random.Random(case.seed)
     rows = []
     for tick in range(32):
@@ -56,4 +61,31 @@ def simulate(case: Scenario):
                         "arrived_at": event + timedelta(seconds=1),
                     }
                 )
+    return rows
+
+
+@cache
+def _frozen_values() -> dict[str, list[float]]:
+    path = (
+        Path(__file__).resolve().parents[1]
+        / "research/experiments/p2/synthetic-values.json"
+    )
+    raw = path.read_bytes()
+    if (
+        hashlib.sha256(raw).hexdigest()
+        != "0dcc18ce76197a4550f093e5d8d6f81d74578116570702f802da3457453485b3"
+    ):
+        raise ValueError("synthetic input integrity")
+    return json.loads(raw)
+
+
+def simulate(case: Scenario):
+    rows = observations(case)
+    # Gaussian draws call platform math functions. Check every regenerated
+    # sample, then project the original binary64 values on every host.
+    expected = _frozen_values()[str(case.seed)]
+    for row, value in zip(rows, expected, strict=True):
+        if not math.isclose(row["value"], value, rel_tol=1e-14, abs_tol=1e-16):
+            raise ValueError("synthetic observation drift")
+        row["value"] = value
     return causal_windows(rows, case.start, case.start + timedelta(minutes=8))

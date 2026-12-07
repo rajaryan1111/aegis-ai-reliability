@@ -79,3 +79,54 @@ def test_t04_rebuild_development_manifest_features_and_check_selection():
                     assert dev["events"] == dev["hits"] + dev["misses"] == 4
                     assert dev["delays_seconds"].count(None) == dev["misses"]
                     assert 0 <= dev["average_precision"] <= 1
+
+
+def test_t04_changed_observation_fails_before_scoring(monkeypatch):
+    import pytest
+
+    from aegis import study
+
+    case = study.design()[0]
+    original = study.observations(case)
+    monkeypatch.setattr(study, "observations", lambda _: original)
+    original[0]["value"] += 0.000001
+    with pytest.raises(ValueError, match="synthetic observation drift"):
+        study.simulate(case)
+
+
+def test_t05_frozen_predictions_and_full_candidate_controls():
+    import hashlib
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    archive = json.loads((root / "research/experiments/p2/sealed.json").read_bytes())
+    predictions = archive["predictions"]
+    assert (
+        hashlib.sha256(json.dumps(predictions, sort_keys=True).encode()).hexdigest()
+        == archive["predictions_sha256"]
+    )
+    assert len({case["observation_sha256"] for case in predictions}) == 12
+    assert archive["candidate_count"] == 6
+    assert set(archive["systems"]) == {"gamma", "delta"}
+    for system, methods in archive["systems"].items():
+        cases = [case for case in predictions if case["system"] == system]
+        assert len(cases) == 6
+        assert set(methods) == {
+            "deviation",
+            "renamed",
+            "identity",
+            "prior",
+            "random",
+            "lexical",
+        }
+        for method, result in methods.items():
+            assert len(result["ranks"]) == len(cases)
+            assert result["mrr"] == sum(1 / r for r in result["ranks"]) / len(cases)
+        for i, case in enumerate(cases):
+            targets = set()
+            for method, order in case["orders"].items():
+                assert sorted(order) == [f"svc-{j}" for j in range(6)]
+                targets.add(order[methods[method]["ranks"][i] - 1])
+            assert len(targets) == 1
+            assert case["orders"]["deviation"][0] == case["orders"]["renamed"][0]

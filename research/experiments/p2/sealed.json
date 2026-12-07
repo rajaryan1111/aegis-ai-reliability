@@ -1,0 +1,950 @@
+{
+  "profile": "synthetic-software-acceptance",
+  "candidate_count": 6,
+  "predictions_sha256": "1ba7cca970679c87f7f1e46545a638d4c6abc02e5e49f8bf781836c35eab96d5",
+  "predictions": [
+    {
+      "observation_sha256": "e1b5ced81456524fb408cc3f64ca7e46a9f7dfc967a48e05d6fa2bfbeb9e031a",
+      "orders": {
+        "deviation": [
+          "svc-5",
+          "svc-3",
+          "svc-4",
+          "svc-1",
+          "svc-0",
+          "svc-2"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-0",
+          "svc-2",
+          "svc-1",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "renamed": [
+          "svc-5",
+          "svc-3",
+          "svc-4",
+          "svc-1",
+          "svc-0",
+          "svc-2"
+        ]
+      },
+      "system": "gamma",
+      "top_signal": {
+        "channel": "requests",
+        "cutoff": "2026-02-01T00:06:00+00:00",
+        "observed": 114.0,
+        "reference": 65.0,
+        "scale": 1.0,
+        "score": 49.0,
+        "service": "svc-5"
+      }
+    },
+    {
+      "observation_sha256": "d8b5652bfc03eb9a98b40cd23ba88885f8421173feb2a8dc96f78cee862d0650",
+      "orders": {
+        "deviation": [
+          "svc-4",
+          "svc-1",
+          "svc-5",
+          "svc-2",
+          "svc-3",
+          "svc-0"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-3",
+          "svc-4",
+          "svc-0",
+          "svc-5",
+          "svc-1",
+          "svc-2"
+        ],
+        "renamed": [
+          "svc-4",
+          "svc-1",
+          "svc-5",
+          "svc-2",
+          "svc-3",
+          "svc-0"
+        ]
+      },
+      "system": "gamma",
+      "top_signal": {
+        "channel": "error_rate",
+        "cutoff": "2026-02-01T00:26:00+00:00",
+        "observed": 0.14453530506736326,
+        "reference": 0.025013017139843746,
+        "scale": 0.01,
+        "score": 11.952228792751951,
+        "service": "svc-4"
+      }
+    },
+    {
+      "observation_sha256": "e17ae55e255c3a0360c84b48e7f62e073a78df33be27d99b3ed92b842f5537ce",
+      "orders": {
+        "deviation": [
+          "svc-3",
+          "svc-0",
+          "svc-5",
+          "svc-4",
+          "svc-2",
+          "svc-1"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-1",
+          "svc-0",
+          "svc-5"
+        ],
+        "renamed": [
+          "svc-3",
+          "svc-0",
+          "svc-5",
+          "svc-4",
+          "svc-2",
+          "svc-1"
+        ]
+      },
+      "system": "gamma",
+      "top_signal": {
+        "channel": "latency",
+        "cutoff": "2026-02-01T00:46:00+00:00",
+        "observed": 88.81919580233877,
+        "reference": 43.61436556650978,
+        "scale": 1.0,
+        "score": 45.204830235828986,
+        "service": "svc-3"
+      }
+    },
+    {
+      "observation_sha256": "1e6a0dc6e3921049bd2385641426d30fe9583371fd6ecd6046c8042767007936",
+      "orders": {
+        "deviation": [
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-5",
+          "svc-0",
+          "svc-4"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-0",
+          "svc-3",
+          "svc-5",
+          "svc-2",
+          "svc-4",
+          "svc-1"
+        ],
+        "renamed": [
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-5",
+          "svc-0",
+          "svc-4"
+        ]
+      },
+      "system": "gamma",
+      "top_signal": {
+        "channel": "error_rate",
+        "cutoff": "2026-02-01T01:06:00+00:00",
+        "observed": 0.1399754371654659,
+        "reference": 0.02385096669966662,
+        "scale": 0.01,
+        "score": 11.612447046579929,
+        "service": "svc-1"
+      }
+    },
+    {
+      "observation_sha256": "e6260f527fbcba5de3583c8f1a1575ab5baf8de68302df22cf95d47dea57b371",
+      "orders": {
+        "deviation": [
+          "svc-2",
+          "svc-5",
+          "svc-1",
+          "svc-0",
+          "svc-3",
+          "svc-4"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-2",
+          "svc-0",
+          "svc-3",
+          "svc-5",
+          "svc-1",
+          "svc-4"
+        ],
+        "renamed": [
+          "svc-2",
+          "svc-5",
+          "svc-1",
+          "svc-0",
+          "svc-3",
+          "svc-4"
+        ]
+      },
+      "system": "gamma",
+      "top_signal": {
+        "channel": "requests",
+        "cutoff": "2026-02-01T01:26:00+00:00",
+        "observed": 118.75,
+        "reference": 63.5,
+        "scale": 1.0,
+        "score": 55.25,
+        "service": "svc-2"
+      }
+    },
+    {
+      "observation_sha256": "18bec3e0cea359100bc47a5ae5fd012beabc154e5c1bbc3caac038c776762fef",
+      "orders": {
+        "deviation": [
+          "svc-0",
+          "svc-5",
+          "svc-1",
+          "svc-3",
+          "svc-4",
+          "svc-2"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-4",
+          "svc-2",
+          "svc-1",
+          "svc-5",
+          "svc-3",
+          "svc-0"
+        ],
+        "renamed": [
+          "svc-0",
+          "svc-5",
+          "svc-1",
+          "svc-3",
+          "svc-4",
+          "svc-2"
+        ]
+      },
+      "system": "gamma",
+      "top_signal": {
+        "channel": "latency",
+        "cutoff": "2026-02-01T01:46:00+00:00",
+        "observed": 83.56063919441287,
+        "reference": 40.791963036630776,
+        "scale": 1.0,
+        "score": 42.768676157782096,
+        "service": "svc-0"
+      }
+    },
+    {
+      "observation_sha256": "bb6a914c6a733a1b220a9de3bf2d3c444de05a2e03ed086afee604f972ba9ca3",
+      "orders": {
+        "deviation": [
+          "svc-5",
+          "svc-1",
+          "svc-4",
+          "svc-3",
+          "svc-2",
+          "svc-0"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-0",
+          "svc-2",
+          "svc-3",
+          "svc-5",
+          "svc-1",
+          "svc-4"
+        ],
+        "renamed": [
+          "svc-5",
+          "svc-1",
+          "svc-4",
+          "svc-3",
+          "svc-2",
+          "svc-0"
+        ]
+      },
+      "system": "delta",
+      "top_signal": {
+        "channel": "requests",
+        "cutoff": "2026-02-01T00:06:00+00:00",
+        "observed": 109.25,
+        "reference": 67.75,
+        "scale": 1.0,
+        "score": 41.5,
+        "service": "svc-5"
+      }
+    },
+    {
+      "observation_sha256": "6c07711690cf2c445bb12bde1fa737e79aa0ad65cc0cadcaed591dea6a7bfa9c",
+      "orders": {
+        "deviation": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-4",
+          "svc-5",
+          "svc-3"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-3",
+          "svc-2",
+          "svc-4",
+          "svc-5",
+          "svc-0",
+          "svc-1"
+        ],
+        "renamed": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-4",
+          "svc-5",
+          "svc-3"
+        ]
+      },
+      "system": "delta",
+      "top_signal": {
+        "channel": "latency",
+        "cutoff": "2026-02-01T00:26:00+00:00",
+        "observed": 85.78196064432207,
+        "reference": 42.76434011859311,
+        "scale": 1.0,
+        "score": 43.01762052572896,
+        "service": "svc-0"
+      }
+    },
+    {
+      "observation_sha256": "159e0c1c91cf64482ed3dd904ae2ca45c5b57e56c391cbf122ee98e6e8dae22d",
+      "orders": {
+        "deviation": [
+          "svc-1",
+          "svc-2",
+          "svc-4",
+          "svc-0",
+          "svc-3",
+          "svc-5"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-1",
+          "svc-4",
+          "svc-5",
+          "svc-0",
+          "svc-2",
+          "svc-3"
+        ],
+        "renamed": [
+          "svc-1",
+          "svc-2",
+          "svc-4",
+          "svc-0",
+          "svc-3",
+          "svc-5"
+        ]
+      },
+      "system": "delta",
+      "top_signal": {
+        "channel": "error_rate",
+        "cutoff": "2026-02-01T00:46:00+00:00",
+        "observed": 0.14113837321618805,
+        "reference": 0.017450814823169784,
+        "scale": 0.01,
+        "score": 12.368755839301826,
+        "service": "svc-1"
+      }
+    },
+    {
+      "observation_sha256": "18e1d2cade2cbebda31e94179beaceebaa49801a19369d86bf92dc9a4095451f",
+      "orders": {
+        "deviation": [
+          "svc-3",
+          "svc-0",
+          "svc-2",
+          "svc-5",
+          "svc-1",
+          "svc-4"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-2",
+          "svc-0",
+          "svc-3",
+          "svc-1",
+          "svc-5",
+          "svc-4"
+        ],
+        "renamed": [
+          "svc-3",
+          "svc-0",
+          "svc-2",
+          "svc-5",
+          "svc-1",
+          "svc-4"
+        ]
+      },
+      "system": "delta",
+      "top_signal": {
+        "channel": "latency",
+        "cutoff": "2026-02-01T01:06:00+00:00",
+        "observed": 89.95651486705314,
+        "reference": 40.95677824012555,
+        "scale": 1.0,
+        "score": 48.99973662692759,
+        "service": "svc-3"
+      }
+    },
+    {
+      "observation_sha256": "22a7c26e0e8b9a1596c39142e9fbb1f53fbc26609f7424620fd4a9903394bd22",
+      "orders": {
+        "deviation": [
+          "svc-4",
+          "svc-5",
+          "svc-2",
+          "svc-3",
+          "svc-1",
+          "svc-0"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-4",
+          "svc-1",
+          "svc-3",
+          "svc-2",
+          "svc-5",
+          "svc-0"
+        ],
+        "renamed": [
+          "svc-4",
+          "svc-5",
+          "svc-2",
+          "svc-3",
+          "svc-1",
+          "svc-0"
+        ]
+      },
+      "system": "delta",
+      "top_signal": {
+        "channel": "error_rate",
+        "cutoff": "2026-02-01T01:26:00+00:00",
+        "observed": 0.1374335115118565,
+        "reference": 0.014370214126132642,
+        "scale": 0.01,
+        "score": 12.306329738572387,
+        "service": "svc-4"
+      }
+    },
+    {
+      "observation_sha256": "97f5ec2c5a43bc7364e26199bf9d26b13db195295547783ed087e370291cea1f",
+      "orders": {
+        "deviation": [
+          "svc-2",
+          "svc-4",
+          "svc-1",
+          "svc-5",
+          "svc-0",
+          "svc-3"
+        ],
+        "identity": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "lexical": [
+          "svc-0",
+          "svc-1",
+          "svc-2",
+          "svc-3",
+          "svc-4",
+          "svc-5"
+        ],
+        "prior": [
+          "svc-0",
+          "svc-3",
+          "svc-4",
+          "svc-2",
+          "svc-5",
+          "svc-1"
+        ],
+        "random": [
+          "svc-1",
+          "svc-3",
+          "svc-2",
+          "svc-5",
+          "svc-4",
+          "svc-0"
+        ],
+        "renamed": [
+          "svc-2",
+          "svc-4",
+          "svc-1",
+          "svc-5",
+          "svc-0",
+          "svc-3"
+        ]
+      },
+      "system": "delta",
+      "top_signal": {
+        "channel": "requests",
+        "cutoff": "2026-02-01T01:46:00+00:00",
+        "observed": 114.0,
+        "reference": 66.75,
+        "scale": 1.0,
+        "score": 47.25,
+        "service": "svc-2"
+      }
+    }
+  ],
+  "systems": {
+    "gamma": {
+      "deviation": {
+        "ranks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "top1": 1.0,
+        "top3": 1.0,
+        "top5": 1.0,
+        "avg_at_5": 1.0,
+        "mrr": 1.0
+      },
+      "identity": {
+        "ranks": [
+          5,
+          3,
+          2,
+          6,
+          4,
+          1
+        ],
+        "top1": 0.16666666666666666,
+        "top3": 0.5,
+        "top5": 0.8333333333333334,
+        "avg_at_5": 0.5,
+        "mrr": 0.4083333333333334
+      },
+      "lexical": {
+        "ranks": [
+          6,
+          5,
+          4,
+          2,
+          3,
+          1
+        ],
+        "top1": 0.16666666666666666,
+        "top3": 0.5,
+        "top5": 0.8333333333333334,
+        "avg_at_5": 0.5,
+        "mrr": 0.4083333333333334
+      },
+      "prior": {
+        "ranks": [
+          5,
+          3,
+          2,
+          6,
+          4,
+          1
+        ],
+        "top1": 0.16666666666666666,
+        "top3": 0.5,
+        "top5": 0.8333333333333334,
+        "avg_at_5": 0.5,
+        "mrr": 0.4083333333333334
+      },
+      "random": {
+        "ranks": [
+          6,
+          2,
+          2,
+          6,
+          1,
+          6
+        ],
+        "top1": 0.16666666666666666,
+        "top3": 0.5,
+        "top5": 0.5,
+        "avg_at_5": 0.4333333333333333,
+        "mrr": 0.4166666666666667
+      },
+      "renamed": {
+        "ranks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "top1": 1.0,
+        "top3": 1.0,
+        "top5": 1.0,
+        "avg_at_5": 1.0,
+        "mrr": 1.0
+      }
+    },
+    "delta": {
+      "deviation": {
+        "ranks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "top1": 1.0,
+        "top3": 1.0,
+        "top5": 1.0,
+        "avg_at_5": 1.0,
+        "mrr": 1.0
+      },
+      "identity": {
+        "ranks": [
+          5,
+          1,
+          6,
+          2,
+          3,
+          4
+        ],
+        "top1": 0.16666666666666666,
+        "top3": 0.5,
+        "top5": 0.8333333333333334,
+        "avg_at_5": 0.5,
+        "mrr": 0.4083333333333334
+      },
+      "lexical": {
+        "ranks": [
+          6,
+          1,
+          2,
+          4,
+          5,
+          3
+        ],
+        "top1": 0.16666666666666666,
+        "top3": 0.5,
+        "top5": 0.8333333333333334,
+        "avg_at_5": 0.5,
+        "mrr": 0.4083333333333334
+      },
+      "prior": {
+        "ranks": [
+          5,
+          1,
+          6,
+          2,
+          3,
+          4
+        ],
+        "top1": 0.16666666666666666,
+        "top3": 0.5,
+        "top5": 0.8333333333333334,
+        "avg_at_5": 0.5,
+        "mrr": 0.4083333333333334
+      },
+      "random": {
+        "ranks": [
+          4,
+          5,
+          1,
+          3,
+          1,
+          3
+        ],
+        "top1": 0.3333333333333333,
+        "top3": 0.6666666666666666,
+        "top5": 1.0,
+        "avg_at_5": 0.6333333333333333,
+        "mrr": 0.5194444444444445
+      },
+      "renamed": {
+        "ranks": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "top1": 1.0,
+        "top3": 1.0,
+        "top5": 1.0,
+        "avg_at_5": 1.0,
+        "mrr": 1.0
+      }
+    }
+  },
+  "elapsed_seconds_excluding_imports": 1.7528
+}
