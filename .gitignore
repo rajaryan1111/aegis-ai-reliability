@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local AEGIS lab (isolated PostgreSQL, caller credentials, partitions)
+.aegis/

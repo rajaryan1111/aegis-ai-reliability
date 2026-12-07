@@ -1,0 +1,287 @@
+"""HTTP acceptance tests using real restricted PostgreSQL identities."""
+
+import hashlib
+import json
+import secrets
+from pathlib import Path
+from uuid import UUID, uuid4
+
+import httpx
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "fixtures/owned"
+pytestmark = pytest.mark.anyio
+
+
+@pytest.fixture
+def anyio_backend():
+    return "asyncio"
+
+
+def digest(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def bearer(token: str) -> dict[str, str]:
+    return {"Authorization": "Bearer " + token}
+
+
+@pytest.fixture
+def environment(tmp_path, monkeypatch, db_roles):
+    from aegis.api import create_app
+
+    manifest_bytes = (FIXTURE / "manifest.json").read_bytes()
+    manifest = json.loads(manifest_bytes)
+    telemetry = json.loads((FIXTURE / "telemetry.json").read_bytes())
+    telemetry["observations"][0]["value"] = 33.0
+    alternate = json.dumps(telemetry).encode()
+    alternate_manifest = manifest | {
+        "source_sha256": digest(alternate),
+        "source_bytes": len(alternate),
+    }
+    alternate_bytes = json.dumps(alternate_manifest).encode()
+    alternate_source = tmp_path / "telemetry.json"
+    alternate_registration = tmp_path / "manifest.json"
+    alternate_source.write_bytes(alternate)
+    alternate_registration.write_bytes(alternate_bytes)
+    tokens = {
+        name: secrets.token_urlsafe(32)
+        for name in ("a_ingestor", "a_reader", "b_ingestor")
+    }
+    config = {
+        "store_root": str(tmp_path / "partitions"),
+        "artifacts": {
+            "owned-v1": {
+                "manifest": str(FIXTURE / "manifest.json"),
+                "telemetry": str(FIXTURE / "telemetry.json"),
+                "manifest_sha256": digest(manifest_bytes),
+            },
+            "owned-conflict": {
+                "manifest": str(alternate_registration),
+                "telemetry": str(alternate_source),
+                "manifest_sha256": digest(alternate_bytes),
+            },
+        },
+        "principals": [
+            {
+                "token_sha256": digest(token.encode()),
+                "tenant_id": str(UUID(int=2 if name.startswith("b_") else 1)),
+                "dsn": db_roles[name],
+                "artifact_handles": ["owned-v1", "owned-conflict"]
+                if name == "a_ingestor"
+                else ["owned-v1"],
+            }
+            for name, token in tokens.items()
+        ],
+    }
+    path = tmp_path / "api.json"
+    path.write_text(json.dumps(config))
+    path.chmod(0o600)
+    monkeypatch.setenv("AEGIS_API_CONFIG", str(path))
+    app = create_app()
+    payload = {
+        key: manifest[key] for key in ("source_id", "external_case_id", "revision")
+    }
+    payload.update(
+        artifact_handle="owned-v1", expected_sha256=manifest["source_sha256"]
+    )
+    return app, tokens, payload, alternate_manifest["source_sha256"], config, path
+
+
+def client_for(app, *, peer="127.0.0.1", host="127.0.0.1"):
+    transport = httpx.ASGITransport(app=app, client=(peer, 44444))
+    return httpx.AsyncClient(transport=transport, base_url="http://" + host)
+
+
+def assert_error(response, status):
+    assert response.status_code == status
+    assert set(response.json()) == {"error"}
+    error = response.json()["error"]
+    assert set(error) == {"code", "request_id", "retryable"}
+    assert UUID(error["request_id"]).version == 4
+    assert error["retryable"] is (status == 503)
+    return error["code"]
+
+
+async def test_receipts_conflict_and_scoped_reads(environment):
+    app, tokens, payload, alternate_hash, _, _ = environment
+    async with client_for(app) as client:
+
+        async def submit(actor, body):
+            return await client.post(
+                "/v1/cases", headers=bearer(tokens[actor]), json=body
+            )
+
+        first = await submit("a_ingestor", payload)
+        assert first.status_code == 202, first.text
+        receipt = first.json()
+        assert set(receipt) == {"case_id", "job_id", "state", "status_url"}
+        assert receipt["state"] == "ready"
+        assert receipt["status_url"] == "/v1/jobs/" + receipt["job_id"]
+        replay = await submit("a_ingestor", payload)
+        assert replay.status_code == 202 and replay.json() == receipt
+        conflict = payload | {
+            "artifact_handle": "owned-conflict",
+            "expected_sha256": alternate_hash,
+        }
+        assert_error(await submit("a_ingestor", conflict), 409)
+        assert_error(await submit("b_ingestor", conflict), 404)
+        assert_error(await submit("a_reader", payload), 403)
+        case_path = "/v1/cases/" + receipt["case_id"]
+        for path in (case_path, receipt["status_url"]):
+            read = await client.get(path, headers=bearer(tokens["a_reader"]))
+            assert read.status_code == 200
+            assert read.json()["case_id"] == receipt["case_id"]
+            assert "partition_path" not in read.text
+            assert "fixture://" not in read.text
+            foreign = await client.get(path, headers=bearer(tokens["b_ingestor"]))
+            missing = await client.get(
+                path.rsplit("/", 1)[0] + "/" + str(uuid4()),
+                headers=bearer(tokens["b_ingestor"]),
+            )
+            assert assert_error(foreign, 404) == assert_error(missing, 404)
+        second = await submit("b_ingestor", payload)
+        assert second.status_code == 202
+        assert second.json()["case_id"] != receipt["case_id"]
+        assert second.json()["job_id"] != receipt["job_id"]
+
+
+async def test_registration_rechecked_on_replay(environment):
+    app, tokens, payload, _, config, path = environment
+    headers = bearer(tokens["a_ingestor"])
+    async with client_for(app) as client:
+        created = await client.post("/v1/cases", headers=headers, json=payload)
+        assert created.status_code == 202
+        principal = config["principals"][0]
+        principal["artifact_handles"] = []
+        path.write_text(json.dumps(config))
+        assert_error(await client.post("/v1/cases", headers=headers, json=payload), 404)
+        principal["tenant_id"] = str(UUID(int=2))
+        path.write_text(json.dumps(config))
+        assert_error(
+            await client.get(created.json()["status_url"], headers=headers), 403
+        )
+        config["principals"] = []
+        path.write_text(json.dumps(config))
+        assert_error(
+            await client.get(created.json()["status_url"], headers=headers), 401
+        )
+
+
+async def test_boundary_and_error_redaction(environment, caplog):
+    app, tokens, payload, _, config, path = environment
+    headers = bearer(tokens["a_ingestor"])
+    canary = "PRIVATE_FIXTURE_CANARY_13"
+    async with client_for(app) as client:
+        assert_error(await client.post("/v1/cases", json=payload), 401)
+        for change in (
+            {"private_text": canary},
+            {"revision": True},
+            {"artifact_handle": "../hidden"},
+            {"expected_sha256": "invalid"},
+        ):
+            response = await client.post(
+                "/v1/cases", headers=headers, json=payload | change
+            )
+            assert_error(response, 422)
+            assert canary not in response.text
+        for bad_json in (
+            b'{"revision":1,"revision":2}',
+            b'{"revision":NaN}',
+            b'{"revision":1e999}',
+            b"\xff",
+        ):
+            response = await client.post(
+                "/v1/cases",
+                headers=headers | {"Content-Type": "application/json"},
+                content=bad_json,
+            )
+            assert_error(response, 400)
+        assert_error(
+            await client.post(
+                "/v1/cases",
+                headers=headers | {"Content-Type": "application/json"},
+                content=b" " * 32769,
+            ),
+            413,
+        )
+        assert_error(
+            await client.post(
+                "/v1/cases",
+                headers=headers,
+                json=payload | {"expected_sha256": "0" * 64},
+            ),
+            422,
+        )
+        assert_error(
+            await client.post(
+                "/v1/cases",
+                headers=headers,
+                json=payload | {"external_case_id": canary},
+            ),
+            422,
+        )
+        assert_error(
+            await client.get(
+                "/v1/cases/" + str(uuid4()),
+                headers=headers | {"Origin": "https://example.test"},
+            ),
+            403,
+        )
+        assert_error(
+            await client.post(
+                "/v1/cases", headers=headers | {"Cookie": "demo=1"}, json=payload
+            ),
+            403,
+        )
+        assert_error(
+            await client.delete("/v1/cases/" + str(uuid4()), headers=headers), 405
+        )
+        assert_error(await client.post("/v1/actions", headers=headers, json={}), 404)
+        config["artifacts"]["owned-v1"]["manifest_sha256"] = "0" * 64
+        path.write_text(json.dumps(config))
+        unavailable = await client.post("/v1/cases", headers=headers, json=payload)
+        assert_error(unavailable, 503)
+        assert str(path.parent) not in unavailable.text
+        assert canary not in caplog.text
+        assert tokens["a_ingestor"] not in caplog.text
+    for peer, host in (("192.0.2.4", "127.0.0.1"), ("127.0.0.1", "elsewhere.test")):
+        async with client_for(app, peer=peer, host=host) as client:
+            assert_error(
+                await client.post("/v1/cases", headers=headers, json=payload), 403
+            )
+
+
+async def test_rejected_registered_telemetry_is_quarantined(
+    environment, db_roles, caplog
+):
+    import psycopg
+
+    app, tokens, payload, _, config, path = environment
+    artifact = config["artifacts"]["owned-conflict"]
+    telemetry = json.loads(Path(artifact["telemetry"]).read_bytes())
+    canary = "SYNTHETIC_TELEMETRY_CANARY"
+    telemetry["observations"][0]["annotation"] = canary
+    raw = json.dumps(telemetry).encode()
+    Path(artifact["telemetry"]).write_bytes(raw)
+    manifest = json.loads(Path(artifact["manifest"]).read_bytes())
+    manifest.update(source_sha256=digest(raw), source_bytes=len(raw))
+    new_manifest = json.dumps(manifest).encode()
+    Path(artifact["manifest"]).write_bytes(new_manifest)
+    artifact["manifest_sha256"] = digest(new_manifest)
+    path.write_text(json.dumps(config))
+    payload.update(artifact_handle="owned-conflict", expected_sha256=digest(raw))
+    async with client_for(app) as client:
+        response = await client.post(
+            "/v1/cases", json=payload, headers=bearer(tokens["a_ingestor"])
+        )
+        assert assert_error(response, 422) == "invalid_telemetry"
+        assert canary not in response.text and canary not in caplog.text
+    with psycopg.connect(db_roles["admin"]) as db:
+        assert db.execute("SELECT count(*) FROM aegis.case_manifest").fetchone() == (0,)
+        assert db.execute(
+            "SELECT reason, manifest_sha256 FROM aegis.quarantine"
+        ).fetchall() == [("invalid_telemetry", digest(new_manifest))]
+    with psycopg.connect(db_roles["b_ingestor"]) as db:
+        assert db.execute("SELECT reason FROM aegis.quarantine").fetchall() == []

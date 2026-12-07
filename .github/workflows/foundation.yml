@@ -1,0 +1,23 @@
+name: Native foundation
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@3259c6206f993105e3a61b142c2d97bf4b9ef83d
+        with:
+          version: 0.13.10
+          enable-cache: false
+      - name: Locate native PostgreSQL
+        run: |
+          test -x /usr/lib/postgresql/16/bin/initdb
+          echo /usr/lib/postgresql/16/bin >> "$GITHUB_PATH"
+      - run: uv python install 3.12
+      - run: uv sync --locked
+      - run: uv run --no-sync python -m pytest -q

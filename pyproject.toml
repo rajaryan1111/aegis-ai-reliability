@@ -1,0 +1,29 @@
+[project]
+name = "aegis-reliability"
+version = "0.1.0"
+description = "Native, tenant-scoped incident telemetry foundation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi==0.165.2",
+    "pydantic==2.14.4",
+    "psycopg[binary]==3.3.9",
+    "pyarrow>=19,<25",
+    "uvicorn==0.55.0",
+]
+
+[dependency-groups]
+dev = ["httpx>=0.28,<0.30", "pytest>=8,<10"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--strict-markers -ra"
+
+[tool.pyright]
+include = ["aegis", "scripts", "tests"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.12"

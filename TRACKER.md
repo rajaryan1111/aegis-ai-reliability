@@ -1,15 +1,13 @@
 # Execution tracker
 
-**Milestone: pre-implementation gate. Verdict: CONDITIONALLY READY for the local read-only P1 foundation.**
+**P1 native foundation passed local acceptance.** Research PR #1 merged at 4743f11. The original research branch is preserved at 18dc90a. Implementation branch: codex/native-foundation.
 
-| Task | Status and dependency | Evidence |
+| Milestone | Status | Evidence |
 |---|---|---|
-| R0–R1 | Verified, commit 924fe8a | [Originals and hashes](research/MANIFEST.md) |
-| R2–R4 | Coverage and limits recorded, e1de590 | [Claim and source records](research/verification/CLAIMS_MATRIX.md) |
-| R5–R7 | Scoped measurements recorded, e2f45e9 | [Datasets](research/verification/DATASET_AUDIT.md) · [Host](research/verification/HARDWARE_AUDIT.md) |
-| R8–R13 | Decisions and open gates specified | [Research tracker](research/RESEARCH_TRACKER.md) |
-| D0–D2 | Specifications and independent review | [File index](docs/README.md) · [Audit](docs/PRE_IMPLEMENTATION_AUDIT.md) |
-| P1 | Pending explicit implementation authorization | [Foundation acceptance](docs/PHASES.md) |
-| P4 live / P6 public or benchmark claims | Blocked on qualified host and isolation, held-out cohort, release evidence and distribution rights as applicable | [Risks](docs/RISK_REGISTER.md) |
+| R0–D2 | Reviewed and merged | [Research tracker](research/RESEARCH_TRACKER.md) |
+| P1 R01/R02 | Owned telemetry, strict schema, immutable Parquet, replay/conflict and snapshot verified | [Native foundation](docs/LOCAL_FOUNDATION.md) |
+| P1 R09/R14/R18 | Bidirectional restricted-role and API isolation, transactional audit, label and canary checks passed in local scope | [Traceability](docs/REQUIREMENTS_TRACEABILITY.md) |
+| P2 | Next. Build causal windows and a grouped development protocol before fitting baselines. One owned case cannot support held-out conclusions. | [Evaluation](docs/EVALUATION_PLAN.md) |
+| P3–P7 | Pending eligibility. External mutations, paid inference, deployment and publication disabled. | [Roadmap](docs/PHASES.md) |
 
-Latest verified experiment checkpoint is 52dd7d4 (pinned BARO on the three development cases). The head of the research PR contains the subsequent canonical review. Next actionable implementation task after authorization is one owned fixture through idempotent ingestion, with provenance, sealed labels and actual two-tenant denial tests.
+Latest verified merged foundation: 4743f1198d47d7df0fb13b31bae2061fd5be8753. The first implementation branch checkpoint contains the P1 evidence.
