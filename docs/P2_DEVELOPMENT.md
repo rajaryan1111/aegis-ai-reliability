@@ -59,3 +59,5 @@ For the first gamma case, svc-5 averaged 114 requests at the 360 s diagnosis cut
 ## Reproducing development features across hosts
 
 Linux CI generated a different alpha binary64 digest at the original 36-case reconstruction check. The original host reproduced both archived digests. Gaussian draws depend on platform math. To make model inputs exact, [the original synthetic values](../research/experiments/p2/synthetic-values.json) are pinned by digest and seed in tick, service, channel order. The loader checks all 20,736 regenerated samples against the archive with relative tolerance 1e-14 and absolute tolerance 1e-16, then rebuilds the windows from the archived values. Both original feature hashes must match exactly. A deliberate 0.000001 change fails before scoring.
+
+The P2 report pins the [archived development dependency lock](../research/experiments/p2/development.uv.lock). Its bytes match the lock used for the measured P2 run. The active project lock acquired an optional graph extra during P3. A new benchmark invocation records its actual active lock hash.

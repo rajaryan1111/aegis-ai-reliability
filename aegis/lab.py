@@ -129,6 +129,13 @@ def migrate_investigation(db: psycopg.Connection) -> None:
         db.execute(cast(LiteralString, migration))
 
 
+def migrate_reports(db: psycopg.Connection) -> None:
+    migrate_investigation(db)
+    if db.execute("SELECT to_regclass('aegis.offline_report')").fetchone() == (None,):
+        migration = (ROOT / "migrations" / "006_offline_report.sql").read_text()
+        db.execute(cast(LiteralString, migration))
+
+
 def enable_dense(db: psycopg.Connection) -> None:
     migrate_retrieval(db)
     if db.execute("SELECT to_regclass('aegis.passage_vector')").fetchone() == (None,):
@@ -144,7 +151,7 @@ def provision(root: Path) -> None:
         migration = (ROOT / "migrations" / "001_foundation.sql").read_text()
         # Only the fixed, version-controlled migration is trusted SQL.
         db.execute(cast(LiteralString, migration))
-        migrate_investigation(db)
+        migrate_reports(db)
         db.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
         for name, password in passwords.items():
             if name == "admin":
@@ -208,7 +215,7 @@ def main() -> None:
     action = parser.parse_args().action
     if action in ("migrate", "dense"):
         with psycopg.connect(connections(STATE)["admin"]) as db:
-            migrate_investigation(db)
+            migrate_reports(db)
             if action == "dense":
                 enable_dense(db)
 

@@ -163,9 +163,17 @@ class FoundationStore:
         with self._connection() as db:
             self._identity(db)
             return db.execute(
-                """SELECT incident_id,case_id,revision,state,detector,created_at,
-                          cutoff,service,latency_ms,sample_count FROM aegis.incident
-                   WHERE incident_id=%s""",
+                """SELECT i.incident_id,i.case_id,i.revision AS detection_revision,
+                          i.revision + CASE WHEN p.run_id IS NOT NULL THEN 2
+                              WHEN r.reads>0 OR r.state='expired' THEN 1 ELSE 0 END AS revision,
+                          CASE WHEN p.run_id IS NOT NULL THEN 'reported'
+                               WHEN r.state IN ('expired','budget_exhausted') THEN 'manual'
+                               WHEN r.reads>0 THEN 'investigating' ELSE i.state END AS state,
+                          i.detector,i.created_at,i.cutoff,i.service,i.latency_ms,i.sample_count
+                   FROM aegis.incident i LEFT JOIN aegis.investigation r
+                     ON r.tenant_id=i.tenant_id AND r.incident_id=i.incident_id AND r.incident_revision=i.revision
+                   LEFT JOIN aegis.offline_report p ON p.tenant_id=r.tenant_id AND p.run_id=r.run_id
+                   WHERE i.incident_id=%s""",
                 (incident_id,),
             ).fetchone()
 

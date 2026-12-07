@@ -67,7 +67,10 @@ def verify(store: Investigation, run_id: UUID, claim: Claim, *, root: Path) -> D
         return Decision("abstained", "observation_unavailable")
     incident_id = checkpoint["incident_id"]
     incident = store.get_incident(incident_id)
-    if incident is None or checkpoint["incident_revision"] != incident["revision"]:
+    if (
+        incident is None
+        or checkpoint["incident_revision"] != incident["detection_revision"]
+    ):
         return Decision("abstained", "observation_unavailable")
     evidence = checkpoint["evidence"]
     try:
@@ -101,3 +104,22 @@ def verify(store: Investigation, run_id: UUID, claim: Claim, *, root: Path) -> D
     if claim.kind == "causal_mechanism":
         return Decision("abstained", "causal_support_missing", resolved)
     return Decision("supported", "measured_trigger", resolved, count)
+
+
+def verify_checkpoint(
+    store: Investigation, run_id: UUID, evidence: dict | None, root: Path
+) -> Decision:
+    if evidence is None:
+        return Decision("abstained", "observation_unavailable")
+    return verify(
+        store,
+        run_id,
+        Claim(
+            kind="observed_latency",
+            service=evidence["service"],
+            cutoff=datetime.fromisoformat(evidence["cutoff"]),
+            latency_ms=evidence["latency_ms"],
+            observation_sha256=evidence["observation_sha256"],
+        ),
+        root=root,
+    )

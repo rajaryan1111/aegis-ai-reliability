@@ -7,7 +7,6 @@ import math
 import os
 import stat
 from dataclasses import dataclass
-from datetime import datetime
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID, uuid4
@@ -36,7 +35,7 @@ from aegis.ingestion import (
 from aegis.investigation import Investigation
 from aegis.replay import describe
 from aegis.store import ImportConflict, ScopeDenied
-from aegis.verification import Claim, Decision, verify
+from aegis.verification import verify_checkpoint
 
 
 class Registration(ClosedModel):
@@ -315,21 +314,16 @@ def create_app() -> FastAPI:
         if row is None:
             raise HTTPException(404)
         evidence = row.pop("evidence")
-        decision = Decision("abstained", "observation_unavailable")
-        if evidence is not None:
-            claim = Claim(
-                kind="observed_latency",
-                service=evidence["service"],
-                cutoff=datetime.fromisoformat(evidence["cutoff"]),
-                latency_ms=evidence["latency_ms"],
-                observation_sha256=evidence["observation_sha256"],
-            )
-            decision = verify(
-                session.store, run_id, claim, root=session.config.store_root
-            )
+        decision = verify_checkpoint(
+            session.store, run_id, evidence, session.config.store_root
+        )
+        report = session.store.report(run_id)
         return {
             **row,
             "verification": decision,
+            "report": {k: v for k, v in report.items() if k != "observation"}
+            if report
+            else None,
             "observation": evidence if decision.decision == "supported" else None,
             "permitted_actions": [],
         }

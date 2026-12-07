@@ -46,12 +46,28 @@ class Investigation(FoundationStore):
                 (run_id,),
             ).fetchone()
 
+    def close_report(self, run_id: UUID, observation: str) -> None:
+        with self._connection() as db:
+            db.execute(
+                "SELECT aegis.close_offline_report(%s,%s)", (run_id, observation)
+            )
+
+    def report(self, run_id: UUID):
+        with self._connection() as db:
+            self._identity(db)
+            return db.execute(
+                """SELECT run_id,decision,observation,created_at,graph_version
+                FROM aegis.offline_report WHERE run_id=%s""",
+                (run_id,),
+            ).fetchone()
+
 
 def main() -> None:
     """Operator CLI. Inject only the restricted DSN for the requested step."""
     import argparse
     import json
     import os
+    from pathlib import Path
 
     from psycopg.conninfo import conninfo_to_dict
 
@@ -62,6 +78,9 @@ def main() -> None:
     start.add_argument("--revision", required=True, type=int)
     for command in ("read", "status"):
         commands.add_parser(command).add_argument("run", type=UUID)
+    graph = commands.add_parser("graph")
+    graph.add_argument("run", type=UUID)
+    graph.add_argument("--partitions", required=True, type=Path)
     args = parser.parse_args()
     dsn = os.environ["AEGIS_RUN_DSN"]
     fields = conninfo_to_dict(dsn)
@@ -76,6 +95,10 @@ def main() -> None:
     actor = Investigation(dsn)
     if args.command == "start":
         print(actor.start(args.incident, args.revision))
+    elif args.command == "graph":
+        from aegis.offline_graph import investigate
+
+        print(json.dumps(investigate(actor, args.run, args.partitions), default=str))
     else:
         if args.command == "read":
             fence = actor.reserve(args.run)
