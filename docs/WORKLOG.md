@@ -29,3 +29,7 @@ Added migration 002, operator replay and scoped incident detail with an integrit
 ## P2 · R05 / T05 and R04 reproducibility
 
 Ran the sealed acceptance protocol from 79be00f on a temporary native cluster. All 12 rankings were serialized before evaluator reads. The renamed and original deviation ranks agreed at top one on all 12. See the [report and limitations](P2_DEVELOPMENT.md). PR #3 Linux checks failed on the raw alpha feature digest. Pinned the original synthetic input values after independently reproducing both original feature hashes on the M3. Preserved exact feature checks and added a drift failure test. Local core and optional model suites passed 40 tests in 6.27 s.
+
+## P3 · R06 / T06 native retrieval
+
+P2 PR #3 passed Linux push and pull request checks at 2a91187. Started codex/p3-scoped-retrieval from that head. Added forced RLS, incident-bound time and resource filters, revocation checks, BM25, exact pgvector cosine and reciprocal rank fusion. The local suite passed 44 tests in 6.45 s. The first optional profile passed isolation and failed semantic top one. A heading-aware revision passed both checks. Retained the [negative result and reproduction steps](../research/experiments/p3/README.md). Retrieval quality requires independent grading. Bounded investigation and citation checks remain open.

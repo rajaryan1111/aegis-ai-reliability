@@ -166,3 +166,26 @@ class FoundationStore:
                    WHERE incident_id=%s""",
                 (incident_id,),
             ).fetchone()
+
+    def passages(
+        self, incident_id: UUID, passage_id: UUID | None = None
+    ) -> list[DictRow]:
+        with self._connection() as db:
+            self._identity(db)
+            rows = db.execute(
+                "SELECT * FROM aegis.visible_passages(%s,%s)", (incident_id, passage_id)
+            ).fetchall()
+            if len(rows) > 500:
+                raise ValueError("corpus_capacity")
+            return rows
+
+    def nearest_passages(self, incident_id: UUID, query_vector: str) -> list[UUID]:
+        with self._connection() as db:
+            self._identity(db)
+            return [
+                row["passage_id"]
+                for row in db.execute(
+                    "SELECT passage_id FROM aegis.nearest_passages(%s,%s) ORDER BY distance,passage_id",
+                    (incident_id, query_vector),
+                )
+            ]
