@@ -1,7 +1,7 @@
 # Continuation snapshot
 
-PR #1 merged at 4743f11 after focused validation. Continue on codex/native-foundation. The user authorized P1 and subsequent eligible phases. Local P1 passed 25 tests, including native PostgreSQL roles, sealed labels, replay/conflict, rollback and API isolation. See the [tracker](TRACKER.md) and [startup record](docs/LOCAL_FOUNDATION.md).
+The owner authorized P1 and gate-dependent P2–P7 on 7 December 2026. PR #1 merged at 4743f11. P1 at c3b1928 on codex/native-foundation is open for review in PR #2. Its [native lab](docs/LOCAL_FOUNDATION.md) passed 25 local tests. Keep implementation PRs separate from main pending review.
 
-Next task is P2 causal features and grouped synthetic development cases. The three explored RCAEval cases remain development-only. Freeze an eligible evaluation manifest before training. Keep live mutations, paid calls and production deployment disabled. Preserve the 10 GiB disk reserve and run large workloads sequentially.
+Active branch codex/p2-causal-baselines. The [development comparison](docs/P2_DEVELOPMENT.md) frozen at 4e72cae has run. All 38 configurations are archived. Do not retrain for routine checks. Next implement durable T03 replay from scoped Parquet and T05 sealed synthetic ranking with blind-name controls. See [tracker](TRACKER.md).
 
-P1 was pushed at c3b1928 and PR #2 opened. The active branch is now codex/p2-causal-baselines. Run the prespecified development study after the protocol checkpoint. Preserve the exclusion of unknown arrivals and the prior P1 fixture from scientific comparisons.
+The three explored RCAEval incidents and the P1 fixture remain development-only. No model promotion, paid calls, target mutations, public release or production deployment. Preserve 10 GiB of free disk and run expensive jobs sequentially.

@@ -17,3 +17,7 @@ Verified PR #1 at 18dc90a, private origin, unchanged hashes and 282 local refere
 ## P2 · preregistered development design
 
 P1 passed local acceptance and the push workflow at c3b1928. PR #2 is the review boundary. The P2 branch adds a [development protocol](P2_DEVELOPMENT.md) for 36 disjoint groups and a label-free projection of normalized telemetry into causal windows. The owned smoke fixture produced one latency event at 75 seconds and no quiet alerts. The subsequent synthetic scores require their own run report.
+
+## P2 · R04 / T04 development run
+
+The [full study](P2_DEVELOPMENT.md) records 36 synthetic groups and 38 CPU runs. Recovered missing resource and delay measurements with an instrumented replay and compared all original non-timing fields. Preserved the adverse forest results and seed variability. No independent test set was accessed. Follow with durable T03 incident creation and sealed T05 checks.
