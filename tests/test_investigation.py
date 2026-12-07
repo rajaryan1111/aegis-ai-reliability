@@ -173,6 +173,9 @@ def test_tenant_admission_counts_invisible_resource_and_audit_rollback(
             "ALTER TABLE aegis.audit_event DROP CONSTRAINT audit_event_name_check"
         )
     assert worker.complete_read(run_a, 1)
+    with pytest.raises(ValueError, match="capacity"):
+        actor.start(keys[1], 1)
+    worker.close_report(run_a, "abstained")
     assert actor.start(keys[1], 1)
 
 

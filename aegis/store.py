@@ -20,6 +20,10 @@ class ScopeDenied(PermissionError):
     """No active grant for the requested P1 operation."""
 
 
+class CapacityExceeded(ValueError):
+    """Tenant admission or principal request budget is exhausted."""
+
+
 class ImportConflict(ValueError):
     """The registered revision already identifies different data."""
 
@@ -40,7 +44,7 @@ class FoundationStore:
             raise ScopeDenied("scope_denied") from None
         except psycopg.Error as exc:
             if exc.sqlstate == "AE002":
-                raise ValueError("run_capacity") from None
+                raise CapacityExceeded("run_capacity") from None
             if exc.sqlstate == "AE001":
                 raise ImportConflict("revision_conflict") from None
             raise

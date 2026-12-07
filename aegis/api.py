@@ -8,7 +8,7 @@ import os
 import stat
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 import psycopg
@@ -34,7 +34,7 @@ from aegis.ingestion import (
 )
 from aegis.investigation import Investigation
 from aegis.replay import describe
-from aegis.store import ImportConflict, ScopeDenied
+from aegis.store import CapacityExceeded, ImportConflict, ScopeDenied
 from aegis.verification import verify_checkpoint
 
 
@@ -65,6 +65,11 @@ class CaseRequest(ClosedModel):
     expected_sha256: Digest
 
 
+class RunRequest(ClosedModel):
+    profile: Literal["offline-trigger-v1"]
+    expected_revision: Annotated[int, Field(ge=1, le=2**31 - 1)]
+
+
 @dataclass(frozen=True)
 class Session:
     config: Config
@@ -78,7 +83,7 @@ def error(status: int, code: str) -> JSONResponse:
             "error": {
                 "code": code,
                 "request_id": str(uuid4()),
-                "retryable": status == 503,
+                "retryable": status in (429, 503),
             }
         },
         status_code=status,
@@ -202,6 +207,31 @@ def finite(value: str) -> float:
     return number
 
 
+async def read_body[T: ClosedModel](request: Request, model: type[T]) -> T:
+    if (
+        request.headers.get("content-type", "").split(";")[0].strip().lower()
+        != "application/json"
+    ):
+        raise HTTPException(415)
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > 32768:
+            raise HTTPException(413)
+        raw.extend(chunk)
+    try:
+        json.loads(
+            raw.decode(),
+            object_pairs_hook=_unique_object,
+            parse_constant=finite,
+            parse_float=finite,
+        )
+        return model.model_validate_json(raw)
+    except ValidationError:
+        raise HTTPException(422) from None
+    except (ValueError, RecursionError):
+        raise HTTPException(400) from None
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False
@@ -231,6 +261,10 @@ def create_app() -> FastAPI:
     async def boundary(request: Request, call_next):
         try:
             response = await call_next(request)
+        except CapacityExceeded:
+            response = error(429, "capacity_exhausted")
+            response.headers["Retry-After"] = "60"
+            return response
         except ImportConflict:
             return error(409, "revision_conflict")
         except ScopeDenied:
@@ -246,28 +280,7 @@ def create_app() -> FastAPI:
     async def submit(request: Request, session: Annotated[Session, Depends(authorize)]):
         if "idempotency-key" in request.headers:
             raise HTTPException(400)
-        if (
-            request.headers.get("content-type", "").split(";")[0].strip().lower()
-            != "application/json"
-        ):
-            raise HTTPException(415)
-        raw = bytearray()
-        async for chunk in request.stream():
-            if len(raw) + len(chunk) > 32768:
-                raise HTTPException(413)
-            raw.extend(chunk)
-        try:
-            json.loads(
-                raw.decode(),
-                object_pairs_hook=_unique_object,
-                parse_constant=finite,
-                parse_float=finite,
-            )
-            body = CaseRequest.model_validate_json(raw)
-        except ValidationError:
-            raise HTTPException(422) from None
-        except (ValueError, RecursionError):
-            raise HTTPException(400) from None
+        body = await read_body(request, CaseRequest)
         return await run_in_threadpool(publish, session, body)
 
     @app.get("/v1/cases/{case_id}")
@@ -307,6 +320,31 @@ def create_app() -> FastAPI:
             return Response(status_code=304, headers={"ETag": etag})
         response.headers["ETag"] = etag
         return response
+
+    @app.post("/v1/incidents/{incident_id}/runs", status_code=202)
+    async def start_run(
+        incident_id: UUID,
+        request: Request,
+        session: Annotated[Session, Depends(authorize)],
+    ):
+        keys = request.headers.getlist("idempotency-key")
+        if (
+            len(keys) != 1
+            or not 1 <= len(keys[0]) <= 128
+            or not all(33 <= ord(c) <= 126 for c in keys[0])
+        ):
+            raise HTTPException(400)
+        body = await read_body(request, RunRequest)
+        receipt = await run_in_threadpool(
+            session.store.submit,
+            incident_id,
+            body.expected_revision,
+            body.profile,
+            hashlib.sha256(keys[0].encode("ascii")).hexdigest(),
+        )
+        if receipt is None:
+            raise HTTPException(404)
+        return receipt
 
     @app.get("/v1/runs/{run_id}")
     def get_run(run_id: UUID, session: Annotated[Session, Depends(authorize)]):

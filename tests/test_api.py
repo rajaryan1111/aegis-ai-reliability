@@ -100,7 +100,7 @@ def assert_error(response, status):
     error = response.json()["error"]
     assert set(error) == {"code", "request_id", "retryable"}
     assert UUID(error["request_id"]).version == 4
-    assert error["retryable"] is (status == 503)
+    assert error["retryable"] is (status in {429, 503})
     return error["code"]
 
 
@@ -365,3 +365,92 @@ async def test_run_read_revalidates_bytes_before_claim(environment, db_roles):
             changed.json()["verification"]["decision"] == "abstained"
             and changed.json()["observation"] is None
         )
+
+
+async def test_idempotent_run_submission(environment, db_roles):
+    import asyncio
+
+    from aegis.investigation import Investigation
+    from aegis.replay import replay
+
+    app, tokens, payload, _, config, _ = environment
+    async with client_for(app) as client:
+        owner = bearer(tokens["a_ingestor"])
+        case = (await client.post("/v1/cases", headers=owner, json=payload)).json()
+        incident = replay(
+            Investigation(db_roles["a_ingestor"]),
+            UUID(case["case_id"]),
+            Path(config["store_root"]),
+        )
+        url = f"/v1/incidents/{incident}/runs"
+        key = {"Idempotency-Key": str(uuid4())}
+        body = {"profile": "offline-trigger-v1", "expected_revision": 1}
+
+        async def submit():
+            return await client.post(url, headers=owner | key, json=body)
+
+        replies = await asyncio.gather(submit(), submit(), submit())
+        assert all(r.status_code == 202 for r in replies)
+        receipt = replies[0].json()
+        assert all(r.json() == receipt for r in replies)
+        assert (
+            receipt["budget"]["model_requests"] == 0
+            and receipt["budget"]["read_attempts"] == 2
+        )
+        assert (
+            await client.get(receipt["status_url"], headers=owner)
+        ).status_code == 200
+        assert (
+            await client.post(
+                url, headers=owner | key, json=body | {"expected_revision": 2}
+            )
+        ).status_code == 409
+        assert (
+            await client.post(url, headers=bearer(tokens["a_reader"]) | key, json=body)
+        ).status_code == 403
+        assert (
+            await client.post(
+                url, headers=bearer(tokens["b_ingestor"]) | key, json=body
+            )
+        ).status_code == 404
+        assert (await client.post(url, headers=owner, json=body)).status_code == 400
+        assert (
+            await client.post(url, headers=owner | key, json=body | {"shell": "x"})
+        ).status_code == 422
+        assert (
+            await client.post(url, headers=owner | key, json=body | {"profile": "live"})
+        ).status_code == 422
+        for _ in range(4):
+            assert (
+                await client.post(
+                    url, headers=owner | {"Idempotency-Key": str(uuid4())}, json=body
+                )
+            ).status_code == 202
+        limited = await client.post(
+            url, headers=owner | {"Idempotency-Key": str(uuid4())}, json=body
+        )
+        assert assert_error(limited, 429) == "capacity_exhausted"
+        assert int(limited.headers["Retry-After"]) > 0
+        worker = Investigation(db_roles["a_worker"])
+        run_id = UUID(receipt["run_id"])
+        fence = worker.reserve(run_id)
+        assert fence and worker.complete_read(run_id, fence)
+        worker.close_report(run_id, "abstained")
+        assert (await submit()).json() == receipt
+        assert (
+            await client.post(
+                url, headers=owner | {"Idempotency-Key": str(uuid4())}, json=body
+            )
+        ).status_code == 409
+        import psycopg
+
+        with psycopg.connect(db_roles["admin"]) as db:
+            stored = db.execute(
+                "SELECT receipt FROM aegis.run_request WHERE key_sha256=%s",
+                (digest(key["Idempotency-Key"].encode()),),
+            ).fetchone()
+            assert stored == (receipt,)
+            db.execute(
+                "DELETE FROM aegis.principal_scope WHERE login_name='a_ingestor'"
+            )
+        assert (await submit()).status_code == 403

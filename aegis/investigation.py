@@ -20,6 +20,16 @@ class Investigation(FoundationStore):
                 raise RuntimeError("missing_run_receipt")
             return row["id"]
 
+    def submit(
+        self, incident_id: UUID, expected_revision: int, profile: str, key_digest: str
+    ) -> dict | None:
+        with self._connection() as db:
+            row = db.execute(
+                "SELECT aegis.submit_run(%s,%s,%s,%s) AS receipt",
+                (incident_id, expected_revision, profile, key_digest),
+            ).fetchone()
+            return row["receipt"] if row else None
+
     def _step(self, run_id: UUID, fence: int | None) -> int | None:
         with self._connection() as db:
             db.execute("SET LOCAL statement_timeout='10s'")

@@ -45,10 +45,16 @@ The scoped `GET /v1/runs/{id}` view exposes progress and revalidates an observed
 
 ## Offline investigation graph
 
-Install the locked graph extra with `uv sync --locked --extra graph`. Run the core suite with `uv run --no-sync python -m pytest -q tests` and the three graph checks in a separate invocation, `uv run --no-sync python -m pytest -q tests/graph_profile.py`. The explicit file selects the optional profile.
+Install the locked graph extra with `uv sync --locked --extra graph`. Run the core suite with `uv run --no-sync python -m pytest -q tests` and the graph checks in a separate invocation, `uv run --no-sync python -m pytest -q tests/graph_profile.py`. The explicit file selects the optional profile.
 
 Provision migration 006 with `python -m aegis.lab migrate`. After starting a run, give its scoped worker the local socket DSN and partition root and run `python -m aegis.investigation graph RUN_UUID --partitions /absolute/path/to/partitions`. LangGraph loads the durable run, attempts at most one reserved trigger read per delivery, verifies the observation, and publishes one terminal report. On a busy lease it returns the current read stage. A later delivery resumes from the persisted PostgreSQL row. Local tracing is disabled for this invocation. The graph has a recursion limit of six, zero model calls and zero paid spend.
 
 The incident detail projects the original opening at revision 1, the investigation at revision 2 and the read-only report at revision 3. The protected run and report rows preserve their own identities and the original detector revision. The audit trail links reservation and report events to the case. A verified observation can support a latency statement. The terminal cause decision in this profile is always abstention. The run endpoint recomputes signal validity on read and returns an empty action list. An expired verification deadline permits an abstained historical record only.
 
-This graph covers the fixed trigger tool. Dynamic tool choice, a second investigative read, broader model budgets, independent causal evidence and a general authenticated run-submission route remain open. The two-slot admission policy covers the native trigger read, ending when its receipt commits. End-to-end admission across a longer graph is pending.
+This graph covers the fixed trigger tool. Dynamic tool choice, a second investigative read, broader model budgets and independent causal evidence remain open.
+
+## HTTP submission and workflow admission
+
+After applying migration 007, an authorized local ingestor can send `POST /v1/incidents/{id}/runs` with a bearer token, one printable ASCII `Idempotency-Key` of 1–128 characters and the body `{"profile":"offline-trigger-v1","expected_revision":1}`. A 202 receipt includes a run UUID, status URL, two read attempts, a 90-second deadline and zero model requests. Supply that run UUID to the graph worker. A fresh key must refer to an open incident at its current revision. An identical retry with the original key returns the persisted receipt after reauthorization, including after report publication. A changed request returns 409.
+
+The database binds the hashed key to the tenant, authenticated database login, endpoint, incident, profile and expected revision. The local limit is five newly accepted HTTP keys per minute per principal. An identical retry reuses the receipt without spending another key. A tenant can occupy two slots across registered resources. Each slot for a newly admitted workflow persists through observation and verification and releases in the report transaction or upon deadline cleanup. Quota denial returns 429 with a 60-second retry hint. A subsequent attempt still checks capacity.

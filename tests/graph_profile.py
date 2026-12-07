@@ -80,3 +80,59 @@ def test_terminal_audit_rollback_deadline_and_reader_denial(db_roles, tmp_path):
             (run,),
         )
     assert investigate(worker, run, tmp_path)["observation"] == "abstained"
+
+
+def test_submission_to_terminal_http_view(db_roles, tmp_path, monkeypatch):
+    import json
+    import secrets
+    from uuid import UUID, uuid4
+
+    from fastapi.testclient import TestClient
+
+    from aegis.api import create_app
+    from aegis.offline_graph import investigate
+
+    worker = Investigation(db_roles["a_worker"])
+    incident = seed_incident(db_roles, "a", tmp_path)
+    token = secrets.token_urlsafe(32)
+    import hashlib
+
+    config = {
+        "store_root": str(tmp_path),
+        "artifacts": {},
+        "principals": [
+            {
+                "token_sha256": hashlib.sha256(token.encode()).hexdigest(),
+                "tenant_id": str(UUID(int=1)),
+                "dsn": db_roles["a_ingestor"],
+                "artifact_handles": [],
+            }
+        ],
+    }
+    registry = tmp_path / "registry.json"
+    registry.write_text(json.dumps(config))
+    registry.chmod(0o600)
+    monkeypatch.setenv("AEGIS_API_CONFIG", str(registry))
+    with TestClient(
+        create_app(), base_url="http://127.0.0.1", client=("127.0.0.1", 41000)
+    ) as client:
+        auth = {"Authorization": "Bearer " + token}
+        uri = f"/v1/incidents/{incident}/runs"
+        headers = auth | {"Idempotency-Key": str(uuid4())}
+        payload = {"profile": "offline-trigger-v1", "expected_revision": 1}
+        response = client.post(uri, headers=headers, json=payload)
+        assert response.status_code == 202
+        receipt = response.json()
+        assert (
+            investigate(worker, UUID(receipt["run_id"]), tmp_path)["decision"]
+            == "abstained"
+        )
+        view = client.get(receipt["status_url"], headers=auth).json()
+        assert (
+            view["report"]["decision"] == "abstained"
+            and view["verification"]["decision"] == "supported"
+        )
+        assert view["permitted_actions"] == []
+        detail = client.get(f"/v1/incidents/{incident}", headers=auth).json()
+        assert detail["state"] == "reported" and detail["revision"] == 3
+        assert client.post(uri, headers=headers, json=payload).json() == receipt
