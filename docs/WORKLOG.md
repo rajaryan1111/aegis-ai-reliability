@@ -21,3 +21,7 @@ P1 passed local acceptance and the push workflow at c3b1928. PR #2 is the review
 ## P2 · R04 / T04 development run
 
 The [full study](P2_DEVELOPMENT.md) records 36 synthetic groups and 38 CPU runs. Recovered missing resource and delay measurements with an instrumented replay and compared all original non-timing fields. Preserved the adverse forest results and seed variability. No independent test set was accessed. Follow with durable T03 incident creation and sealed T05 checks.
+
+## P2 · R03 / T03 scoped incident replay
+
+Added migration 002, operator replay and scoped incident detail with an integrity-checked conditional read. Both tenant tests exposed local-time rendering. Set UTC at transaction entry and verified the API timestamp. Five concurrent replays per tenant produced one receipt per case with one opening event. A failed audit rolled back the incident. Corrupt bytes failed closed even with a matching cached ETag. All 37 core and model tests passed in 7.77 s. Recorded the [T05 software protocol](P2_DEVELOPMENT.md) before generating its new cohorts.

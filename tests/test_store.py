@@ -176,3 +176,88 @@ def test_t14_failed_audit_rolls_back_state_and_successful_chain(db_roles, tmp_pa
         assert all(row[3] == row[4] for row in events)
         with pytest.raises(psycopg.errors.InsufficientPrivilege):
             db.execute("DELETE FROM aegis.audit_event")
+
+
+@pytest.mark.parametrize(("own", "other", "number"), [("a", "b", 1), ("b", "a", 2)])
+def test_t03_scoped_incident_and_concurrent_replay(
+    db_roles, tmp_path, own, other, number
+):
+    from aegis.replay import replay
+
+    writer = FoundationStore(db_roles[own + "_ingestor"])
+    reader = FoundationStore(db_roles[own + "_reader"])
+    foreign = FoundationStore(db_roles[other + "_ingestor"])
+    case = prepared(number, tmp_path)
+    key = writer.ingest(case)["case_id"]
+    with pytest.raises(ScopeDenied):
+        replay(foreign, key, tmp_path)
+    with pytest.raises(ScopeDenied):
+        replay(reader, key, tmp_path)
+    with ThreadPoolExecutor(3) as pool:
+        ids = list(pool.map(lambda _: replay(writer, key, tmp_path), range(5)))
+    assert len(set(ids)) == 1 and ids[0] is not None
+    incident = reader.get_incident(ids[0])
+    assert incident and incident["case_id"] == key and incident["service"] == "svc-02"
+    assert incident["cutoff"].isoformat() == "2026-12-01T00:01:15+00:00"
+    assert incident["sample_count"] == 4 and incident["latency_ms"] > 70
+    with pytest.raises(ImportConflict):
+        writer.open_incident(key, incident["cutoff"], "svc-02", 999.0, 4)
+    assert foreign.get_incident(ids[0]) is None
+    with psycopg.connect(db_roles[other + "_ingestor"], autocommit=True) as db:
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            db.execute(
+                "SELECT aegis.open_incident(%s,%s,%s,%s,%s)",
+                (key, incident["cutoff"], "svc-02", 80.0, 4),
+            )
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            db.execute("DELETE FROM aegis.incident")
+    with psycopg.connect(db_roles[own + "_reader"]) as db:
+        assert db.execute(
+            "SELECT name FROM aegis.audit_event ORDER BY sequence"
+        ).fetchall() == [("case.ready",), ("incident.opened",)]
+    (tmp_path / case.partition_path).write_bytes(b"changed")
+    with pytest.raises(ValueError, match="partition_integrity"):
+        replay(writer, key, tmp_path)
+
+
+def test_t03_incident_rolls_back_when_audit_fails(db_roles, tmp_path):
+    from aegis.replay import replay
+
+    writer = FoundationStore(db_roles["a_ingestor"])
+    key = writer.ingest(prepared(1, tmp_path))["case_id"]
+    with psycopg.connect(db_roles["admin"]) as db:
+        db.execute("ALTER TABLE aegis.audit_event ADD CHECK(name <> 'incident.opened')")
+    with pytest.raises(psycopg.errors.CheckViolation):
+        replay(writer, key, tmp_path)
+    with psycopg.connect(db_roles["a_reader"]) as db:
+        assert db.execute("SELECT count(*) FROM aegis.incident").fetchone() == (0,)
+        assert db.execute("SELECT count(*) FROM aegis.audit_event").fetchone() == (1,)
+
+
+def test_t03_quiet_case_and_repeat_migration(db_roles, tmp_path):
+    from aegis.lab import migrate_incidents
+    from aegis.replay import replay
+
+    owned = FIXTURES / "owned"
+    telemetry = json.loads((owned / "telemetry.json").read_bytes())
+    for row in telemetry["observations"]:
+        if row["metric"] == "latency":
+            row["value"] = 70.0
+    data = json.dumps(telemetry).encode()
+    manifest = json.loads((owned / "manifest.json").read_bytes())
+    manifest.update(
+        source_sha256=hashlib.sha256(data).hexdigest(), source_bytes=len(data)
+    )
+    case = ingest_registered(
+        json.dumps(manifest).encode(), data, tenant_id=UUID(int=1), store_root=tmp_path
+    )
+    store = FoundationStore(db_roles["a_ingestor"])
+    key = store.ingest(case)["case_id"]
+    with psycopg.connect(db_roles["admin"]) as db:
+        migrate_incidents(db)
+    assert replay(store, key, tmp_path) is None
+    with psycopg.connect(db_roles["a_reader"]) as db:
+        assert db.execute("SELECT count(*) FROM aegis.incident").fetchone() == (0,)
+        assert db.execute("SELECT name FROM aegis.audit_event").fetchall() == [
+            ("case.ready",)
+        ]

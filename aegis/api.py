@@ -13,8 +13,9 @@ from uuid import UUID, uuid4
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from psycopg.conninfo import conninfo_to_dict
 from pydantic import Field, ValidationError
 from starlette.concurrency import run_in_threadpool
@@ -31,6 +32,7 @@ from aegis.ingestion import (
     ingest_registered,
     parse_manifest,
 )
+from aegis.replay import describe
 from aegis.store import FoundationStore, ImportConflict, ScopeDenied
 
 
@@ -279,5 +281,29 @@ def create_app() -> FastAPI:
         if job is None:
             raise HTTPException(404)
         return job
+
+    @app.get("/v1/incidents/{incident_id}")
+    def get_incident(
+        incident_id: UUID,
+        request: Request,
+        session: Annotated[Session, Depends(authorize)],
+    ):
+        incident = session.store.get_incident(incident_id)
+        if incident is None:
+            raise HTTPException(404)
+        try:
+            view = describe(session.store, incident, session.config.store_root)
+            response = JSONResponse(jsonable_encoder(view))
+        except ValueError:
+            raise HTTPException(503) from None
+        etag = '"' + hashlib.sha256(response.body).hexdigest() + '"'
+        tags = [
+            item.strip().removeprefix("W/")
+            for item in request.headers.get("if-none-match", "").split(",")
+        ]
+        if etag in tags or "*" in tags:
+            return Response(status_code=304, headers={"ETag": etag})
+        response.headers["ETag"] = etag
+        return response
 
     return app

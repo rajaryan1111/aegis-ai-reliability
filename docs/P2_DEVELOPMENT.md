@@ -36,3 +36,9 @@ uv run --no-sync python -m aegis.benchmark > /tmp/aegis-development.json
 ```
 
 The core suite reconstructs the manifest and features independently and checks the archived selection without training. The optional model suite exercises scoring semantics. Compare metrics separately from machine-dependent costs. The visible synthetic assignment is development evidence only. T05 still needs a separate sealed replay with renamed services.
+
+## T05 sealed software acceptance protocol
+
+Use two new synthetic inventories, gamma and delta, with six slots each. Create six cases per inventory, one per target, in a seeded shuffle using Python Random(43) for both shuffles and the per-case 64-bit noise seeds in generation order. Assign the channel by target index modulo three. Use the existing 32-tick generator with the 43 ms nominal latency profile for both inventories. Start on 1 February 2026 UTC and advance 20 minutes per case. The inventories share a generator and fault templates. Treat all twelve as synthetic software checks.
+
+Ingest each generated artifact under an opaque ordinal, seal the target in PostgreSQL using the evaluator identity, and give the reader only scoped observations. Freeze all predictions before evaluator reads. Compare all six candidates at the 360 s oracle cut by maximum absolute deviation from the first 60 s window using the fixture scales, then rename slots by a cyclic shift of one and map predictions back. Include pooled frequency and one-hot logistic controls fitted only on the original 20 alpha/beta training assignments, lexical tie order and a seeded random order. Report per-system ranks, AC@1/3/5, Avg@5 and MRR, along with one signal explanation. Keep unscorable cases in the denominator. A balanced target inventory limits identity-based accuracy by construction. This gate tests isolation, reproducibility and rank behavior. Independent scientific confirmation requires a separate frozen population.
