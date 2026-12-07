@@ -67,7 +67,7 @@ def initialize(root: Path) -> None:
         )
     roles = {"admin": password}
     for tenant in ("a", "b"):
-        for group in ("reader", "ingestor", "evaluator"):
+        for group in ("reader", "ingestor", "evaluator", "worker"):
             roles[f"{tenant}_{group}"] = secrets.token_urlsafe(32)
     roles["unmapped"] = secrets.token_urlsafe(32)
     private_file(root / "credentials.json", json.dumps(roles))
@@ -122,6 +122,13 @@ def migrate_retrieval(db: psycopg.Connection) -> None:
         db.execute(cast(LiteralString, migration))
 
 
+def migrate_investigation(db: psycopg.Connection) -> None:
+    migrate_retrieval(db)
+    if db.execute("SELECT to_regclass('aegis.investigation')").fetchone() == (None,):
+        migration = (ROOT / "migrations" / "005_investigation.sql").read_text()
+        db.execute(cast(LiteralString, migration))
+
+
 def enable_dense(db: psycopg.Connection) -> None:
     migrate_retrieval(db)
     if db.execute("SELECT to_regclass('aegis.passage_vector')").fetchone() == (None,):
@@ -137,7 +144,7 @@ def provision(root: Path) -> None:
         migration = (ROOT / "migrations" / "001_foundation.sql").read_text()
         # Only the fixed, version-controlled migration is trusted SQL.
         db.execute(cast(LiteralString, migration))
-        migrate_retrieval(db)
+        migrate_investigation(db)
         db.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
         for name, password in passwords.items():
             if name == "admin":
@@ -201,10 +208,10 @@ def main() -> None:
     action = parser.parse_args().action
     if action in ("migrate", "dense"):
         with psycopg.connect(connections(STATE)["admin"]) as db:
+            migrate_investigation(db)
             if action == "dense":
                 enable_dense(db)
-            else:
-                migrate_retrieval(db)
+
     elif action == "init":
         initialize(STATE)
         control(STATE, "start")

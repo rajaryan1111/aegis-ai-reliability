@@ -39,6 +39,8 @@ class FoundationStore:
         except psycopg.errors.InsufficientPrivilege:
             raise ScopeDenied("scope_denied") from None
         except psycopg.Error as exc:
+            if exc.sqlstate == "AE002":
+                raise ValueError("run_capacity") from None
             if exc.sqlstate == "AE001":
                 raise ImportConflict("revision_conflict") from None
             raise

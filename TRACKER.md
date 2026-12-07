@@ -8,7 +8,7 @@
 | P1 R01/R02 | Owned telemetry, strict schema, immutable Parquet, replay/conflict and snapshot verified | [Native foundation](docs/LOCAL_FOUNDATION.md) |
 | P1 R09/R14/R18 | Bidirectional restricted-role and API isolation, transactional audit, label and canary checks passed in local scope | [Traceability](docs/REQUIREMENTS_TRACEABILITY.md) |
 | P2 | T04 synthetic development comparison measured. T03 durable replay and API passed. T05 six-candidate sealed controls passed locally. Linux push and PR checks passed at 2a91187. | [Evaluation](docs/EVALUATION_PLAN.md) |
-| P3 | R06 scoped lexical and exact dense pilot verified. R07 bounded worker and R08 citation gate pending. | [Retrieval evidence](research/experiments/p3/README.md) |
+| P3 | R06 scoped lexical and exact dense pilot verified. T07 durable trigger read and restart verified. Graph and R08 citation gate pending. | [Retrieval evidence](research/experiments/p3/README.md) |
 | P4–P7 | Pending eligibility. External mutations, paid inference, deployment and publication disabled. | [Roadmap](docs/PHASES.md) |
 
 Latest verified merged foundation: 4743f1198d47d7df0fb13b31bae2061fd5be8753. The first implementation branch checkpoint contains the P1 evidence.

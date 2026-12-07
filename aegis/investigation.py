@@ -1,0 +1,88 @@
+"""Commit a bounded local trigger-read reservation before consuming it."""
+
+from uuid import UUID, uuid4
+
+from aegis.store import FoundationStore
+
+
+class Investigation(FoundationStore):
+    def __init__(self, dsn: str):
+        super().__init__(dsn)
+        self._owner = uuid4()
+
+    def start(self, incident_id: UUID, expected_revision: int) -> UUID:
+        with self._connection() as db:
+            row = db.execute(
+                "SELECT aegis.begin_investigation(%s,%s) AS id",
+                (incident_id, expected_revision),
+            ).fetchone()
+            if row is None:
+                raise RuntimeError("missing_run_receipt")
+            return row["id"]
+
+    def _step(self, run_id: UUID, fence: int | None) -> int | None:
+        with self._connection() as db:
+            db.execute("SET LOCAL statement_timeout='10s'")
+            row = db.execute(
+                "SELECT aegis.step_trigger_read(%s,%s,%s) AS fence",
+                (run_id, self._owner, fence),
+            ).fetchone()
+            return row["fence"] if row else None
+
+    def reserve(self, run_id: UUID) -> int | None:
+        return self._step(run_id, None)
+
+    def complete_read(self, run_id: UUID, fence: int) -> bool:
+        if type(fence) is not int or fence < 1:
+            raise ValueError("invalid_fence")
+        return self._step(run_id, fence) is not None
+
+    def status(self, run_id: UUID):
+        with self._connection() as db:
+            self._identity(db)
+            return db.execute(
+                """SELECT run_id,incident_id,incident_revision,profile,state,reads,deadline,evidence
+                    FROM aegis.investigation WHERE run_id=%s""",
+                (run_id,),
+            ).fetchone()
+
+
+def main() -> None:
+    """Operator CLI. Inject only the restricted DSN for the requested step."""
+    import argparse
+    import json
+    import os
+
+    from psycopg.conninfo import conninfo_to_dict
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    start = commands.add_parser("start")
+    start.add_argument("incident", type=UUID)
+    start.add_argument("--revision", required=True, type=int)
+    for command in ("read", "status"):
+        commands.add_parser(command).add_argument("run", type=UUID)
+    args = parser.parse_args()
+    dsn = os.environ["AEGIS_RUN_DSN"]
+    fields = conninfo_to_dict(dsn)
+    host = fields.get("host")
+    if (
+        not isinstance(host, str)
+        or not host.startswith("/")
+        or any(k in fields for k in ("service", "hostaddr"))
+        or "," in host
+    ):
+        raise ValueError("local_socket_required")
+    actor = Investigation(dsn)
+    if args.command == "start":
+        print(actor.start(args.incident, args.revision))
+    else:
+        if args.command == "read":
+            fence = actor.reserve(args.run)
+            if fence is not None:
+                actor.complete_read(args.run, fence)
+        print(json.dumps(actor.status(args.run), default=str))
+
+
+if __name__ == "__main__":
+    main()
