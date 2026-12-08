@@ -8,7 +8,7 @@ The local profile uses six short AEGIS-authored synthetic runbook passages and t
 | [Headings](../../../fixtures/runbooks/headings.json) | b553e621f40528148f9becb44a65f7796257009526a40a23172d99a09548667f |
 | MiniLM safetensors | 53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db |
 
-The cached [all-MiniLM-L6-v2 revision](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/c9745ed1d9f207416be6d2e6f8de32d1f16199bf) declares Apache-2.0. The separate encoder checks the snapshot directory and weights digest and uses offline CPU inference with remote code disabled. The local pilot trusts the provisioned tokenizer and ML environment. Packaging, independent artifact review and a clean ML lock are pending.
+The cached [all-MiniLM-L6-v2 revision](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/c9745ed1d9f207416be6d2e6f8de32d1f16199bf) declares Apache-2.0. The separate encoder checks the snapshot directory and weights digest and uses offline CPU inference with remote code disabled. The original pilot trusted the host tokenizer and ML environment. The subsequent native packaging check below pins the tokenizer, configuration, weights and Python dependencies.
 
 ## Measured on 7 December 2026
 
@@ -25,13 +25,26 @@ Each dense ranking matched an independent normalized dot-product reference on al
 
 ## Reproduction
 
-Use the [isolated PostgreSQL 16 and pgvector 0.8.7 staging procedure](../feasibility/README.md) and the recorded separate CPU embedding environment. Run from the repository root. Supply the local snapshot, staged binary directory and ML interpreter using the variables below. Keep the generated vectors private. Set AEGIS_PILOT_REVISION to 1 to reproduce the original adverse result.
+For dense database reproduction, use the [isolated PostgreSQL 16 and pgvector 0.8.7 staging procedure](../feasibility/README.md). Run from the repository root. The encoder has a [separate wheel lock](encoder/requirements-macos-arm64.txt) for CPython 3.12 on Apple Silicon. Supply the pinned snapshot directory, a fresh scratch environment path and the staged binary directory. Keep the generated vectors private.
+
+```sh
+uv venv --no-python-downloads --python .venv/bin/python "$encoder_env"
+uv pip sync --no-config --default-index https://pypi.org/simple --only-binary :all: --require-hashes --strict \
+  --python "$encoder_env/bin/python" research/experiments/p3/encoder/requirements-macos-arm64.txt
+OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false "$encoder_env/bin/python" -I \
+  research/experiments/p3/encode_pilot.py "$snapshot" --smoke
+```
+
+On 8 December the empty environment installed 45 distributions with no system site packages. Its dependencies passed `uv pip check`. An OSV batch lookup returned no known advisories for the 45 package/version pairs at check time. The lock SHA-256 is `eed5dba4739f510b303f5f75365bf357d1815f6d4e9b8e25f4aa793f448e0f63`. It was resolved with uv 0.13.10 from the [three direct pins](encoder/requirements.in) using `uv pip compile --no-config --no-python-downloads --python .venv/bin/python --only-binary :all: --generate-hashes --no-header --no-annotate --default-index https://pypi.org/simple`.
+
+The encoder stages only the [ten pinned files](encoder/model-files.json) into a private directory before loading the model. Each cached file matched its size and Git blob identity or LFS SHA-256 from the [publisher's revision](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/c9745ed1d9f207416be6d2e6f8de32d1f16199bf). Only safetensors weights are enabled. A single packaging input produced a unit-length vector with 384 dimensions. The timed repeat with warm filesystem caches took 4.56 seconds and peaked at 477,528,064 bytes process RSS with zero reported swaps. The smoke check measures local loading and inference. It supplies no retrieval rankings or independent relevance evidence.
+
+The following commands rerun the development pilot only when needed. Use revision 1 for the original adverse result.
 
 ```sh
 export AEGIS_PILOT_REVISION=2
 export AEGIS_PILOT_VECTORS="$(mktemp)"
-HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
-  "$mlpy" research/experiments/feasibility/read_cached_wheels.py sentence-transformers \
+OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false "$encoder_env/bin/python" -I \
   research/experiments/p3/encode_pilot.py "$snapshot" > "$AEGIS_PILOT_VECTORS"
 env PATH="$staged_bin:$PATH" .venv/bin/pytest -q -s tests/dense_profile.py
 ```
