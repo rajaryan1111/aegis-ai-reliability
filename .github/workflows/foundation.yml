@@ -10,6 +10,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@3259c6206f993105e3a61b142c2d97bf4b9ef83d
         with:
           version: 0.13.10
@@ -22,3 +23,13 @@ jobs:
       - run: uv sync --locked --extra graph
       - run: uv run --no-sync python -m pytest -q tests
       - run: uv run --no-sync python -m pytest -q tests/graph_profile.py
+
+      - name: Verify changed Linux encoder package
+        if: github.event_name == 'push'
+        env:
+          PUSH_BASE: ${{ github.event.before }}
+        run: |
+          if [[ "$PUSH_BASE" =~ ^0+$ ]] || ! git diff --quiet "$PUSH_BASE" HEAD -- \
+            research/experiments/p3/encoder research/experiments/p3/encode_pilot.py; then
+            bash research/experiments/p3/encoder/check_linux.sh
+          fi

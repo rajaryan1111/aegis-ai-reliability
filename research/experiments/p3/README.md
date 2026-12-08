@@ -39,6 +39,10 @@ On 8 December the empty environment installed 45 distributions with no system si
 
 The encoder stages only the [ten pinned files](encoder/model-files.json) into a private directory before loading the model. Each cached file matched its size and Git blob identity or LFS SHA-256 from the [publisher's revision](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/c9745ed1d9f207416be6d2e6f8de32d1f16199bf). Only safetensors weights are enabled. A single packaging input produced a unit-length vector with 384 dimensions. The timed repeat with warm filesystem caches took 4.56 seconds and peaked at 477,528,064 bytes process RSS with zero reported swaps. The smoke check measures local loading and inference. It supplies no retrieval rankings or independent relevance evidence.
 
+The Linux x86-64 CPython 3.12 [input](encoder/requirements-linux-x86_64.in) reuses the native versions and pins the official manylinux 2.28 PyTorch CPU wheel with its SHA-256. The [Linux lock](encoder/requirements-linux-x86_64.txt) contains 45 packages. Its SHA-256 is `9fd2d36a85a2672c6d0fbca327d1ee50d0da0bfac15a8711958b1ccf35e99fa1`. To regenerate it, use the compile options above with `--python-platform x86_64-manylinux_2_28` and the Linux input. OSV returned zero advisories for the 45 base package versions at lookup on 8 December.
+
+On a Linux CPU host, run `bash research/experiments/p3/encoder/check_linux.sh` from the repository root. The [smoke check](encoder/check_linux.sh) installs wheel-only dependencies in a private scratch environment, checks the CPU build, downloads the allowlisted files at the frozen model revision and invokes the same single-input offline encoder. The existing Ubuntu push job runs the check when encoder files change. The job reports measured time, RSS, swaps and on-disk footprint.
+
 The following commands rerun the development pilot only when needed. Use revision 1 for the original adverse result.
 
 ```sh
