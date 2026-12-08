@@ -3,12 +3,47 @@
 import hashlib
 import json
 import math
+import os
 import sys
+from pathlib import Path
+from subprocess import CompletedProcess
 
 import psycopg
 import pytest
 from test_grading_packet import packet
 from test_retrieval import seed_incident
+
+
+@pytest.mark.parametrize("fault", ["weights", "count", "dimension", "zero"])
+def test_encoder_receipt_rejects_wrong_model_or_vectors(monkeypatch, fault):
+    from research.experiments.p3 import evaluate_retrieval as evaluator
+
+    vector = [1.0] + [0.0] * 383
+    payload = {
+        "model_sha256": evaluator.encode_pilot.MODEL_FILES["model.safetensors"][
+            "sha256"
+        ],
+        "vectors": [vector],
+    }
+    if fault == "weights":
+        payload["model_sha256"] = "0" * 64
+    elif fault == "count":
+        payload["vectors"] = []
+    elif fault == "dimension":
+        vector.pop()
+    else:
+        vector[0] = 0.0
+
+    def reply(command, **kwargs):
+        assert "AEGIS_RUN_DSN" not in kwargs["env"]
+        assert json.loads(kwargs["input"]) == ["invented"]
+        return CompletedProcess(command, 0, json.dumps(payload).encode())
+
+    monkeypatch.setattr(evaluator.subprocess, "run", reply)
+    with pytest.raises(
+        ValueError, match="encoder_mismatch|invalid_embedding|invalid_norm"
+    ):
+        evaluator.study_vectors(Path("python"), Path("snapshot"), ["invented"])
 
 
 def test_macro_metrics_separate_empty_relevance_and_multiple_grades():
@@ -32,12 +67,12 @@ def test_macro_metrics_separate_empty_relevance_and_multiple_grades():
     assert metrics({"q": {"a": 2}}, {"q": ["a"]})["empty_relevance"]["rate"] is None
 
 
-def test_frozen_grades_to_scoped_evaluation(db_roles, tmp_path, monkeypatch, capsys):
+@pytest.fixture
+def graded_incident(db_roles, tmp_path, monkeypatch):
     from aegis.lab import register_runbooks
     from aegis.read_tools import reviewed_passages
     from aegis.store import FoundationStore
     from research.experiments.p3 import freeze_grades as intake
-    from research.experiments.p3.evaluate_retrieval import evaluate, main
 
     incident = seed_incident(db_roles, "a", tmp_path)
     with psycopg.connect(db_roles["admin"]) as db:
@@ -59,7 +94,16 @@ def test_frozen_grades_to_scoped_evaluation(db_roles, tmp_path, monkeypatch, cap
     submitted = tmp_path / "submission.csv"
     submitted.write_bytes(packet(rated))
     receipt = intake.freeze(submitted, tmp_path)
-    digest = receipt["grades_sha256"]
+    return incident, reader, receipt["grades_sha256"]
+
+
+def test_frozen_grades_to_scoped_evaluation(
+    db_roles, tmp_path, monkeypatch, capsys, graded_incident
+):
+    from aegis.store import FoundationStore
+    from research.experiments.p3.evaluate_retrieval import evaluate, main
+
+    incident, reader, digest = graded_incident
     report = evaluate(reader, incident, tmp_path, digest)
     assert report["grades_sha256"] == digest and report["metrics"]["mrr"] == 1
     assert (
@@ -79,7 +123,7 @@ def test_frozen_grades_to_scoped_evaluation(db_roles, tmp_path, monkeypatch, cap
     with pytest.raises(ValueError, match="grade_integrity"):
         evaluate(reader, incident, tmp_path, digest)
     frozen.chmod(0o600)
-    frozen.write_bytes(submitted.read_bytes())
+    frozen.write_bytes((tmp_path / "submission.csv").read_bytes())
     frozen.chmod(0o400)
     with pytest.raises(ValueError, match="reader_required"):
         evaluate(FoundationStore(db_roles["a_ingestor"]), incident, tmp_path, digest)
@@ -101,3 +145,92 @@ def test_frozen_grades_to_scoped_evaluation(db_roles, tmp_path, monkeypatch, cap
         evaluate(reader, incident, tmp_path, digest)
     with pytest.raises(ValueError, match="corpus_mismatch"):
         evaluate(reader, incident, tmp_path, digest)
+
+
+def test_three_arms_share_scope_and_grade_gate(
+    db_roles, graded_incident, tmp_path, monkeypatch
+):
+    from aegis.read_tools import scoped_reviewed_passages
+    from aegis.store import FoundationStore
+    from research.experiments.p3 import evaluate_retrieval as evaluator
+
+    incident, reader, digest = graded_incident
+    pool = scoped_reviewed_passages(reader, incident)
+    keys = sorted(pool)
+    calls = []
+
+    def known_vectors(_python, _snapshot, texts):
+        calls.append(texts)
+        x = [1.0, 0.0] + [0.0] * 382
+        y = [0.0, 1.0] + [0.0] * 382
+        return [x] * (len(keys) - 1) + [y, x, y]
+
+    monkeypatch.setattr(evaluator, "study_vectors", known_vectors)
+    compare = (Path("unused-python"), Path("unused-snapshot"))
+    with pytest.raises(FileNotFoundError):
+        evaluator.evaluate(reader, incident, tmp_path, "0" * 64, compare=compare)
+    with pytest.raises(ValueError, match="corpus_mismatch"):
+        evaluator.evaluate(
+            FoundationStore(db_roles["b_reader"]),
+            incident,
+            tmp_path,
+            digest,
+            compare=compare,
+        )
+    assert not calls
+    report = evaluator.evaluate(reader, incident, tmp_path, digest, compare=compare)
+    assert calls == [[pool[k]["body"] for k in keys] + ["DBQ-417", "Zzzsyntheticterm"]]
+    arms = report["arms"]
+    assert (
+        arms["bm25"]["metrics"]
+        == evaluator.evaluate(reader, incident, tmp_path, digest)["metrics"]
+    )
+    expected = [pool[k]["content_sha256"] for k in keys]
+    semantic_first = [expected[-1], *expected[:-1]]
+    assert arms["dense"]["queries"] == {"t1": expected, "t2": semantic_first}
+    assert arms["fusion"]["queries"]["t2"] == semantic_first[:5]
+    assert arms["fusion"]["queries"]["t1"][0] == arms["bm25"]["queries"]["t1"][0]
+    assert arms["dense"]["metrics"]["empty_relevance"]["rate"] == 0
+
+    def revoked(*args):
+        with psycopg.connect(db_roles["admin"]) as db:
+            db.execute(
+                "UPDATE aegis.passage SET revoked_at=clock_timestamp() WHERE passage_id=%s",
+                (keys[0],),
+            )
+        return known_vectors(*args)
+
+    monkeypatch.setattr(evaluator, "study_vectors", revoked)
+    with pytest.raises(ValueError, match="corpus_changed"):
+        evaluator.evaluate(reader, incident, tmp_path, digest, compare=compare)
+
+
+@pytest.mark.skipif(
+    "AEGIS_TEST_ENCODER_PYTHON" not in os.environ, reason="optional pinned CPU encoder"
+)
+def test_three_arm_cli_with_offline_encoder(
+    db_roles, graded_incident, tmp_path, monkeypatch, capsys
+):
+    from research.experiments.p3.evaluate_retrieval import main
+
+    incident, _, digest = graded_incident
+    monkeypatch.setenv("AEGIS_RUN_DSN", db_roles["a_reader"])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "evaluate",
+            str(incident),
+            str(tmp_path),
+            digest,
+            "--compare",
+            os.environ["AEGIS_TEST_ENCODER_PYTHON"],
+            os.environ["AEGIS_TEST_SNAPSHOT"],
+        ],
+    )
+    main()
+    report = json.loads(capsys.readouterr().out)
+    assert report["profile"] == "scoped-exact-comparison-v1"
+    assert [
+        len(report["arms"][arm]["queries"]["t2"]) for arm in ("bm25", "dense", "fusion")
+    ] == [0, 6, 5]

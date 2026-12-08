@@ -1,17 +1,19 @@
-"""Score the scoped native BM25 retriever after independent grades are frozen."""
+"""Score scoped retrieval after independent grades are frozen."""
 
 import argparse
 import hashlib
 import json
 import math
 import os
+import subprocess
 from pathlib import Path
 from statistics import fmean
 from uuid import UUID
 
 from aegis.read_tools import CORPUS_SHA256, scoped_reviewed_passages
-from aegis.retrieval import lexical
+from aegis.retrieval import fuse, lexical, vector_literal
 from aegis.store import FoundationStore
+from research.experiments.p3 import encode_pilot
 from research.experiments.p3 import freeze_grades as intake
 
 
@@ -69,8 +71,46 @@ def metrics(grades: dict[str, dict[str, int]], rankings: dict[str, list[str]]) -
     }
 
 
+def study_vectors(python: Path, snapshot: Path, texts: list[str]) -> list[list[float]]:
+    proc = subprocess.run(
+        [
+            python.absolute(),
+            "-I",
+            encode_pilot.__file__,
+            snapshot.absolute(),
+            "--study-batch",
+        ],
+        input=json.dumps(texts).encode(),
+        stdout=subprocess.PIPE,
+        env={
+            "PATH": os.defpath,
+            "OMP_NUM_THREADS": "1",
+            "TOKENIZERS_PARALLELISM": "false",
+        },
+        check=True,
+        timeout=90,
+    )
+    payload = json.loads(proc.stdout)
+    vectors = payload["vectors"]
+    if (
+        payload["model_sha256"]
+        != encode_pilot.MODEL_FILES["model.safetensors"]["sha256"]
+        or not isinstance(vectors, list)
+        or len(vectors) != len(texts)
+    ):
+        raise ValueError("encoder_mismatch")
+    for vector in vectors:
+        vector_literal(vector)
+    return vectors
+
+
 def evaluate(
-    store: FoundationStore, incident: UUID, directory: Path, digest: str
+    store: FoundationStore,
+    incident: UUID,
+    directory: Path,
+    digest: str,
+    *,
+    compare: tuple[Path, Path] | None = None,
 ) -> dict:
     if store.can_ingest():
         raise ValueError("reader_required")
@@ -85,31 +125,56 @@ def evaluate(
     ):
         raise ValueError("corpus_mismatch")
     # Rank only the authorized snapshot and the ungraded template text.
-    rankings = {
-        qid: [
-            pool[key]["content_sha256"] for key in lexical(list(pool.values()), query)
-        ]
-        for qid, query in queries.items()
-    }
-    if scoped_reviewed_passages(store, incident) != pool:
-        raise ValueError("corpus_changed")
+    words = {qid: lexical(list(pool.values()), query) for qid, query in queries.items()}
+    arms = {"bm25": words}
+    if compare:
+        keys = sorted(pool)
+        vectors = study_vectors(
+            *compare, [pool[k]["body"] for k in keys] + list(queries.values())
+        )
+        docs = dict(zip(keys, vectors[: len(keys)], strict=True))
+        norms = {key: math.hypot(*vec) for key, vec in docs.items()}
+        dense = {}
+        for qid, vec in zip(queries, vectors[len(keys) :], strict=True):
+            # The query norm is constant across documents for this ordering.
+            dense[qid] = sorted(
+                keys, key=lambda k: (-math.sumprod(vec, docs[k]) / norms[k], k)
+            )
+        arms.update(
+            dense=dense, fusion={qid: fuse(words[qid], dense[qid]) for qid in queries}
+        )
     grades: dict[str, dict[str, int]] = {qid: {} for qid in queries}
     for qid, _, key, _, grade in submitted:
         grades[qid][key] = int(grade)
-    result = {
-        "profile": "scoped-bm25-v1",
+    result: dict = {
+        "profile": "scoped-exact-comparison-v1" if compare else "scoped-bm25-v1",
         "incident_id": str(incident),
         "template_sha256": intake.TEMPLATE_SHA256,
         "grades_sha256": digest,
         "corpus_sha256": CORPUS_SHA256,
-        "queries": rankings,
-        "metrics": metrics(grades, rankings),
     }
+    reports = {}
+    for name, orders in arms.items():
+        rankings = {
+            qid: [pool[key]["content_sha256"] for key in order]
+            for qid, order in orders.items()
+        }
+        reports[name] = {"queries": rankings, "metrics": metrics(grades, rankings)}
+    if compare:
+        result.update(
+            arms=reports,
+            model_revision=encode_pilot.REVISION,
+            model_sha256=encode_pilot.MODEL_FILES["model.safetensors"]["sha256"],
+        )
+    else:
+        result.update(reports["bm25"])
     result["result_sha256"] = hashlib.sha256(
         json.dumps(
             result, sort_keys=True, separators=(",", ":"), allow_nan=False
         ).encode()
     ).hexdigest()
+    if scoped_reviewed_passages(store, incident) != pool:
+        raise ValueError("corpus_changed")
     return result
 
 
@@ -120,11 +185,20 @@ def main():
     parser.add_argument("incident", type=UUID)
     parser.add_argument("private_directory", type=Path)
     parser.add_argument("grades_sha256")
+    parser.add_argument(
+        "--compare", type=Path, nargs=2, metavar=("ENCODER_PYTHON", "SNAPSHOT")
+    )
     args = parser.parse_args()
     store = FoundationStore(local_socket_dsn(os.environ["AEGIS_RUN_DSN"]))
     print(
         json.dumps(
-            evaluate(store, args.incident, args.private_directory, args.grades_sha256),
+            evaluate(
+                store,
+                args.incident,
+                args.private_directory,
+                args.grades_sha256,
+                compare=tuple(args.compare) if args.compare else None,
+            ),
             allow_nan=False,
         )
     )

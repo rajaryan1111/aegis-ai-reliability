@@ -6,6 +6,7 @@ import json
 import math
 import os
 import stat
+import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -53,11 +54,25 @@ def verified_snapshot(snapshot: Path) -> Iterator[Path]:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("snapshot", type=Path)
-    parser.add_argument("--smoke", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--smoke", action="store_true")
+    mode.add_argument("--study-batch", action="store_true")
     args = parser.parse_args()
     output = {"model_sha256": MODEL_FILES["model.safetensors"]["sha256"]}
     if args.smoke:
         texts = ["Local encoder packaging check"]
+    elif args.study_batch:
+        # Private evaluator pipe containing only approved passages and query text.
+        raw = sys.stdin.buffer.read(65537)
+        if len(raw) > 65536:
+            raise ValueError("invalid_study_batch")
+        texts = json.loads(raw)
+        if (
+            not isinstance(texts, list)
+            or not 1 <= len(texts) <= 14
+            or not all(isinstance(t, str) and 0 < len(t) <= 4096 for t in texts)
+        ):
+            raise ValueError("invalid_study_batch")
     else:
         name, digest = FIXTURES[os.environ.get("AEGIS_PILOT_REVISION", "2")]
         raw = (

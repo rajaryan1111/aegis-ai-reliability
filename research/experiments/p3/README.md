@@ -85,3 +85,17 @@ After independent grading and freeze, register the six headed passages for the c
 Use the report only when the command exits successfully. The evaluator verifies the frozen bytes, file permissions and all query–passage pairs. BM25 receives the blank template's query text and the six reviewed passages visible to the reader at the incident cut. It uses the native tokenization, scoring and passage-UUID tie order. If the authorized corpus differs at the final check, evaluation stops. Per-query output records ranked passage digests, relevant and retrieved counts, hits, first relevant rank, DCG and ideal DCG. Macro Recall@1, Recall@5, MRR and nDCG@5 average over queries with relevant passages. All-zero queries have a separate abstention numerator and denominator. Undefined rates are JSON null. The report digest covers the sorted, compact JSON before adding `result_sha256`.
 
 The scorer has been exercised with invented queries and labels. Independent study scores remain pending. The separate two-query development results above retain their original status.
+
+### Compare BM25, exact cosine and reciprocal rank fusion
+
+After freezing the independent grades, run all three arms together using the local reader, the Python executable from the qualified encoder environment and the pinned snapshot directory. Retain the report with the receipt, Git revision and platform lock in the evaluator's private directory.
+
+```sh
+.venv/bin/python -m research.experiments.p3.evaluate_retrieval \
+  "$incident_id" "$private_grade_directory" "$grades_sha256" \
+  --compare "$encoder_python" "$snapshot"
+```
+
+The evaluator checks the grade receipt and the entire scoped corpus before encoding. The isolated CPU process receives only the six passage bodies, followed by the ungraded query texts. It verifies the ten model files. The parent checks the weight digest, vector count, 384 dimensions and unit norms, and rechecks corpus access before returning results.
+
+The `scoped-exact-comparison-v1` profile computes cosine order exhaustively in Python over the authorized passages. Equal scores use ascending passage UUID. This measures offline ranking quality. The pgvector query path has separate development evidence above. BM25 and fusion reuse the native ranking functions. Fusion adds reciprocal ranks with constant 60 and returns up to five passages. Dense retrieval returns all six. Both arms always return candidates for a complete pool, so every all-zero query counts as a failed abstention for those arms. The comparison records the model revision and weight digest plus the rankings, counts and metrics for each arm.
