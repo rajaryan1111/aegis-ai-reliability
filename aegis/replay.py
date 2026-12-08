@@ -61,6 +61,19 @@ class ReplayClockMismatch(ValueError):
     """The requested replay mode conflicts with the registered availability clock."""
 
 
+class InsufficientCoverage(ValueError):
+    """A negative verdict needs observed latency for each service at each cut."""
+
+
+def observed_latency_windows(windows: list[Window]) -> int:
+    return sum(counts[0] > 0 for w in windows for counts in w.counts.values())
+
+
+def _require_current_case(store: FoundationStore, case: dict) -> None:
+    if store.get_case(case["case_id"]) != case:
+        raise ScopeDenied("scope_denied")
+
+
 def case_windows(
     store: FoundationStore, case_id: UUID, root: Path, *, event_time_only: bool = False
 ) -> tuple[dict, list[Window]]:
@@ -93,9 +106,7 @@ def archival_replay(store: FoundationStore, case_id: UUID, root: Path) -> dict:
         "observation_sha256": case["observation_sha256"],
         "latency_limit_ms": LIMIT_MS,
         "windows": len(windows),
-        "observed_latency_service_windows": sum(
-            counts[0] > 0 for w in windows for counts in w.counts.values()
-        ),
+        "observed_latency_service_windows": observed_latency_windows(windows),
         "breaches": [
             {
                 "service_ref": str(uuid5(case_id, alert.service)),
@@ -104,18 +115,23 @@ def archival_replay(store: FoundationStore, case_id: UUID, root: Path) -> dict:
             for alert in alerts
         ],
     }
-    current = store.get_case(case_id)
-    if current is None or current["partition_sha256"] != case["partition_sha256"]:
-        raise ScopeDenied("scope_denied")
+    _require_current_case(store, case)
     return result
 
 
 def replay(store: FoundationStore, case_id: UUID, root: Path) -> UUID | None:
     if not store.can_ingest():
         raise ScopeDenied("scope_denied")
-    _, windows = case_windows(store, case_id, root)
+    case, windows = case_windows(store, case_id, root)
     alerts = detect(windows, latency_limit=LIMIT_MS)
     if not alerts:
+        observed = observed_latency_windows(windows)
+        expected = len(windows) * case["snapshot"]["service_count"]
+        _require_current_case(store, case)
+        if not observed or observed != expected:
+            raise InsufficientCoverage(
+                f"Insufficient latency coverage: {observed}/{expected} service windows observed."
+            )
         return None
     alert = alerts[0]
     trigger = next(w for w in windows if w.cutoff == alert.start)
@@ -191,6 +207,8 @@ def main() -> None:
             print(json.dumps(archival_replay(store, args.case_id, root)))
         else:
             print(replay(store, args.case_id, root) or "quiet")
+    except InsufficientCoverage as exc:
+        parser.exit(2, f"{exc}\n")
     except ReplayClockMismatch:
         if args.event_time_only:
             parser.exit(

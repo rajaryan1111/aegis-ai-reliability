@@ -263,6 +263,91 @@ def test_t03_quiet_case_and_repeat_migration(db_roles, tmp_path):
         ]
 
 
+@pytest.mark.parametrize(
+    ("scenario", "observed", "expected"),
+    [
+        ("late", 0, 10),
+        ("missing_service", 5, 10),
+        ("one_gap", 9, 10),
+        ("short", 0, 0),
+        ("quiet", 10, 10),
+        ("breach_with_gap", 5, 10),
+    ],
+)
+def test_causal_replay_verdict_requires_observed_latency(
+    db_roles, tmp_path, monkeypatch, capsys, scenario, observed, expected
+):
+    import sys
+
+    from test_ingestion import altered, prepare
+
+    from aegis import lab
+    from aegis import replay as replay_module
+
+    def change_manifest(m):
+        if scenario == "short":
+            m["window_end"] = "2026-12-01T00:00:45Z"
+
+    def change_telemetry(t):
+        if scenario == "short":
+            t["observations"] = [
+                r for r in t["observations"] if r["event_time"] < "2026-12-01T00:00:45Z"
+            ]
+        for row in t["observations"]:
+            if row["metric"] != "latency":
+                continue
+            if scenario == "late":
+                row["arrived_at"] = "2026-12-01T00:05:00Z"
+            elif (
+                scenario in ("missing_service", "breach_with_gap")
+                and row["stream"] == "stream-01"
+            ):
+                row["value"] = None
+            elif scenario != "breach_with_gap":
+                row["value"] = 70.0
+                if (
+                    scenario == "one_gap"
+                    and row["stream"] == "stream-01"
+                    and row["event_time"] < "2026-12-01T00:01:00Z"
+                ):
+                    row["arrived_at"] = "2026-12-01T00:01:01Z"
+
+    case = prepare(
+        tmp_path / "partitions",
+        altered(change_manifest, change_telemetry),
+        tenant=UUID(int=1),
+    )
+    key = FoundationStore(db_roles["a_ingestor"]).ingest(case)["case_id"]
+    monkeypatch.setattr(lab, "STATE", tmp_path)
+    monkeypatch.setattr(lab, "connections", lambda state: db_roles)
+    monkeypatch.setattr(sys, "argv", ["aegis.replay", "--tenant", "a", str(key)])
+    if scenario in ("quiet", "breach_with_gap"):
+        replay_module.main()
+        result = capsys.readouterr()
+        assert not result.err
+        if scenario == "quiet":
+            assert result.out.strip() == "quiet"
+        else:
+            assert FoundationStore(db_roles["a_reader"]).get_incident(
+                UUID(result.out.strip())
+            )
+    else:
+        with pytest.raises(SystemExit) as stopped:
+            replay_module.main()
+        result = capsys.readouterr()
+        assert stopped.value.code == 2 and result.out == ""
+        assert (
+            f"{observed}/{expected}" in result.err
+            and "insufficient" in result.err.lower()
+        )
+    with psycopg.connect(db_roles["a_reader"]) as db:
+        count = int(scenario == "breach_with_gap")
+        assert db.execute("SELECT count(*) FROM aegis.incident").fetchone() == (count,)
+        assert db.execute(
+            "SELECT count(*) FROM aegis.audit_event WHERE name='incident.opened'"
+        ).fetchone() == (count,)
+
+
 def test_t08_archive_requires_explicit_read_only_replay(
     db_roles, tmp_path, monkeypatch, capsys
 ):
