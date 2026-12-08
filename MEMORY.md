@@ -1,5 +1,7 @@
 # Continuation snapshot
 
+The [progress audit](docs/PROGRESS_AUDIT.md) verified implementation through 24dd73b. On engineering resumption, first cover final authorization on incident/verification responses. In parallel obtain the independent retrieval grades. Before another model study, correct the tied-score threshold edge case documented in the audit. The historical P2 selections remain valid. Use the [new-chat prompt](docs/CONTINUATION_PROMPT.md).
+
 The owner authorized P1 and gate-dependent P2–P7 on 7 December 2026. PR #1 merged at 4743f11. P1 at c3b1928 on codex/native-foundation is open for review in PR #2. Its [native lab](docs/LOCAL_FOUNDATION.md) passed 25 local tests. Keep implementation PRs separate from main pending review.
 
 P2 branch codex/p2-causal-baselines. The [development comparison](docs/P2_DEVELOPMENT.md) frozen at 4e72cae has run. All 38 configurations are archived. Do not retrain for routine checks. T03 passed in the native lab. PR #3 stacks on #2. T05 passed in the trusted local harness. Both GitHub workflows passed at 2a91187 including exact Linux feature reconstruction. P2 passed the local software gate. See [tracker](TRACKER.md).

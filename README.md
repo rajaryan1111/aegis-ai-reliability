@@ -4,7 +4,7 @@ Detect. Diagnose. Verify. Recover.
 
 AEGIS is a research and design project for investigating service incidents. The planned workflow combines telemetry detection, root-cause ranking and retrieval of supporting evidence, followed by a bounded investigation and, on an owned sandbox, a human-approved action with independent health verification.
 
-**P1 native foundation implemented.** Run a local PostgreSQL lab, import the registered synthetic telemetry fixture and inspect case/job state through a scoped FastAPI service. The full detection and recovery loop remains planned. [Startup and tests](docs/LOCAL_FOUNDATION.md)
+**P3 is active on the implementation branch.** The local lab imports registered synthetic telemetry, detects and ranks an incident, and produces a read-only investigation report. Independent retrieval grading and the operator-to-recovery loop remain open. [Verified progress](docs/PROGRESS_AUDIT.md) [Startup and tests](docs/LOCAL_FOUNDATION.md)
 
 | Explore | Evidence |
 |---|---|

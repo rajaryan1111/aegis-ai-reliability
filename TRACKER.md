@@ -1,6 +1,6 @@
 # Execution tracker
 
-**P1 native foundation passed local acceptance.** Research PR #1 merged at 4743f11. The original research branch is preserved at 18dc90a. Active branch codex/p3-scoped-retrieval.
+**P3 is active. P1 and P2 passed their local software gates.** The [8 December progress audit](docs/PROGRESS_AUDIT.md) estimates 42% of core MVP implementation on this branch. First engineering follow-up is final scope validation for P3 evidence reads. The next scientific input is independent retrieval grading. Research PR #1 merged at 4743f11. The original research branch is preserved at 18dc90a. Active branch codex/p3-scoped-retrieval.
 
 | Milestone | Status | Evidence |
 |---|---|---|
