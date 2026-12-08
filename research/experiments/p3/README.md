@@ -58,3 +58,11 @@ The [blank grading packet](retrieval_grading.csv) pairs eight new English querie
 Give an independent reviewer the blank CSV and the following rubric. Keep the packet internal. Each row contains one query and one passage. In a copy, fill only the grade column. Assign 2 when the passage directly answers the query, 1 when it provides relevant but incomplete evidence, and 0 when it provides no useful evidence for that query. Grade each pair on its own. Any number of passages can receive any grade, including zero for every passage. Candidate order varies deterministically by query and passage digest. The packet contains no model rankings or expected labels.
 
 Freeze the completed grades before running retrieval for these queries. Reject missing, duplicate or extra pairs, modified text and grades outside 0/1/2. Count grades 1 and 2 as relevant for Recall@K and reciprocal rank. Use the ordinal grades for nDCG. Report all-zero queries separately for abstention. Retain the original two-query pilot as development evidence.
+
+Use the [grading intake command](freeze_grades.py) on the evaluator's machine after independent review. Supply the completed regular CSV file and an existing private directory owned by the evaluator (mode 0700). Keep both outside the repository.
+
+```sh
+.venv/bin/python research/experiments/p3/freeze_grades.py "$completed_csv" "$private_grade_directory"
+```
+
+The command checks all 48 pairs against the pinned blank template and accepts only literal grades 0, 1 and 2. Row order may vary. A successful run publishes the exact submitted bytes as a read-only, SHA-256-named CSV and prints a receipt containing the template digest, submitted digest and pair count. Preserve the receipt separately before ranking. Repeating the command verifies the existing file. File validation establishes content integrity. Reviewer identity and independence must be established separately.
