@@ -5,11 +5,11 @@ set -euo pipefail
 work=$(mktemp -d "${TMPDIR:-/tmp}/aegis-encoder.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
 export UV_CACHE_DIR="$work/uv-cache" HF_HOME="$work/hf-cache" TMPDIR="$work"
-export UV_CONCURRENT_DOWNLOADS=1
+export XDG_CACHE_HOME="$work/cache" UV_CONCURRENT_DOWNLOADS=1
 export HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_PROGRESS_BARS=1
 export OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
 profile=research/experiments/p3/encoder
-# Reserve 10 GiB plus the offline pilot's 1 GiB scratch allowance.
+# The measured fresh environment plus cache used 1.21 GiB. Include staging headroom.
 check_space() {
   local available
   available=$(df -Pk "$work" | awk 'END {print $4}')
@@ -17,7 +17,7 @@ check_space() {
   ((available >= $1)) || { echo "Insufficient disk for Linux encoder check" >&2; return 1; }
 }
 reserve=$((10 * 1024 * 1024))
-check_space "$((reserve + 1024 * 1024))"
+check_space "$((reserve + 1536 * 1024))"
 uv venv --no-config --no-python-downloads --python 3.12 "$work/venv"
 py="$work/venv/bin/python"
 uv pip sync --no-config --no-python-downloads --default-index https://pypi.org/simple \
@@ -52,6 +52,7 @@ PY
 export HF_HUB_OFFLINE=1
 /usr/bin/time -f 'wall_seconds=%e peak_rss_kib=%M swaps=%W' \
   "$py" -I research/experiments/p3/encode_pilot.py "$snapshot" --smoke
-printf 'Installed environment and cache (KiB): '
-du -sk "$work" | cut -f1
+venv_kib=$(du -sk "$work/venv" | cut -f1)
+total_kib=$(du -sk "$work" | cut -f1)
+printf 'venv_kib=%s total_kib=%s other_kib=%s\n' "$venv_kib" "$total_kib" "$((total_kib - venv_kib))"
 check_space "$reserve"

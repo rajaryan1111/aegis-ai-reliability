@@ -43,6 +43,8 @@ The Linux x86-64 CPython 3.12 [input](encoder/requirements-linux-x86_64.in) reus
 
 On a Linux CPU host, run `bash research/experiments/p3/encoder/check_linux.sh` from the repository root. The [smoke check](encoder/check_linux.sh) installs wheel-only dependencies in a private scratch environment, checks the CPU build, downloads the allowlisted files at the frozen model revision and invokes the same single-input offline encoder. The existing Ubuntu push job runs the check when encoder files change. The job reports measured time, RSS, swaps and on-disk footprint.
 
+[Ubuntu verification at 7752316](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48042166053) installed 45 wheels under CPython 3.12.16, passed the dependency check and encoded one packaging input into a unit-length 384-dimensional vector. The timed process took 8.96 seconds, peaked at 587,404 KiB RSS and reported zero swaps. The fresh environment and cache used 1,267,992 KiB combined at the final check. Free space at entry, after installation and after inference was 12,485,768, 11,386,948 and 11,212,040 KiB respectively. These are sampled disk measurements. The profile now requires 1.5 GiB packaging headroom above the 10 GiB reserve and reports the environment separately from other files. The clean-install total exceeds the 1 GiB pilot scratch target if the environment itself is charged to that target.
+
 The following commands rerun the development pilot only when needed. Use revision 1 for the original adverse result.
 
 ```sh
