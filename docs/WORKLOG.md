@@ -131,3 +131,9 @@ Sixteen targeted conditional and authorization checks passed. The full core/mode
 At 748b0e6, two native controls withdrew a reviewed passage after the resolver had encoded its response. The caller retained incident access. Both search and direct evidence lookup returned the stale response. The resolver now re-reads the reviewed search pool or the single cited passage after serialization and the final incident check. A changed input discards the response through the existing unavailable-tool path. An already withdrawn passage remains absent from subsequent reads.
 
 All eight scoped read-tool tests passed. The full core/model run passed 97 tests in 23.13 seconds, including the offline encoder on invented inputs. Both graph profiles passed across 13 tests in 12.56 seconds. Ruff, formatting, Pyright and the targeted Semgrep scan passed. The blank grading packet still matched its pinned digest. Independent grading, retrieval scoring and P3 gate review remain pending.
+
+## 9 December 2026 · terminal deadline abstention on run GET
+
+At 8194cd7, a native regression for each offline graph profile published a terminal report after HTTP evidence verification and before report lookup. The verified trigger still had valid partition bytes. PostgreSQL recorded the observation as abstained at its deadline, but HTTP returned supported. Run GET now preserves the terminal observation decision, including on subsequent polling. Historical positive observations continue to require fresh verification.
+
+Both regressions failed before the fix. Twenty focused HTTP/graph checks passed afterward. The full core/model suite passed 98 tests with one optional CPU encoder test skipped (14.35 seconds). The explicit graph suite passed 13 tests (12.60 seconds). Ruff lint and formatting, Pyright and the targeted local Semgrep rule passed. Independent retrieval grades and judge calibration remain pending.

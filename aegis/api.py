@@ -35,7 +35,7 @@ from aegis.ingestion import (
 from aegis.investigation import Investigation
 from aegis.replay import describe
 from aegis.store import CapacityExceeded, ImportConflict, ScopeDenied
-from aegis.verification import verify_checkpoint
+from aegis.verification import Decision, verify_checkpoint
 
 
 class Registration(ClosedModel):
@@ -375,6 +375,12 @@ def create_app() -> FastAPI:
             session.store, run_id, evidence, session.config.store_root
         )
         report = session.store.report(run_id)
+        if (
+            report
+            and report["observation"] == "abstained"
+            and decision.decision == "supported"
+        ):
+            decision = Decision("abstained", "terminal_observation_abstained")
         current = release_store(request, session).status(run_id)
         if current is None or current["incident_id"] != row["incident_id"]:
             raise HTTPException(404)

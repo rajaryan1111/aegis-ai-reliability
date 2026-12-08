@@ -580,3 +580,53 @@ async def test_conditional_read_tracks_revision_during_evidence_resolution(
             url, headers=headers | {"If-None-Match": changed.headers["etag"]}
         )
         assert cached.status_code == 304
+
+
+@pytest.mark.parametrize("profile", ["offline-trigger-v1", "offline-evidence-v2"])
+async def test_run_http_preserves_terminal_deadline_abstention(
+    environment, db_roles, monkeypatch, profile
+):
+    import psycopg
+    from test_retrieval import seed_incident
+
+    from aegis import api
+    from aegis.investigation import Investigation
+
+    app, tokens, _, _, config, _ = environment
+    incident = seed_incident(db_roles, "a", Path(config["store_root"]))
+    writer = Investigation(db_roles["a_ingestor"])
+    receipt = writer.submit(incident, 1, profile, "a" * 64)
+    assert receipt
+    run = UUID(receipt["run_id"])
+    worker = Investigation(db_roles["a_worker"])
+    fence = worker.reserve(run)
+    assert fence and worker.complete_read(run, fence)
+    headers = bearer(tokens["a_reader"])
+    url = receipt["status_url"]
+    verify = api.verify_checkpoint
+
+    def publish_at_deadline(*args):
+        decision = verify(*args)
+        assert decision.decision == "supported"
+        with psycopg.connect(db_roles["admin"]) as db:
+            db.execute(
+                "UPDATE aegis.investigation SET deadline=clock_timestamp() WHERE run_id=%s",
+                (run,),
+            )
+        worker.close_report(run, "supported")
+        report = worker.report(run)
+        assert report and report["observation"] == "abstained"
+        return decision
+
+    async with client_for(app) as client:
+        with monkeypatch.context() as patch:
+            patch.setattr(api, "verify_checkpoint", publish_at_deadline)
+            first = await client.get(url, headers=headers)
+        replay = await client.get(url, headers=headers)
+        for response in (first, replay):
+            assert response.status_code == 200
+            view = response.json()
+            assert view["report"]["decision"] == "abstained"
+            assert view["verification"]["decision"] == "abstained"
+            assert view["verification"]["sample_count"] is None
+            assert view["observation"] is None
