@@ -104,7 +104,7 @@ def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
-def _parse[T: ClosedModel](raw: bytes, model: type[T], cap: int, code: str) -> T:
+def parse_closed[T: BaseModel](raw: bytes, model: type[T], cap: int, code: str) -> T:
     if type(raw) is not bytes or not 0 < len(raw) <= cap:
         raise IngestionError(code)
     try:
@@ -131,7 +131,7 @@ def _utc(text: str) -> datetime:
 
 
 def parse_manifest(raw: bytes) -> Manifest:
-    m = _parse(raw, Manifest, MAX_MANIFEST_BYTES, "invalid_manifest")
+    m = parse_closed(raw, Manifest, MAX_MANIFEST_BYTES, "invalid_manifest")
     if not _utc(m.window_start) < _utc(m.window_end) <= _utc(m.acquired_at):
         raise IngestionError("invalid_timestamp")
     if len({s.stream for s in m.service_map}) != len(m.service_map) or len(
@@ -329,7 +329,7 @@ def ingest_registered(
         or hashlib.sha256(artifact_bytes).hexdigest() != m.source_sha256
     ):
         raise IngestionError("source_integrity")
-    telemetry = _parse(
+    telemetry = parse_closed(
         artifact_bytes, Telemetry, MAX_ARTIFACT_BYTES, "invalid_telemetry"
     )
     table, observation_digest, snapshot = _normalize(m, telemetry)
