@@ -32,3 +32,14 @@ def test_disjoint_truth_in_one_stream_is_outside_protocol():
     truth = np.array([0, 1, 0, 1], dtype=bool).reshape(1, 4, 1)
     with pytest.raises(ValueError, match="single"):
         outcomes(truth.astype(float), truth, 0)
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_all_positive_tied_scores_are_an_admissible_event(dtype):
+    scores = np.ones((1, 4, 1), dtype=dtype)
+    truth = np.array([False, True, True, False]).reshape(scores.shape)
+    cutoff, result = choose(scores, truth)
+    assert np.isfinite(cutoff) and cutoff < 1
+    assert result["hits"] == result["events"] == 1
+    assert result["false_alarms"] == 0
+    assert outcomes(scores, truth, cutoff) == result
