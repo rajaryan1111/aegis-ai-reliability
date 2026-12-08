@@ -47,7 +47,7 @@ def environment(tmp_path, monkeypatch, db_roles):
     alternate_registration.write_bytes(alternate_bytes)
     tokens = {
         name: secrets.token_urlsafe(32)
-        for name in ("a_ingestor", "a_reader", "b_ingestor")
+        for name in ("a_ingestor", "a_reader", "b_ingestor", "b_reader")
     }
     config = {
         "store_root": str(tmp_path / "partitions"),
@@ -454,3 +454,83 @@ async def test_idempotent_run_submission(environment, db_roles):
                 "DELETE FROM aegis.principal_scope WHERE login_name='a_ingestor'"
             )
         assert (await submit()).status_code == 403
+
+
+@pytest.mark.parametrize("tenant", ["a", "b"])
+@pytest.mark.parametrize("surface", ["detail", "conditional", "run"])
+@pytest.mark.parametrize(("change", "status"), [("revoke", 403), ("reassign", 404)])
+async def test_evidence_release_requires_current_scope(
+    environment, db_roles, change_scope_after, tenant, surface, change, status
+):
+    from test_retrieval import seed_incident
+
+    from aegis import api
+    from aegis.investigation import Investigation
+
+    app, tokens, _, _, config, _ = environment
+    incident = seed_incident(db_roles, tenant, Path(config["store_root"]))
+    login = tenant + "_reader"
+    headers = bearer(tokens[login])
+    url = f"/v1/incidents/{incident}"
+    async with client_for(app) as client:
+        if surface == "run":
+            run = Investigation(db_roles[tenant + "_ingestor"]).start(incident, 1)
+            worker = Investigation(db_roles[tenant + "_worker"])
+            fence = worker.reserve(run)
+            assert fence and worker.complete_read(run, fence)
+            worker.close_report(run, "supported")
+            url = f"/v1/runs/{run}"
+            change_scope_after(Investigation, "report", login, change)
+        else:
+            if surface == "conditional":
+                headers["If-None-Match"] = (
+                    await client.get(url, headers=headers)
+                ).headers["etag"]
+            change_scope_after(api, "describe", login, change)
+        response = await client.get(url, headers=headers)
+        assert_error(response, status)
+        assert response.headers["cache-control"] == "no-store"
+        assert "etag" not in response.headers
+
+
+@pytest.mark.parametrize(
+    ("surface", "rebind", "status"), [("conditional", False, 401), ("run", True, 404)]
+)
+async def test_evidence_release_rereads_bearer_registry(
+    environment, db_roles, monkeypatch, surface, rebind, status
+):
+    from test_retrieval import seed_incident
+
+    from aegis import api
+    from aegis.investigation import Investigation
+
+    app, tokens, _, _, config, path = environment
+    incident = seed_incident(db_roles, "a", Path(config["store_root"]))
+    headers = bearer(tokens["a_reader"])
+    url = f"/v1/incidents/{incident}"
+    if surface == "conditional":
+        module, name = api, "describe"
+        headers["If-None-Match"] = "*"
+    else:
+        run = Investigation(db_roles["a_ingestor"]).start(incident, 1)
+        url = f"/v1/runs/{run}"
+        module, name = Investigation, "report"
+    read = getattr(module, name)
+
+    def update_registry(*args):
+        result = read(*args)
+        principal = next(
+            p for p in config["principals"] if p["dsn"] == db_roles["a_reader"]
+        )
+        if rebind:
+            principal.update(tenant_id=str(UUID(int=2)), dsn=db_roles["b_reader"])
+        else:
+            config["principals"].remove(principal)
+        path.write_text(json.dumps(config))
+        return result
+
+    monkeypatch.setattr(module, name, update_registry)
+    async with client_for(app) as client:
+        response = await client.get(url, headers=headers)
+        assert_error(response, status)
+        assert "etag" not in response.headers

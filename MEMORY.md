@@ -1,6 +1,6 @@
 # Continuation snapshot
 
-The [progress audit](docs/PROGRESS_AUDIT.md) verified implementation through 24dd73b. On engineering resumption, first cover final authorization on incident/verification responses. In parallel obtain the independent retrieval grades. Before another model study, correct the tied-score threshold edge case documented in the audit. The historical P2 selections remain valid. Use the [new-chat prompt](docs/CONTINUATION_PROMPT.md).
+On 9 December the P3 evidence-release regressions and P2 threshold correction passed locally. The owner confirmed that independent retrieval grades are unavailable. The next external input is the privately returned [reviewer packet](research/experiments/p3/GRADING_INSTRUCTIONS.md). Keep BM25 and deterministic cause abstention active. P3 awaits scientific inputs and owner gate review. See the [current continuation checkpoint](docs/CONTINUATION_PROMPT.md) and [verification record](docs/WORKLOG.md).
 
 The owner authorized P1 and gate-dependent P2–P7 on 7 December 2026. PR #1 merged at 4743f11. P1 at c3b1928 on codex/native-foundation is open for review in PR #2. Its [native lab](docs/LOCAL_FOUNDATION.md) passed 25 local tests. Keep implementation PRs separate from main pending review.
 

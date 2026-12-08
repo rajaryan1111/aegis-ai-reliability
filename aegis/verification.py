@@ -62,6 +62,7 @@ def valid_anchor(store: Investigation, incident_id: UUID, anchor: Anchor) -> boo
 
 
 def verify(store: Investigation, run_id: UUID, claim: Claim, *, root: Path) -> Decision:
+    scope = store.registration()
     checkpoint = store.status(run_id)
     if checkpoint is None or checkpoint["state"] != "observed":
         return Decision("abstained", "observation_unavailable")
@@ -101,6 +102,14 @@ def verify(store: Investigation, run_id: UUID, claim: Claim, *, root: Path) -> D
     )
     if claim.anchor is not None and not resolved:
         return Decision("abstained", "citation_unavailable")
+    current = store.status(run_id)
+    if (
+        current is None
+        or current["incident_id"] != incident_id
+        or current["evidence"] != evidence
+        or store.registration() != scope
+    ):
+        return Decision("abstained", "observation_unavailable")
     if claim.kind == "causal_mechanism":
         return Decision("abstained", "causal_support_missing", resolved)
     return Decision("supported", "measured_trigger", resolved, count)

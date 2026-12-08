@@ -94,3 +94,25 @@ def test_scoped_atomic_claims_abstain_on_stale_unrelated_and_contradicted(
     assert not verify(reader, key, hypothesis).reference_valid
     with pytest.raises(ValidationError):
         Claim.model_validate(claim.model_dump() | {"instruction": "override"})
+
+
+@pytest.mark.parametrize("tenant", ["a", "b"])
+def test_unanchored_observation_requires_current_scope(
+    db_roles, tmp_path, change_scope_after, tenant
+):
+    from aegis import verification
+
+    incident = seed_incident(db_roles, tenant, tmp_path)
+    run = Investigation(db_roles[tenant + "_ingestor"]).start(incident, 1)
+    worker = Investigation(db_roles[tenant + "_worker"])
+    fence = worker.reserve(run)
+    assert fence and worker.complete_read(run, fence)
+    login = tenant + "_reader"
+    reader = Investigation(db_roles[login])
+    checkpoint = reader.status(run)
+    assert checkpoint
+    change_scope_after(verification, "case_windows", login, "reassign")
+    decision = verification.verify_checkpoint(
+        reader, run, checkpoint["evidence"], tmp_path
+    )
+    assert decision == verification.Decision("abstained", "observation_unavailable")

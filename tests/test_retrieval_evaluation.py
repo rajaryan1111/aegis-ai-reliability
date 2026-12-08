@@ -1,6 +1,5 @@
 """T06 metric and native-path checks on invented queries and labels."""
 
-import hashlib
 import json
 import math
 import os
@@ -10,8 +9,6 @@ from subprocess import CompletedProcess
 
 import psycopg
 import pytest
-from test_grading_packet import packet
-from test_retrieval import seed_incident
 
 
 @pytest.mark.parametrize("fault", ["weights", "count", "dimension", "zero"])
@@ -65,36 +62,6 @@ def test_macro_metrics_separate_empty_relevance_and_multiple_grades():
     assert result["empty_relevance"] == {"queries": 2, "abstained": 1, "rate": 0.5}
     assert metrics({"q": {"a": 0}}, {"q": []})["ndcg_at_5"] is None
     assert metrics({"q": {"a": 2}}, {"q": ["a"]})["empty_relevance"]["rate"] is None
-
-
-@pytest.fixture
-def graded_incident(db_roles, tmp_path, monkeypatch):
-    from aegis.lab import register_runbooks
-    from aegis.read_tools import reviewed_passages
-    from aegis.store import FoundationStore
-    from research.experiments.p3 import freeze_grades as intake
-
-    incident = seed_incident(db_roles, "a", tmp_path)
-    with psycopg.connect(db_roles["admin"]) as db:
-        assert register_runbooks(db, "a")
-    reader = FoundationStore(db_roles["a_reader"])
-    rows = []
-    rated = []
-    for qid, query in [("t1", "DBQ-417"), ("t2", "Zzzsyntheticterm")]:
-        for body, *_ in reviewed_passages():
-            row = [qid, query, hashlib.sha256(body.encode()).hexdigest(), body]
-            rows.append([*row, ""])
-            rated.append([*row, "2" if qid == "t1" and "DBQ-417" in body else "0"])
-    blank = tmp_path / "template.csv"
-    blank.write_bytes(packet(rows))
-    monkeypatch.setattr(intake, "TEMPLATE", blank)
-    monkeypatch.setattr(
-        intake, "TEMPLATE_SHA256", hashlib.sha256(blank.read_bytes()).hexdigest()
-    )
-    submitted = tmp_path / "submission.csv"
-    submitted.write_bytes(packet(rated))
-    receipt = intake.freeze(submitted, tmp_path)
-    return incident, reader, receipt["grades_sha256"]
 
 
 def test_frozen_grades_to_scoped_evaluation(

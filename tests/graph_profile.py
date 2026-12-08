@@ -315,3 +315,88 @@ def test_blocked_local_read_obeys_execution_timeout(db_roles, tmp_path):
                 pytest.fail("resolver did not reach the locked passage query")
             with pytest.raises(TimeoutError, match="tool_timeout"):
                 read.result(timeout=5)
+
+
+@pytest.mark.parametrize(
+    ("tenant", "profile"), [("a", "offline-trigger-v1"), ("b", "offline-evidence-v2")]
+)
+def test_terminal_replay_requires_current_scope(
+    db_roles, tmp_path, change_scope_after, tenant, profile
+):
+    from uuid import UUID
+
+    from aegis import offline_graph
+
+    incident = seed_incident(db_roles, tenant, tmp_path)
+    starter = Investigation(db_roles[tenant + "_ingestor"])
+    receipt = starter.submit(incident, 1, profile, "a" * 64)
+    assert receipt
+    run = UUID(receipt["run_id"])
+    login = tenant + "_worker"
+    worker = Investigation(db_roles[login])
+    assert (
+        offline_graph.investigate(worker, run, tmp_path)["observation"] == "supported"
+    )
+    change_scope_after(offline_graph, "verify_checkpoint", login, "reassign")
+    with pytest.raises(ScopeDenied):
+        offline_graph.investigate(worker, run, tmp_path)
+
+
+def test_offline_worker_with_tracing_requested_uses_only_local_reads(
+    db_roles, tmp_path
+):
+    import json
+    import os
+    import subprocess
+    import sys
+
+    from aegis.lab import register_runbooks
+
+    incident = seed_incident(db_roles, "a", tmp_path)
+    with psycopg.connect(db_roles["admin"]) as db:
+        assert register_runbooks(db, "a")
+    writer = Investigation(db_roles["a_ingestor"])
+    receipt = writer.submit(incident, 1, "offline-evidence-v2", "c" * 64)
+    assert receipt and receipt["budget"]["model_requests"] == 0
+    # Install the same network tripwire in the CLI and its resolver children.
+    (tmp_path / "sitecustomize.py").write_text(
+        """import os, socket, sys
+from pathlib import Path
+root = Path(__file__).parent
+(root / ('started-' + str(os.getpid()))).touch()
+def guard(event, args):
+    if event == 'socket.getaddrinfo' or (
+        event in ('socket.connect', 'socket.sendto') and args[0].family != socket.AF_UNIX
+    ):
+        (root / 'attempted-egress').touch()
+        raise PermissionError('offline profile')
+sys.addaudithook(guard)
+"""
+    )
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "aegis.investigation",
+            "graph",
+            receipt["run_id"],
+            "--partitions",
+            str(tmp_path),
+        ],
+        env={
+            "PATH": os.environ["PATH"],
+            "PYTHONPATH": str(tmp_path),
+            "AEGIS_RUN_DSN": db_roles["a_worker"],
+            "LANGSMITH_TRACING": "true",
+            "LANGSMITH_API_KEY": "synthetic-offline-canary",
+            "LANGSMITH_ENDPOINT": "http://127.0.0.1:1",
+        },
+        capture_output=True,
+        check=True,
+        timeout=45,
+    )
+    report = json.loads(result.stdout)
+    assert (report["decision"], report["observation"]) == ("abstained", "supported")
+    assert len(list(tmp_path.glob("started-*"))) >= 4
+    assert not (tmp_path / "attempted-egress").exists()
+    assert b"synthetic-offline-canary" not in result.stdout + result.stderr

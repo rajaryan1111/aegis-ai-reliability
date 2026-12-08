@@ -75,6 +75,7 @@ class Session:
     config: Config
     actor: Principal
     store: Investigation
+    scope: tuple[UUID, UUID, UUID]
 
 
 def error(status: int, code: str) -> JSONResponse:
@@ -155,10 +156,22 @@ def authorize(request: Request) -> Session:
     for actor in config.principals:
         if hmac.compare_digest(actor.token_sha256, digest):
             store = Investigation(actor.dsn)
-            if store.tenant_id() != actor.tenant_id:
+            scope = store.registration()
+            if scope[0] != actor.tenant_id:
                 raise HTTPException(403)
-            return Session(config, actor, store)
+            return Session(config, actor, store, scope)
     raise HTTPException(401)
+
+
+def release_store(request: Request, session: Session) -> Investigation:
+    current = authorize(request)
+    if (
+        current.scope != session.scope
+        or current.actor.dsn != session.actor.dsn
+        or current.config.store_root != session.config.store_root
+    ):
+        raise HTTPException(404)
+    return current.store
 
 
 def publish(session: Session, body: CaseRequest) -> dict:
@@ -316,6 +329,9 @@ def create_app() -> FastAPI:
             item.strip().removeprefix("W/")
             for item in request.headers.get("if-none-match", "").split(",")
         ]
+        current = release_store(request, session).get_incident(incident_id)
+        if current is None or current["case_id"] != incident["case_id"]:
+            raise HTTPException(404)
         if etag in tags or "*" in tags:
             return Response(status_code=304, headers={"ETag": etag})
         response.headers["ETag"] = etag
@@ -347,7 +363,9 @@ def create_app() -> FastAPI:
         return receipt
 
     @app.get("/v1/runs/{run_id}")
-    def get_run(run_id: UUID, session: Annotated[Session, Depends(authorize)]):
+    def get_run(
+        run_id: UUID, request: Request, session: Annotated[Session, Depends(authorize)]
+    ):
         row = session.store.status(run_id)
         if row is None:
             raise HTTPException(404)
@@ -356,6 +374,9 @@ def create_app() -> FastAPI:
             session.store, run_id, evidence, session.config.store_root
         )
         report = session.store.report(run_id)
+        current = release_store(request, session).status(run_id)
+        if current is None or current["incident_id"] != row["incident_id"]:
+            raise HTTPException(404)
         return {
             **row,
             "verification": decision,

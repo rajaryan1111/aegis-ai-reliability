@@ -2,6 +2,8 @@
 
 **P3 is active. Estimated core MVP implementation progress is about 42%.** This estimate covers the private implementation branch through `24dd73b`. Using the midpoints of the P1–P6 roadmap estimates gives 272.5 planned hours. P1 and P2 local gates account for 90 of those hours (33%). Crediting half of P3's 50 hours for the tested retriever, workflow and verifier gives 115/272.5 (42%). Half-phase credit is a judgment. These figures measure milestone coverage. Actual labor, remaining calendar time and production readiness have separate evidence requirements. P0 research is complete within its declared scope, and P7 is optional. [Roadmap](PHASES.md) · [PRD](PRD.md)
 
+**9 December follow-up.** The evidence authorization finding and tied-score selector defect below now have verified fixes. The original audit and progress estimate describe the earlier checkpoint. Independent grading and P3 review remain pending. [Engineering record](WORKLOG.md) · [Current tracker](../TRACKER.md)
+
 ## Verified delivery and remaining work
 
 | Phase | Demonstrated on the implementation branch | Remaining acceptance work |

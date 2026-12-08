@@ -76,6 +76,8 @@ def _registry_reads(worker: Investigation, run_id: UUID, root: Path) -> State:
 
 
 def investigate(worker: Investigation, run_id: UUID, root: Path) -> dict:
+    scope = worker.registration()
+
     def load(state: State) -> State:
         status = worker.status(run_id)
         if status is None:
@@ -153,13 +155,16 @@ def investigate(worker: Investigation, run_id: UUID, root: Path) -> dict:
         graph.compile().invoke({}, {"recursion_limit": 8})
     published = worker.report(run_id)
     status = worker.status(run_id)
-    if status is None:
+    if status is None or worker.registration() != scope:
         raise ScopeDenied("scope_denied")
     if published is not None:
         # Revalidate before showing a historical positive on a later delivery.
-        if published["observation"] == "supported":
-            published["observation"] = verify_checkpoint(
+        observation = published["observation"]
+        if observation == "supported":
+            observation = verify_checkpoint(
                 worker, run_id, status["evidence"], root
             ).decision
-        return published
+        if worker.report(run_id) != published or worker.registration() != scope:
+            raise ScopeDenied("scope_denied")
+        return {**published, "observation": observation}
     return {"run_id": run_id, "state": status["state"]}

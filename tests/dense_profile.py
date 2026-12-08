@@ -115,3 +115,47 @@ def test_hybrid_scope_and_exact_order(hybrid_profile):
 def test_hybrid_expected_top(hybrid_profile):
     for actual, expected in hybrid_profile:
         assert actual == expected
+
+
+def test_pgvector_matches_evaluator_dense_and_fused_orders(
+    db_roles, graded_incident, tmp_path, monkeypatch
+):
+    from aegis.read_tools import scoped_reviewed_passages
+    from research.experiments.p3 import evaluate_retrieval as evaluator
+
+    incident, reader, digest = graded_incident
+    pool = scoped_reviewed_passages(reader, incident)
+    keys = sorted(pool)
+    x = [1.0] + [0.0] * 383
+    y = [0.0, 1.0] + [0.0] * 382
+    # Identical directions exercise the database and evaluator UUID tie-breaks.
+    docs = [x if i % 2 else y for i in range(len(keys))]
+    queries = {row[0]: row[1] for row in evaluator.intake.template_rows()}
+    assert list(queries) == ["t1", "t2"]
+    monkeypatch.setattr(evaluator, "study_vectors", lambda *_: [*docs, x, y])
+    with psycopg.connect(db_roles["admin"]) as db:
+        enable_dense(db)
+        for key, vec in zip(keys, docs, strict=True):
+            db.execute(
+                """INSERT INTO aegis.passage_vector
+                   VALUES (%s,%s,%s,%s,%s::aegis_vector.vector(384))""",
+                (
+                    reader.tenant_id(),
+                    key,
+                    pool[key]["content_sha256"],
+                    evaluator.encode_pilot.MODEL_FILES["model.safetensors"]["sha256"],
+                    vector_literal(vec),
+                ),
+            )
+    report = evaluator.evaluate(
+        reader, incident, tmp_path, digest, compare=(tmp_path, tmp_path)
+    )
+    for (qid, query), vector in zip(queries.items(), (x, y), strict=True):
+        ids = reader.nearest_passages(incident, vector_literal(vector))
+        assert [pool[key]["content_sha256"] for key in ids] == report["arms"]["dense"][
+            "queries"
+        ][qid]
+        hits = search(reader, incident, query, embedding=vector)
+        assert [row["content_sha256"] for row in hits] == report["arms"]["fusion"][
+            "queries"
+        ][qid]
