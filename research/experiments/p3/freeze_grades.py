@@ -6,7 +6,9 @@ import hashlib
 import io
 import json
 import os
+import re
 import stat
+from contextlib import contextmanager
 from pathlib import Path
 from uuid import uuid4
 
@@ -23,20 +25,20 @@ def rows(raw: bytes) -> list[list[str]]:
     return list(reader)
 
 
-def freeze(submission: Path, directory: Path) -> dict:
+def template_rows() -> list[list[str]]:
     blank = TEMPLATE.read_bytes()
     if hashlib.sha256(blank).hexdigest() != TEMPLATE_SHA256:
         raise ValueError("template_integrity")
-    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-    with os.fdopen(os.open(submission, flags), "rb") as source:
-        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
-            raise ValueError("regular_file_required")
-        data = source.read(MAX_BYTES + 1)
+    return rows(blank)
+
+
+def validated_rows(data: bytes, template: list[list[str]]) -> list[list[str]]:
     if len(data) > MAX_BYTES:
         raise ValueError("invalid_packet_size")
-    expected = {tuple(row[:-1]) for row in rows(blank)}
+    expected = {tuple(row[:-1]) for row in template}
     remaining = expected.copy()
-    for row in rows(data):
+    submitted = rows(data)
+    for row in submitted:
         if len(row) != len(HEADER) or tuple(row[:-1]) not in remaining:
             raise ValueError("unexpected_pair")
         if row[-1] not in ("0", "1", "2"):
@@ -45,13 +47,54 @@ def freeze(submission: Path, directory: Path) -> dict:
     if remaining:
         raise ValueError("missing_pairs")
 
-    digest = hashlib.sha256(data).hexdigest()
-    name = digest + ".csv"
-    directory_fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    return submitted
+
+
+@contextmanager
+def private_directory(directory: Path):
+    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
-        info = os.fstat(directory_fd)
+        info = os.fstat(fd)
         if info.st_uid != os.getuid() or info.st_mode & 0o077:
             raise ValueError("private_directory_required")
+        yield fd
+    finally:
+        os.close(fd)
+
+
+def frozen_rows(
+    directory: Path, digest: str, template: list[list[str]]
+) -> list[list[str]]:
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("invalid_grade_digest")
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    with (
+        private_directory(directory) as fd,
+        os.fdopen(os.open(digest + ".csv", flags, dir_fd=fd), "rb") as f,
+    ):
+        info = os.fstat(f.fileno())
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or stat.S_IMODE(info.st_mode) != 0o400
+            or info.st_uid != os.getuid()
+        ):
+            raise ValueError("invalid_frozen_packet")
+        data = f.read(MAX_BYTES + 1)
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("grade_integrity")
+    return validated_rows(data, template)
+
+
+def freeze(submission: Path, directory: Path) -> dict:
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
+    with os.fdopen(os.open(submission, flags), "rb") as source:
+        if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
+            raise ValueError("regular_file_required")
+        data = source.read(MAX_BYTES + 1)
+    submitted = validated_rows(data, template_rows())
+    digest = hashlib.sha256(data).hexdigest()
+    name = digest + ".csv"
+    with private_directory(directory) as directory_fd:
         temp = "." + uuid4().hex
         fd = os.open(
             temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=directory_fd
@@ -77,12 +120,10 @@ def freeze(submission: Path, directory: Path) -> dict:
         finally:
             os.unlink(temp, dir_fd=directory_fd)
         os.fsync(directory_fd)
-    finally:
-        os.close(directory_fd)
     return {
         "template_sha256": TEMPLATE_SHA256,
         "grades_sha256": digest,
-        "pairs": len(expected),
+        "pairs": len(submitted),
     }
 
 

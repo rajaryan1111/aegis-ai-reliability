@@ -130,11 +130,10 @@ def reviewed_passages() -> tuple[tuple, ...]:
     return tuple((body, corpus["revision"], 0, *dates) for body in corpus["passages"])
 
 
-def _documents(
-    store: FoundationStore, incident_id: UUID, request: PassageSearch | EvidenceRead
-):
-    ref = request.evidence_ref if isinstance(request, EvidenceRead) else None
-    eligible = {
+def scoped_reviewed_passages(
+    store: FoundationStore, incident_id: UUID, ref: UUID | None = None
+) -> dict[UUID, dict]:
+    return {
         p["passage_id"]: p
         for p in store.passages(incident_id, ref)
         if tuple(
@@ -150,6 +149,13 @@ def _documents(
         )
         in reviewed_passages()
     }
+
+
+def _documents(
+    store: FoundationStore, incident_id: UUID, request: PassageSearch | EvidenceRead
+):
+    ref = request.evidence_ref if isinstance(request, EvidenceRead) else None
+    eligible = scoped_reviewed_passages(store, incident_id, ref)
     if isinstance(request, PassageSearch):
         ranked = lexical(list(eligible.values()), request.query)
         keys = ranked[: request.limit]

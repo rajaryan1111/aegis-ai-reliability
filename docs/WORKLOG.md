@@ -73,3 +73,7 @@ Kept the MiniLM environment separate from the backend and archived P2 lock. Veri
 ## 8 December 2026 · P3 T06 independent-grade intake
 
 Added a private evaluator command that checks the pinned blank template and compares every supplied query, passage and grade. The original blank study packet was rejected. Tests on two invented pairs exercised missing, duplicate and extra rows, altered text, invalid grades, column count, byte-preserving reordered input, directory permissions, concurrent identical submissions and a changed existing freeze. No grades or rankings for the actual study were generated. Next freeze the independently completed packet and retain its digest before evaluating retrieval.
+
+## 8 December 2026 · P3 R06/T06 scoped lexical evaluator
+
+Connected the frozen-grade receipt to the incident-scoped BM25 baseline. The evaluator verifies all six reviewed passage digests, ranks from the blank template, rechecks the authorized rows and reports raw per-query counts. Hand-calculated examples covered multiple levels of relevance, a complete miss, both outcomes on all-zero queries and undefined denominators. The native entry point passed with two invented queries. Changed frozen bytes, a writable freeze, an ingestion principal, another tenant and revocation during ranking all failed closed. The 48 actual study grades remain blank. Core/model tests passed 62 in 9.38 seconds, with peak process RSS 395,821,056 bytes and zero reported swaps. The explicit graph suite passed ten in 8.70 seconds.

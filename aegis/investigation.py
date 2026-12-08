@@ -128,12 +128,25 @@ class Investigation(FoundationStore):
             ).fetchone()
 
 
+def local_socket_dsn(dsn: str) -> str:
+    from psycopg.conninfo import conninfo_to_dict
+
+    fields = conninfo_to_dict(dsn)
+    host = fields.get("host")
+    if (
+        not isinstance(host, str)
+        or not host.startswith("/")
+        or any(k in fields for k in ("service", "hostaddr"))
+        or "," in host
+    ):
+        raise ValueError("local_socket_required")
+    return dsn
+
+
 def main() -> None:
     """Operator CLI. Inject only the restricted DSN for the requested step."""
     import argparse
     import os
-
-    from psycopg.conninfo import conninfo_to_dict
 
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
@@ -146,16 +159,7 @@ def main() -> None:
     graph.add_argument("run", type=UUID)
     graph.add_argument("--partitions", required=True, type=Path)
     args = parser.parse_args()
-    dsn = os.environ["AEGIS_RUN_DSN"]
-    fields = conninfo_to_dict(dsn)
-    host = fields.get("host")
-    if (
-        not isinstance(host, str)
-        or not host.startswith("/")
-        or any(k in fields for k in ("service", "hostaddr"))
-        or "," in host
-    ):
-        raise ValueError("local_socket_required")
+    dsn = local_socket_dsn(os.environ["AEGIS_RUN_DSN"])
     actor = Investigation(dsn)
     if args.command == "start":
         print(actor.start(args.incident, args.revision))

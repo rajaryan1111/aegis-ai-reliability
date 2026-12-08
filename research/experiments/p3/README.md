@@ -66,3 +66,16 @@ Use the [grading intake command](freeze_grades.py) on the evaluator's machine af
 ```
 
 The command checks all 48 pairs against the pinned blank template and accepts only literal grades 0, 1 and 2. Row order may vary. A successful run publishes the exact submitted bytes as a read-only, SHA-256-named CSV and prints a receipt containing the template digest, submitted digest and pair count. Preserve the receipt separately before ranking. Repeating the command verifies the existing file. File validation establishes content integrity. Reviewer identity and independence must be established separately.
+
+### Score the scoped lexical baseline
+
+After independent grading and freeze, register the six headed passages for the chosen incident's tenant. On the evaluator's machine, set `AEGIS_RUN_DSN` to the lab's restricted reader over its local Unix socket. Use the grade digest from the retained intake receipt and keep the output in the private evaluator directory.
+
+```sh
+.venv/bin/python -m research.experiments.p3.evaluate_retrieval \
+  "$incident_id" "$private_grade_directory" "$grades_sha256"
+```
+
+Use the report only when the command exits successfully. The evaluator verifies the frozen bytes, file permissions and all query–passage pairs. BM25 receives the blank template's query text and the six reviewed passages visible to the reader at the incident cut. It uses the native tokenization, scoring and passage-UUID tie order. If the authorized corpus differs at the final check, evaluation stops. Per-query output records ranked passage digests, relevant and retrieved counts, hits, first relevant rank, DCG and ideal DCG. Macro Recall@1, Recall@5, MRR and nDCG@5 average over queries with relevant passages. All-zero queries have a separate abstention numerator and denominator. Undefined rates are JSON null. The report digest covers the sorted, compact JSON before adding `result_sha256`.
+
+The scorer has been exercised with invented queries and labels. Independent study scores remain pending. The separate two-query development results above retain their original status.
