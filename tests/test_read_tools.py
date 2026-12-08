@@ -235,3 +235,36 @@ def test_registration_rolls_back_on_legacy_revoked_copy(db_roles):
         assert db.execute(
             "SELECT count(*) FROM aegis.corpus_registration"
         ).fetchone() == (0,)
+
+
+@pytest.mark.parametrize("tool", ["find_passages", "read_evidence"])
+def test_withdrawn_passage_is_unavailable_at_release(
+    db_roles, tmp_path, monkeypatch, tool
+):
+    from aegis import read_tools
+    from aegis.lab import register_runbooks
+
+    incident = seed_incident(db_roles, "a", tmp_path)
+    worker = FoundationStore(db_roles["a_worker"])
+    with psycopg.connect(db_roles["admin"]) as db:
+        assert register_runbooks(db, "a")
+
+    search = wire(tool="find_passages", query="DBQ-417", limit=1)
+    hits = json.loads(read_tools.resolve(worker, incident, search, tmp_path))
+    ref = hits["items"][0]["evidence_ref"]
+    request = search if tool == "find_passages" else wire(tool=tool, evidence_ref=ref)
+    encode = read_tools.encode_result
+
+    def withdraw_after_encoding(*args, **kwargs):
+        result = encode(*args, **kwargs)
+        assert json.loads(result)["items"][0]["evidence_ref"] == ref
+        with psycopg.connect(db_roles["admin"]) as db:
+            db.execute(
+                "UPDATE aegis.passage SET revoked_at=clock_timestamp() WHERE passage_id=%s",
+                (ref,),
+            )
+        return result
+
+    monkeypatch.setattr(read_tools, "encode_result", withdraw_after_encoding)
+    with pytest.raises(ValueError, match="passages_changed"):
+        read_tools.resolve(worker, incident, request, tmp_path)

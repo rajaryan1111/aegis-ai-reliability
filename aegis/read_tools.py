@@ -151,37 +151,29 @@ def scoped_reviewed_passages(
     }
 
 
-def _documents(
-    store: FoundationStore, incident_id: UUID, request: PassageSearch | EvidenceRead
-):
-    ref = request.evidence_ref if isinstance(request, EvidenceRead) else None
-    eligible = scoped_reviewed_passages(store, incident_id, ref)
+def _documents(eligible: dict[UUID, dict], request: PassageSearch | EvidenceRead):
     if isinstance(request, PassageSearch):
         ranked = lexical(list(eligible.values()), request.query)
         keys = ranked[: request.limit]
     else:
         ranked = keys = list(eligible)
     rows = []
-    if keys:
-        current = {p["passage_id"]: p for p in store.passages(incident_id, ref)}
-        for key in keys:
-            p = eligible[key]
-            if current.get(key) != p:
-                continue
-            item = {
-                k: p[k]
-                for k in ("revision", "offset_start", "offset_end", "content_sha256")
-            }
-            item.update(
-                evidence_ref=str(key),
-                document_id=str(p["document_id"]),
-                valid_from=p["valid_from"].isoformat(),
-                valid_until=p["valid_until"].isoformat(),
-                acquired_at=p["acquired_at"].isoformat(),
-            )
-            if isinstance(request, EvidenceRead):
-                item["body"] = p["body"]
-            rows.append(item)
+    for key in keys:
+        p = eligible[key]
+        item = {
+            k: p[k]
+            for k in ("revision", "offset_start", "offset_end", "content_sha256")
+        }
+        item.update(
+            evidence_ref=str(key),
+            document_id=str(p["document_id"]),
+            valid_from=p["valid_from"].isoformat(),
+            valid_until=p["valid_until"].isoformat(),
+            acquired_at=p["acquired_at"].isoformat(),
+        )
+        if isinstance(request, EvidenceRead):
+            item["body"] = p["body"]
+        rows.append(item)
     return rows, len(ranked) > len(keys)
 
 
@@ -206,6 +198,8 @@ def resolve(store: FoundationStore, incident_id: UUID, raw: bytes, root: Path) -
         _json(request.model_dump(mode="json"))
     ).hexdigest()
     truncated = False
+    eligible = None
+    ref = None
     if isinstance(request, WindowRead):
         start, end = (
             datetime.fromisoformat(request.start),
@@ -242,7 +236,9 @@ def resolve(store: FoundationStore, incident_id: UUID, raw: bytes, root: Path) -
         )
         cut = end
     else:
-        items, truncated = _documents(store, incident_id, request)
+        ref = request.evidence_ref if isinstance(request, EvidenceRead) else None
+        eligible = scoped_reviewed_passages(store, incident_id, ref)
+        items, truncated = _documents(eligible, request)
         provenance["reviewed_corpus_sha256"] = CORPUS_SHA256
     result = encode_result(
         incident_id, cut.isoformat(), provenance, items, truncated=truncated
@@ -253,6 +249,11 @@ def resolve(store: FoundationStore, incident_id: UUID, raw: bytes, root: Path) -
         incident["detection_revision"],
     ):
         raise ScopeDenied("scope_denied")
+    if (
+        eligible is not None
+        and scoped_reviewed_passages(store, incident_id, ref) != eligible
+    ):
+        raise ValueError("passages_changed")
     return result
 
 

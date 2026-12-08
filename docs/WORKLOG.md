@@ -125,3 +125,9 @@ The owner confirmed independent grades are unavailable. The byte-pinned [blank C
 Starting at 9ad2ba0, a native regression reserved a worker read after incident evidence resolution. The authorized client's open-revision ETag incorrectly received 304 after the final scoped lookup already saw revision 2. The endpoint now takes state and revision from that lookup before hashing the response bytes. The regression received 200 with the investigating state, revision 2 and a new ETag. A fresh GET returned identical bytes and a subsequent conditional GET returned 304.
 
 Sixteen targeted conditional and authorization checks passed. The full core/model suite passed 94 with one opt-in encoder test skipped, and the graph suite passed 13. Ruff, Pyright and the targeted Semgrep rule passed. This endpoint change used the existing immutable partition read. Retrieval and detector studies remain at their previous checkpoints. Independent grades and owner gate review are pending.
+
+## 9 December 2026 · passage withdrawal during tool response encoding
+
+At 748b0e6, two native controls withdrew a reviewed passage after the resolver had encoded its response. The caller retained incident access. Both search and direct evidence lookup returned the stale response. The resolver now re-reads the reviewed search pool or the single cited passage after serialization and the final incident check. A changed input discards the response through the existing unavailable-tool path. An already withdrawn passage remains absent from subsequent reads.
+
+All eight scoped read-tool tests passed. The full core/model run passed 97 tests in 23.13 seconds, including the offline encoder on invented inputs. Both graph profiles passed across 13 tests in 12.56 seconds. Ruff, formatting, Pyright and the targeted Semgrep scan passed. The blank grading packet still matched its pinned digest. Independent grading, retrieval scoring and P3 gate review remain pending.
