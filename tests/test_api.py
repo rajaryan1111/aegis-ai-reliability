@@ -534,3 +534,49 @@ async def test_evidence_release_rereads_bearer_registry(
         response = await client.get(url, headers=headers)
         assert_error(response, status)
         assert "etag" not in response.headers
+
+
+async def test_conditional_read_tracks_revision_during_evidence_resolution(
+    environment, db_roles, monkeypatch
+):
+    from test_retrieval import seed_incident
+
+    from aegis import api
+    from aegis.investigation import Investigation
+
+    app, tokens, _, _, config, _ = environment
+    incident = seed_incident(db_roles, "a", Path(config["store_root"]))
+    run = Investigation(db_roles["a_ingestor"]).start(incident, 1)
+    worker = Investigation(db_roles["a_worker"])
+    describe = api.describe
+
+    def reserve_after_read(*args):
+        view = describe(*args)
+        assert worker.reserve(run) == 1
+        return view
+
+    url = f"/v1/incidents/{incident}"
+    headers = bearer(tokens["a_reader"])
+    async with client_for(app) as client:
+        initial = await client.get(url, headers=headers)
+        assert initial.json()["state"] == "open"
+        with monkeypatch.context() as patch:
+            patch.setattr(api, "describe", reserve_after_read)
+            changed = await client.get(
+                url, headers=headers | {"If-None-Match": initial.headers["etag"]}
+            )
+        assert changed.status_code == 200
+        assert (changed.json()["state"], changed.json()["revision"]) == (
+            "investigating",
+            2,
+        )
+        assert changed.headers["etag"] != initial.headers["etag"]
+        current = await client.get(url, headers=headers)
+        assert (changed.content, changed.headers["etag"]) == (
+            current.content,
+            current.headers["etag"],
+        )
+        cached = await client.get(
+            url, headers=headers | {"If-None-Match": changed.headers["etag"]}
+        )
+        assert cached.status_code == 304

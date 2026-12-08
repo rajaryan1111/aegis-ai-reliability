@@ -321,6 +321,10 @@ def create_app() -> FastAPI:
             raise HTTPException(404)
         try:
             view = describe(session.store, incident, session.config.store_root)
+            current = release_store(request, session).get_incident(incident_id)
+            if current is None or current["case_id"] != incident["case_id"]:
+                raise HTTPException(404)
+            view.update(state=current["state"], revision=current["revision"])
             response = JSONResponse(jsonable_encoder(view))
         except ValueError:
             raise HTTPException(503) from None
@@ -329,9 +333,6 @@ def create_app() -> FastAPI:
             item.strip().removeprefix("W/")
             for item in request.headers.get("if-none-match", "").split(",")
         ]
-        current = release_store(request, session).get_incident(incident_id)
-        if current is None or current["case_id"] != incident["case_id"]:
-            raise HTTPException(404)
         if etag in tags or "*" in tags:
             return Response(status_code=304, headers={"ETag": etag})
         response.headers["ETag"] = etag

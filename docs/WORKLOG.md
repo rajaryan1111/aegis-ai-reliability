@@ -119,3 +119,9 @@ Local verification on Python 3.12 passed 94 core/model tests in 25.25 seconds (i
 The native cluster required host shared memory. The flat PostgreSQL copy could not load pgvector. Verification used the previously qualified prefix-layout build with the existing revision-2 vectors. Ruff lint and formatting, Pyright and the targeted local Semgrep rule (21 files, zero findings) passed. Semgrep required host trust anchors. The repo has no configured pre-commit hook.
 
 The owner confirmed independent grades are unavailable. The byte-pinned [blank CSV](../research/experiments/p3/retrieval_grading.csv) has eight queries, six passages and 48 empty grades. The [reviewer instructions](../research/experiments/p3/GRADING_INSTRUCTIONS.md) cover grading and private handoff. P3 remains open for independent review, grade freeze, scoring and owner review of the fallback. Causal-judge calibration separately awaits blinded human inputs. BM25 and deterministic cause abstention remain operational. P4 remains gated.
+
+## 9 December 2026 · conditional incident revision
+
+Starting at 9ad2ba0, a native regression reserved a worker read after incident evidence resolution. The authorized client's open-revision ETag incorrectly received 304 after the final scoped lookup already saw revision 2. The endpoint now takes state and revision from that lookup before hashing the response bytes. The regression received 200 with the investigating state, revision 2 and a new ETag. A fresh GET returned identical bytes and a subsequent conditional GET returned 304.
+
+Sixteen targeted conditional and authorization checks passed. The full core/model suite passed 94 with one opt-in encoder test skipped, and the graph suite passed 13. Ruff, Pyright and the targeted Semgrep rule passed. This endpoint change used the existing immutable partition read. Retrieval and detector studies remain at their previous checkpoints. Independent grades and owner gate review are pending.

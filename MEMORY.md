@@ -1,6 +1,6 @@
 # Continuation snapshot
 
-On 9 December the P3 evidence-release regressions and P2 threshold correction passed locally. The owner confirmed that independent retrieval grades are unavailable. The next external input is the privately returned [reviewer packet](research/experiments/p3/GRADING_INSTRUCTIONS.md). Keep BM25 and deterministic cause abstention active. P3 awaits scientific inputs and owner gate review. See the [current continuation checkpoint](docs/CONTINUATION_PROMPT.md) and [verification record](docs/WORKLOG.md).
+On 9 December the P3 evidence-release regressions and P2 threshold correction passed locally. A later conditional-read regression verified that an in-flight worker reservation advances the incident representation and its ETag together. The owner confirmed that independent retrieval grades are unavailable. The next external input is the privately returned [reviewer packet](research/experiments/p3/GRADING_INSTRUCTIONS.md). Keep BM25 and deterministic cause abstention active. P3 awaits scientific inputs and owner gate review. See the [current continuation checkpoint](docs/CONTINUATION_PROMPT.md) and [verification record](docs/WORKLOG.md).
 
 The owner authorized P1 and gate-dependent P2–P7 on 7 December 2026. PR #1 merged at 4743f11. P1 at c3b1928 on codex/native-foundation is open for review in PR #2. Its [native lab](docs/LOCAL_FOUNDATION.md) passed 25 local tests. Keep implementation PRs separate from main pending review.
 

@@ -1,6 +1,6 @@
 # Execution tracker
 
-**P3 is active. P1 and P2 passed their local software gates.** The [8 December progress audit](docs/PROGRESS_AUDIT.md) estimates 42% of core MVP implementation on this branch. Final evidence-release checks and the P2 tied-score correction passed locally. The [reviewer packet](research/experiments/p3/GRADING_INSTRUCTIONS.md) awaits independent grading. P3 gate review is pending. Research PR #1 merged at 4743f11. The original research branch is preserved at 18dc90a. Active branch codex/p3-scoped-retrieval.
+**P3 is active. P1 and P2 passed their local software gates.** The [8 December progress audit](docs/PROGRESS_AUDIT.md) estimates 42% of core MVP implementation on this branch. Final evidence-release checks and the P2 tied-score correction passed locally. A conditional GET now returns the revised incident and ETag when a worker advances it during evidence resolution. The [reviewer packet](research/experiments/p3/GRADING_INSTRUCTIONS.md) awaits independent grading. P3 gate review is pending. Research PR #1 merged at 4743f11. The original research branch is preserved at 18dc90a. Active branch codex/p3-scoped-retrieval.
 
 | Milestone | Status | Evidence |
 |---|---|---|
