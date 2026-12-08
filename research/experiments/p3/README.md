@@ -36,4 +36,12 @@ HF_HUB_OFFLINE=1 OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false \
 env PATH="$staged_bin:$PATH" .venv/bin/pytest -q -s tests/dense_profile.py
 ```
 
-The core lab migration installs scoped passage reads. The operator can run `python -m aegis.lab dense` for a local database provisioned with the staged extension files. The optional profile loads fixtures into a disposable database. Runtime logins receive only scoped functions. A general steward ingestion path and agent-facing citation checks are pending.
+The core lab migration installs scoped passage reads. The operator can run `python -m aegis.lab dense` for a local database provisioned with the staged extension files. The optional profile loads fixtures into a disposable database. Runtime logins receive only scoped functions. The [local operator path](../../../docs/LOCAL_FOUNDATION.md) now registers the pinned headed corpus for scoped evidence reads. General steward ingestion is pending.
+
+## Independent retrieval grading
+
+The [blank grading packet](retrieval_grading.csv) pairs eight new English queries with all six headed passages. The blank file's SHA-256 is `e4b53237f6486b7e1033913d5a80c8e31abfb8375a0cf33c83cc8672f73d5aa1`. The queries were authored with knowledge of the development corpus. They support a small query-level assessment on familiar synthetic documents. They cannot establish generalization to new incidents or new documents.
+
+Give an independent reviewer the blank CSV and the following rubric. Keep the packet internal. Each row contains one query and one passage. In a copy, fill only the grade column. Assign 2 when the passage directly answers the query, 1 when it provides relevant but incomplete evidence, and 0 when it provides no useful evidence for that query. Grade each pair on its own. Any number of passages can receive any grade, including zero for every passage. Candidate order varies deterministically by query and passage digest. The packet contains no model rankings or expected labels.
+
+Freeze the completed grades before running retrieval for these queries. Reject missing, duplicate or extra pairs, modified text and grades outside 0/1/2. Count grades 1 and 2 as relevant for Recall@K and reciprocal rank. Use the ordinal grades for nDCG. Report all-zero queries separately for abstention. Retain the original two-query pilot as development evidence.

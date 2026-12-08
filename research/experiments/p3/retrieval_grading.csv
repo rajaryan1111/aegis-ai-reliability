@@ -1,0 +1,97 @@
+query_id,query,passage_sha256,passage,grade
+Q01,Which measurements show that clients are waiting for a free connection,01b5c2b1288987df5a734e4b91a7e86a64fbf8fd331f84d37d621060b2b663a1,"Cache misses
+Compare cache hit ratio with reads to the backing database before attributing latency to a cold cache.",
+Q01,Which measurements show that clients are waiting for a free connection,386674938a9c4c22da94b7fe83c04798b925bf5aac636a6c88082b4f8aeb03dc,"Message queue backlog and worker throughput
+A rising queue depth means jobs are arriving faster than workers can finish them. Check consumer throughput.",
+Q01,Which measurements show that clients are waiting for a free connection,e0ccfaa61cc0853512b4749c1a776bae049a126461848c967acdc12be514eae5,"TLS trust and expiry
+Inspect the certificate expiration date and issuer chain when TLS negotiation fails.",
+Q01,Which measurements show that clients are waiting for a free connection,76abff7c5ebf8ce5167ae324dad9c735816da0bbd11689028f75c93d8d4cb02b,"Database connection limits
+DBQ-417 indicates checkout contention. Compare waiting clients against the maximum database connection count.",
+Q01,Which measurements show that clients are waiting for a free connection,32ed745f3cdfb58de72d70e52bb9c3f03e0a8c45ca5a0a1584af09d609cbf6f9,"CPU limits
+Compare request rate and CPU throttling on the busiest replica with the other replicas.",
+Q01,Which measurements show that clients are waiting for a free connection,de04ec9d7a7aaa01e17d3936aa5268dc6b9d914d57407d0bac7ec77026552b40,"Memory pressure
+Inspect allocation growth and resident memory before classifying a restart as resource exhaustion.",
+Q02,What should I inspect when peers reject a certificate during negotiation,01b5c2b1288987df5a734e4b91a7e86a64fbf8fd331f84d37d621060b2b663a1,"Cache misses
+Compare cache hit ratio with reads to the backing database before attributing latency to a cold cache.",
+Q02,What should I inspect when peers reject a certificate during negotiation,e0ccfaa61cc0853512b4749c1a776bae049a126461848c967acdc12be514eae5,"TLS trust and expiry
+Inspect the certificate expiration date and issuer chain when TLS negotiation fails.",
+Q02,What should I inspect when peers reject a certificate during negotiation,32ed745f3cdfb58de72d70e52bb9c3f03e0a8c45ca5a0a1584af09d609cbf6f9,"CPU limits
+Compare request rate and CPU throttling on the busiest replica with the other replicas.",
+Q02,What should I inspect when peers reject a certificate during negotiation,de04ec9d7a7aaa01e17d3936aa5268dc6b9d914d57407d0bac7ec77026552b40,"Memory pressure
+Inspect allocation growth and resident memory before classifying a restart as resource exhaustion.",
+Q02,What should I inspect when peers reject a certificate during negotiation,76abff7c5ebf8ce5167ae324dad9c735816da0bbd11689028f75c93d8d4cb02b,"Database connection limits
+DBQ-417 indicates checkout contention. Compare waiting clients against the maximum database connection count.",
+Q02,What should I inspect when peers reject a certificate during negotiation,386674938a9c4c22da94b7fe83c04798b925bf5aac636a6c88082b4f8aeb03dc,"Message queue backlog and worker throughput
+A rising queue depth means jobs are arriving faster than workers can finish them. Check consumer throughput.",
+Q03,What evidence would distinguish a cold cache from a slow backing database,01b5c2b1288987df5a734e4b91a7e86a64fbf8fd331f84d37d621060b2b663a1,"Cache misses
+Compare cache hit ratio with reads to the backing database before attributing latency to a cold cache.",
+Q03,What evidence would distinguish a cold cache from a slow backing database,e0ccfaa61cc0853512b4749c1a776bae049a126461848c967acdc12be514eae5,"TLS trust and expiry
+Inspect the certificate expiration date and issuer chain when TLS negotiation fails.",
+Q03,What evidence would distinguish a cold cache from a slow backing database,386674938a9c4c22da94b7fe83c04798b925bf5aac636a6c88082b4f8aeb03dc,"Message queue backlog and worker throughput
+A rising queue depth means jobs are arriving faster than workers can finish them. Check consumer throughput.",
+Q03,What evidence would distinguish a cold cache from a slow backing database,32ed745f3cdfb58de72d70e52bb9c3f03e0a8c45ca5a0a1584af09d609cbf6f9,"CPU limits
+Compare request rate and CPU throttling on the busiest replica with the other replicas.",
+Q03,What evidence would distinguish a cold cache from a slow backing database,76abff7c5ebf8ce5167ae324dad9c735816da0bbd11689028f75c93d8d4cb02b,"Database connection limits
+DBQ-417 indicates checkout contention. Compare waiting clients against the maximum database connection count.",
+Q03,What evidence would distinguish a cold cache from a slow backing database,de04ec9d7a7aaa01e17d3936aa5268dc6b9d914d57407d0bac7ec77026552b40,"Memory pressure
+Inspect allocation growth and resident memory before classifying a restart as resource exhaustion.",
+Q04,Which measurements help distinguish allocation growth from a restart alone,32ed745f3cdfb58de72d70e52bb9c3f03e0a8c45ca5a0a1584af09d609cbf6f9,"CPU limits
+Compare request rate and CPU throttling on the busiest replica with the other replicas.",
+Q04,Which measurements help distinguish allocation growth from a restart alone,76abff7c5ebf8ce5167ae324dad9c735816da0bbd11689028f75c93d8d4cb02b,"Database connection limits
+DBQ-417 indicates checkout contention. Compare waiting clients against the maximum database connection count.",
+Q04,Which measurements help distinguish allocation growth from a restart alone,386674938a9c4c22da94b7fe83c04798b925bf5aac636a6c88082b4f8aeb03dc,"Message queue backlog and worker throughput
+A rising queue depth means jobs are arriving faster than workers can finish them. Check consumer throughput.",
+Q04,Which measurements help distinguish allocation growth from a restart alone,01b5c2b1288987df5a734e4b91a7e86a64fbf8fd331f84d37d621060b2b663a1,"Cache misses
+Compare cache hit ratio with reads to the backing database before attributing latency to a cold cache.",
+Q04,Which measurements help distinguish allocation growth from a restart alone,de04ec9d7a7aaa01e17d3936aa5268dc6b9d914d57407d0bac7ec77026552b40,"Memory pressure
+Inspect allocation growth and resident memory before classifying a restart as resource exhaustion.",
+Q04,Which measurements help distinguish allocation growth from a restart alone,e0ccfaa61cc0853512b4749c1a776bae049a126461848c967acdc12be514eae5,"TLS trust and expiry
+Inspect the certificate expiration date and issuer chain when TLS negotiation fails.",
+Q05,How can I tell whether a busy replica is being throttled,386674938a9c4c22da94b7fe83c04798b925bf5aac636a6c88082b4f8aeb03dc,"Message queue backlog and worker throughput
+A rising queue depth means jobs are arriving faster than workers can finish them. Check consumer throughput.",
+Q05,How can I tell whether a busy replica is being throttled,e0ccfaa61cc0853512b4749c1a776bae049a126461848c967acdc12be514eae5,"TLS trust and expiry
+Inspect the certificate expiration date and issuer chain when TLS negotiation fails.",
+Q05,How can I tell whether a busy replica is being throttled,01b5c2b1288987df5a734e4b91a7e86a64fbf8fd331f84d37d621060b2b663a1,"Cache misses
+Compare cache hit ratio with reads to the backing database before attributing latency to a cold cache.",
+Q05,How can I tell whether a busy replica is being throttled,32ed745f3cdfb58de72d70e52bb9c3f03e0a8c45ca5a0a1584af09d609cbf6f9,"CPU limits
+Compare request rate and CPU throttling on the busiest replica with the other replicas.",
+Q05,How can I tell whether a busy replica is being throttled,de04ec9d7a7aaa01e17d3936aa5268dc6b9d914d57407d0bac7ec77026552b40,"Memory pressure
+Inspect allocation growth and resident memory before classifying a restart as resource exhaustion.",
+Q05,How can I tell whether a busy replica is being throttled,76abff7c5ebf8ce5167ae324dad9c735816da0bbd11689028f75c93d8d4cb02b,"Database connection limits
+DBQ-417 indicates checkout contention. Compare waiting clients against the maximum database connection count.",
+Q06,Which counters help separate extra incoming jobs from slow consumers,386674938a9c4c22da94b7fe83c04798b925bf5aac636a6c88082b4f8aeb03dc,"Message queue backlog and worker throughput
+A rising queue depth means jobs are arriving faster than workers can finish them. Check consumer throughput.",
+Q06,Which counters help separate extra incoming jobs from slow consumers,01b5c2b1288987df5a734e4b91a7e86a64fbf8fd331f84d37d621060b2b663a1,"Cache misses
+Compare cache hit ratio with reads to the backing database before attributing latency to a cold cache.",
+Q06,Which counters help separate extra incoming jobs from slow consumers,76abff7c5ebf8ce5167ae324dad9c735816da0bbd11689028f75c93d8d4cb02b,"Database connection limits
+DBQ-417 indicates checkout contention. Compare waiting clients against the maximum database connection count.",
+Q06,Which counters help separate extra incoming jobs from slow consumers,32ed745f3cdfb58de72d70e52bb9c3f03e0a8c45ca5a0a1584af09d609cbf6f9,"CPU limits
+Compare request rate and CPU throttling on the busiest replica with the other replicas.",
+Q06,Which counters help separate extra incoming jobs from slow consumers,de04ec9d7a7aaa01e17d3936aa5268dc6b9d914d57407d0bac7ec77026552b40,"Memory pressure
+Inspect allocation growth and resident memory before classifying a restart as resource exhaustion.",
+Q06,Which counters help separate extra incoming jobs from slow consumers,e0ccfaa61cc0853512b4749c1a776bae049a126461848c967acdc12be514eae5,"TLS trust and expiry
+Inspect the certificate expiration date and issuer chain when TLS negotiation fails.",
+Q07,Where can I find the retention period for archived audit records,32ed745f3cdfb58de72d70e52bb9c3f03e0a8c45ca5a0a1584af09d609cbf6f9,"CPU limits
+Compare request rate and CPU throttling on the busiest replica with the other replicas.",
+Q07,Where can I find the retention period for archived audit records,386674938a9c4c22da94b7fe83c04798b925bf5aac636a6c88082b4f8aeb03dc,"Message queue backlog and worker throughput
+A rising queue depth means jobs are arriving faster than workers can finish them. Check consumer throughput.",
+Q07,Where can I find the retention period for archived audit records,de04ec9d7a7aaa01e17d3936aa5268dc6b9d914d57407d0bac7ec77026552b40,"Memory pressure
+Inspect allocation growth and resident memory before classifying a restart as resource exhaustion.",
+Q07,Where can I find the retention period for archived audit records,e0ccfaa61cc0853512b4749c1a776bae049a126461848c967acdc12be514eae5,"TLS trust and expiry
+Inspect the certificate expiration date and issuer chain when TLS negotiation fails.",
+Q07,Where can I find the retention period for archived audit records,76abff7c5ebf8ce5167ae324dad9c735816da0bbd11689028f75c93d8d4cb02b,"Database connection limits
+DBQ-417 indicates checkout contention. Compare waiting clients against the maximum database connection count.",
+Q07,Where can I find the retention period for archived audit records,01b5c2b1288987df5a734e4b91a7e86a64fbf8fd331f84d37d621060b2b663a1,"Cache misses
+Compare cache hit ratio with reads to the backing database before attributing latency to a cold cache.",
+Q08,How do I determine which deployment first changed a feature flag,01b5c2b1288987df5a734e4b91a7e86a64fbf8fd331f84d37d621060b2b663a1,"Cache misses
+Compare cache hit ratio with reads to the backing database before attributing latency to a cold cache.",
+Q08,How do I determine which deployment first changed a feature flag,386674938a9c4c22da94b7fe83c04798b925bf5aac636a6c88082b4f8aeb03dc,"Message queue backlog and worker throughput
+A rising queue depth means jobs are arriving faster than workers can finish them. Check consumer throughput.",
+Q08,How do I determine which deployment first changed a feature flag,76abff7c5ebf8ce5167ae324dad9c735816da0bbd11689028f75c93d8d4cb02b,"Database connection limits
+DBQ-417 indicates checkout contention. Compare waiting clients against the maximum database connection count.",
+Q08,How do I determine which deployment first changed a feature flag,32ed745f3cdfb58de72d70e52bb9c3f03e0a8c45ca5a0a1584af09d609cbf6f9,"CPU limits
+Compare request rate and CPU throttling on the busiest replica with the other replicas.",
+Q08,How do I determine which deployment first changed a feature flag,e0ccfaa61cc0853512b4749c1a776bae049a126461848c967acdc12be514eae5,"TLS trust and expiry
+Inspect the certificate expiration date and issuer chain when TLS negotiation fails.",
+Q08,How do I determine which deployment first changed a feature flag,de04ec9d7a7aaa01e17d3936aa5268dc6b9d914d57407d0bac7ec77026552b40,"Memory pressure
+Inspect allocation growth and resident memory before classifying a restart as resource exhaustion.",

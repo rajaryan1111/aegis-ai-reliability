@@ -164,3 +164,74 @@ def test_serialized_result_cap_accounts_for_multibyte_and_metadata():
     )
     result = json.loads(raw)
     assert len(raw) <= 16384 and result["truncated"] and result["items"] == items[:2]
+
+
+def test_operator_registration_is_scoped_atomic_and_preserves_revocation(
+    db_roles, tmp_path, monkeypatch, capsys
+):
+    from concurrent.futures import ThreadPoolExecutor
+
+    from aegis.lab import register_runbooks
+
+    a = seed_incident(db_roles, "a", tmp_path)
+    b = seed_incident(db_roles, "b", tmp_path)
+
+    # Each invocation owns one transaction, like the local CLI.
+    def register(_):
+        with psycopg.connect(db_roles["admin"]) as db:
+            return register_runbooks(db, "a")
+
+    with ThreadPoolExecutor(2) as pool:
+        assert sorted(pool.map(register, range(2))) == [False, True]
+    import sys
+
+    from aegis import lab
+
+    monkeypatch.setattr(lab, "connections", lambda root: db_roles)
+    monkeypatch.setattr(sys, "argv", ["aegis.lab", "runbooks", "--tenant", "a"])
+    lab.main()
+    assert capsys.readouterr().out == "already_registered\n"
+    reader = FoundationStore(db_roles["a_worker"])
+    rows = reader.passages(a)
+    assert len(rows) == 6 and not FoundationStore(db_roles["b_worker"]).passages(b)
+    with psycopg.connect(db_roles["admin"]) as db:
+        assert db.execute(
+            "SELECT count(*) FROM aegis.corpus_registration"
+        ).fetchone() == (1,)
+        db.execute(
+            "UPDATE aegis.passage SET revoked_at=clock_timestamp() WHERE passage_id=%s",
+            (rows[0]["passage_id"],),
+        )
+    with pytest.raises(ValueError, match="corpus_conflict"):
+        register(None)
+    assert len(reader.passages(a)) == 5
+    with (
+        psycopg.connect(db_roles["a_ingestor"]) as db,
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+    ):
+        register_runbooks(db, "a")
+
+    with psycopg.connect(db_roles["admin"]) as db:
+        assert register_runbooks(db, "b")
+    other = FoundationStore(db_roles["b_worker"])
+    assert len(other.passages(b)) == 6 and not other.passages(b, rows[0]["passage_id"])
+
+
+def test_registration_rolls_back_on_legacy_revoked_copy(db_roles):
+    from aegis.lab import register_runbooks
+    from aegis.read_tools import reviewed_passages
+
+    scope = FoundationStore(db_roles["a_reader"]).registration()
+    with psycopg.connect(db_roles["admin"]) as db:
+        db.execute(
+            """INSERT INTO aegis.passage(tenant_id,resource_id,source_id,document_id,body,revision,
+        offset_start,acquired_at,valid_from,valid_until,revoked_at)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,clock_timestamp())""",
+            (*scope, uuid4(), *reviewed_passages()[-1]),
+        )
+        with pytest.raises(ValueError, match="corpus_conflict"):
+            register_runbooks(db, "a")
+        assert db.execute("SELECT count(*) FROM aegis.passage").fetchone() == (1,)
+        assert db.execute(
+            "SELECT count(*) FROM aegis.corpus_registration"
+        ).fetchone() == (0,)

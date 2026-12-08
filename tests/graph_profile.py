@@ -140,33 +140,17 @@ def test_submission_to_terminal_http_view(db_roles, tmp_path, monkeypatch, profi
 
 
 def test_registry_graph_replays_once_and_rejects_profile_change(db_roles, tmp_path):
-    import json
-    from uuid import UUID, uuid4
+    from uuid import UUID
 
-    from aegis.lab import ROOT
+    from aegis.lab import register_runbooks
     from aegis.offline_graph import investigate
     from aegis.store import ImportConflict
 
     incident = seed_incident(db_roles, "a", tmp_path)
     starter = Investigation(db_roles["a_ingestor"])
     worker = Investigation(db_roles["a_worker"])
-    corpus = json.loads((ROOT / "fixtures/runbooks/headings.json").read_bytes())
-    ref = uuid4()
     with psycopg.connect(db_roles["admin"]) as db:
-        db.execute(
-            """INSERT INTO aegis.passage(tenant_id,resource_id,source_id,passage_id,document_id,
-        revision,body,offset_start,acquired_at,valid_from,valid_until)
-        VALUES(%s,%s,%s,%s,%s,2,%s,0,%s,%s,%s)""",
-            (
-                *worker.registration(),
-                ref,
-                ref,
-                corpus["passages"][3],
-                corpus["acquired_at"],
-                corpus["valid_from"],
-                corpus["valid_until"],
-            ),
-        )
+        assert register_runbooks(db, "a")
     receipt = starter.submit(incident, 1, "offline-evidence-v2", "c" * 64)
     assert receipt and receipt["budget"] == {
         "deadline_seconds": 90,
@@ -189,7 +173,8 @@ def test_registry_graph_replays_once_and_rejects_profile_change(db_roles, tmp_pa
         ).fetchall()
     assert [r[0] for r in rows] == ["find_passages", "read_evidence", "read_window"]
     assert all(r[1] == "ok" and len(r[2]) == 64 for r in rows)
-    assert rows[0][3] == ref
+    cited = worker.passages(incident, rows[0][3])
+    assert len(cited) == 1 and "latency" in cited[0]["body"]
     status = worker.status(run)
     assert status and status["reads"] == 4
     assert starter.submit(incident, 1, "offline-evidence-v2", "c" * 64) == receipt

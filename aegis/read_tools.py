@@ -116,7 +116,7 @@ def encode_result(
 
 
 @lru_cache(maxsize=1)
-def _approved_revisions() -> frozenset[tuple]:
+def reviewed_passages() -> tuple[tuple, ...]:
     raw = (
         Path(__file__).resolve().parents[1] / "fixtures/runbooks/headings.json"
     ).read_bytes()
@@ -127,9 +127,7 @@ def _approved_revisions() -> frozenset[tuple]:
         datetime.fromisoformat(corpus[k])
         for k in ("acquired_at", "valid_from", "valid_until")
     )
-    return frozenset(
-        (body, corpus["revision"], 0, *dates) for body in corpus["passages"]
-    )
+    return tuple((body, corpus["revision"], 0, *dates) for body in corpus["passages"])
 
 
 def _documents(
@@ -150,7 +148,7 @@ def _documents(
                 "valid_until",
             )
         )
-        in _approved_revisions()
+        in reviewed_passages()
     }
     if isinstance(request, PassageSearch):
         ranked = lexical(list(eligible.values()), request.query)
