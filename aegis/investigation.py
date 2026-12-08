@@ -1,8 +1,12 @@
 """Commit a bounded local trigger-read reservation before consuming it."""
 
+import json
+import subprocess
+import sys
+from pathlib import Path
 from uuid import UUID, uuid4
 
-from aegis.store import FoundationStore
+from aegis.store import FoundationStore, ScopeDenied
 
 
 class Investigation(FoundationStore):
@@ -47,12 +51,64 @@ class Investigation(FoundationStore):
             raise ValueError("invalid_fence")
         return self._step(run_id, fence) is not None
 
+    def read_with_timeout(
+        self, incident: UUID, request: dict, root: Path, seconds: float
+    ) -> tuple[str, UUID | None]:
+        if seconds <= 0:
+            raise TimeoutError("tool_timeout")
+        # Fixed local child; its credential and partition root travel only on stdin.
+        job = {
+            "dsn": self._dsn,
+            "incident": str(incident),
+            "request": request,
+            "root": str(root),
+        }
+        try:
+            child = subprocess.run(
+                [sys.executable, "-m", "aegis.read_tools"],
+                input=json.dumps(job).encode(),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                timeout=seconds,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            raise TimeoutError("tool_timeout") from None
+        if child.returncode == 3:
+            raise ScopeDenied("scope_denied")
+        if child.returncode:
+            raise ValueError("tool_unavailable")
+        digest, ref = json.loads(child.stdout)
+        return digest, UUID(ref) if ref else None
+
+    def registry_step(
+        self,
+        run_id: UUID,
+        tool: str,
+        *,
+        fence: UUID | None = None,
+        digest: str | None = None,
+        evidence_ref: UUID | None = None,
+    ) -> dict:
+        with self._connection() as db:
+            db.execute("SET LOCAL statement_timeout='10s'")
+            row = db.execute(
+                "SELECT aegis.registry_step(%s,%s,%s,%s,%s) AS result",
+                (run_id, tool, fence, digest, evidence_ref),
+            ).fetchone()
+            if row is None:
+                raise RuntimeError("missing_registry_receipt")
+            return row["result"]
+
     def status(self, run_id: UUID):
         with self._connection() as db:
             self._identity(db)
             return db.execute(
-                """SELECT run_id,incident_id,incident_revision,profile,state,reads,deadline,evidence
-                    FROM aegis.investigation WHERE run_id=%s""",
+                """SELECT run_id,incident_id,incident_revision,profile,state,
+                    reads+(SELECT count(tool) FROM aegis.registry_read t
+                           WHERE (t.tenant_id,t.run_id)=(r.tenant_id,r.run_id)) AS reads,
+                    deadline,evidence
+                    FROM aegis.investigation r WHERE run_id=%s""",
                 (run_id,),
             ).fetchone()
 
@@ -75,9 +131,7 @@ class Investigation(FoundationStore):
 def main() -> None:
     """Operator CLI. Inject only the restricted DSN for the requested step."""
     import argparse
-    import json
     import os
-    from pathlib import Path
 
     from psycopg.conninfo import conninfo_to_dict
 

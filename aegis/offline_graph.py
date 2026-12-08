@@ -1,12 +1,15 @@
 """A bounded deterministic investigation. PostgreSQL owns its durable checkpoints."""
 
+from datetime import datetime
 from pathlib import Path
+from time import monotonic
 from typing import TypedDict
-from uuid import UUID
+from uuid import UUID, uuid5
 
 from langgraph.graph import END, START, StateGraph
 from langsmith import tracing_context
 
+from aegis.detection import LOOKBACK
 from aegis.investigation import Investigation
 from aegis.store import ScopeDenied
 from aegis.verification import verify_checkpoint
@@ -17,6 +20,61 @@ class State(TypedDict, total=False):
     observation: str
 
 
+def _registry_reads(worker: Investigation, run_id: UUID, root: Path) -> State:
+    checkpoint = worker.status(run_id)
+    if checkpoint is None:
+        raise ScopeDenied("scope_denied")
+    incident = checkpoint["incident_id"]
+    observation = checkpoint["evidence"]
+    cut = datetime.fromisoformat(observation["cutoff"])
+    requests = [
+        {
+            "tool": "read_window",
+            "channel": "latency",
+            "service_ref": str(uuid5(incident, observation["service"])),
+            "start": (cut - LOOKBACK).isoformat(),
+            "end": cut.isoformat(),
+        },
+        {"tool": "find_passages", "query": "latency", "limit": 1},
+    ]
+    # The only data-dependent request is a scoped passage handle from the search.
+    while requests:
+        request = requests.pop(0)
+        tool = request["tool"]
+        started = monotonic()
+        receipt = worker.registry_step(run_id, tool)
+        if receipt["state"] == "reserved":
+            fence = UUID(receipt["fence"])
+            try:
+                digest, ref = worker.read_with_timeout(
+                    incident,
+                    request,
+                    root,
+                    float(receipt["seconds"]) - (monotonic() - started),
+                )
+            except ScopeDenied:
+                raise
+            except (ValueError, OSError):
+                receipt = worker.registry_step(run_id, tool, fence=fence)
+            else:
+                receipt = worker.registry_step(
+                    run_id,
+                    tool,
+                    fence=fence,
+                    digest=digest,
+                    evidence_ref=ref,
+                )
+        if receipt["state"] == "busy":
+            return {"stage": "busy"}
+        if receipt["state"] == "unavailable":
+            break
+        if tool == "find_passages" and receipt["evidence_ref"]:
+            requests.append(
+                {"tool": "read_evidence", "evidence_ref": receipt["evidence_ref"]}
+            )
+    return {"stage": "validate"}
+
+
 def investigate(worker: Investigation, run_id: UUID, root: Path) -> dict:
     def load(state: State) -> State:
         status = worker.status(run_id)
@@ -24,6 +82,8 @@ def investigate(worker: Investigation, run_id: UUID, root: Path) -> dict:
             raise ScopeDenied("scope_denied")
         if worker.report(run_id):
             return {"stage": "done"}
+        if status["state"] == "observed" and status["profile"] == "offline-evidence-v2":
+            return {"stage": "registry"}
         return {"stage": status["state"]}
 
     def read(state: State) -> State:
@@ -31,6 +91,9 @@ def investigate(worker: Investigation, run_id: UUID, root: Path) -> dict:
         if fence is not None:
             worker.complete_read(run_id, fence)
         return load({})
+
+    def registry(state: State) -> State:
+        return _registry_reads(worker, run_id, root)
 
     def validate(state: State) -> State:
         checkpoint = worker.status(run_id)
@@ -50,6 +113,7 @@ def investigate(worker: Investigation, run_id: UUID, root: Path) -> dict:
     for name, node in (
         ("load", load),
         ("read", read),
+        ("registry", registry),
         ("validate", validate),
         ("finish", finish),
     ):
@@ -62,6 +126,7 @@ def investigate(worker: Investigation, run_id: UUID, root: Path) -> dict:
             "ready": "read",
             "reading": "read",
             "observed": "validate",
+            "registry": "registry",
             "expired": END,
             "budget_exhausted": END,
             "done": END,
@@ -69,13 +134,23 @@ def investigate(worker: Investigation, run_id: UUID, root: Path) -> dict:
     )
     graph.add_conditional_edges(
         "read",
-        lambda s: "validate" if s["stage"] == "observed" else END,
-        {"validate": "validate", END: END},
+        lambda s: s["stage"],
+        {
+            "observed": "validate",
+            "registry": "registry",
+            "reading": END,
+            "expired": END,
+            "budget_exhausted": END,
+            "done": END,
+        },
+    )
+    graph.add_conditional_edges(
+        "registry", lambda s: s["stage"], {"validate": "validate", "busy": END}
     )
     graph.add_edge("validate", "finish")
     graph.add_edge("finish", END)
     with tracing_context(enabled=False):
-        graph.compile().invoke({}, {"recursion_limit": 6})
+        graph.compile().invoke({}, {"recursion_limit": 8})
     published = worker.report(run_id)
     status = worker.status(run_id)
     if status is None:

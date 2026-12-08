@@ -250,3 +250,42 @@ def resolve(store: FoundationStore, incident_id: UUID, raw: bytes, root: Path) -
     ):
         raise ScopeDenied("scope_denied")
     return result
+
+
+def _worker_main() -> int:
+    import sys
+
+    import psycopg
+    from psycopg.conninfo import make_conninfo
+
+    job = json.load(sys.stdin.buffer)
+    # Bound abandoned server statements as well as the parent-enforced child lifetime.
+    dsn = make_conninfo(
+        job["dsn"],
+        options="-c default_transaction_read_only=on -c statement_timeout=10000",
+    )
+    request = job["request"]
+    try:
+        result = json.loads(
+            resolve(
+                FoundationStore(dsn),
+                UUID(job["incident"]),
+                _json(request),
+                Path(job["root"]),
+            )
+        )
+    except ScopeDenied:
+        return 3
+    except (OSError, ValueError, psycopg.Error):
+        return 4
+    ref = (
+        result["items"][0]["evidence_ref"]
+        if request["tool"] == "find_passages" and result["items"]
+        else None
+    )
+    print(json.dumps([result["content_sha256"], ref]))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(_worker_main())

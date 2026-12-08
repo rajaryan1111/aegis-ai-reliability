@@ -66,7 +66,7 @@ class CaseRequest(ClosedModel):
 
 
 class RunRequest(ClosedModel):
-    profile: Literal["offline-trigger-v1"]
+    profile: Literal["offline-trigger-v1", "offline-evidence-v2"]
     expected_revision: Annotated[int, Field(ge=1, le=2**31 - 1)]
 
 

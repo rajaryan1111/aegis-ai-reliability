@@ -26,13 +26,16 @@ def cluster() -> Iterator[Path]:
 
 
 @pytest.fixture
-def db_roles(cluster: Path) -> Iterator[dict[str, str]]:
+def db_roles(cluster: Path, request: pytest.FixtureRequest) -> Iterator[dict[str, str]]:
     name = "case_" + uuid4().hex
     with psycopg.connect(
         connections(cluster, "template1")["admin"], autocommit=True
     ) as db:
         db.execute(
-            sql.SQL("CREATE DATABASE {} TEMPLATE postgres").format(sql.Identifier(name))
+            sql.SQL("CREATE DATABASE {} TEMPLATE {}").format(
+                sql.Identifier(name),
+                sql.Identifier(getattr(request, "param", "postgres")),
+            )
         )
         try:
             yield connections(cluster, name)
