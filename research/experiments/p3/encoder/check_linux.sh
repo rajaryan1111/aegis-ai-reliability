@@ -4,19 +4,28 @@ set -euo pipefail
 [[ "$(uname -sm)" == "Linux x86_64" ]]
 work=$(mktemp -d "${TMPDIR:-/tmp}/aegis-encoder.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
-export UV_CACHE_DIR="$work/uv-cache" HF_HOME="$work/hf-cache"
+export UV_CACHE_DIR="$work/uv-cache" HF_HOME="$work/hf-cache" TMPDIR="$work"
+export UV_CONCURRENT_DOWNLOADS=1
 export HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_PROGRESS_BARS=1
 export OMP_NUM_THREADS=1 TOKENIZERS_PARALLELISM=false
 profile=research/experiments/p3/encoder
-# Allow installation headroom above the 10 GiB reserve.
-available=$(df -Pk "$work" | awk 'END {print $4}')
-((available >= 12 * 1024 * 1024)) || { echo "Insufficient disk for Linux encoder check" >&2; exit 1; }
+# Reserve 10 GiB plus the offline pilot's 1 GiB scratch allowance.
+check_space() {
+  local available
+  available=$(df -Pk "$work" | awk 'END {print $4}')
+  printf 'Free KiB: %s; required KiB: %s\n' "$available" "$1"
+  ((available >= $1)) || { echo "Insufficient disk for Linux encoder check" >&2; return 1; }
+}
+reserve=$((10 * 1024 * 1024))
+check_space "$((reserve + 1024 * 1024))"
 uv venv --no-config --no-python-downloads --python 3.12 "$work/venv"
 py="$work/venv/bin/python"
 uv pip sync --no-config --no-python-downloads --default-index https://pypi.org/simple \
-  --only-binary :all: --require-hashes --strict --python "$py" "$profile/requirements-linux-x86_64.txt"
+  --no-cache --only-binary :all: --require-hashes --strict --python "$py" "$profile/requirements-linux-x86_64.txt"
 uv pip check --no-config --python "$py"
 
+# One downloaded snapshot and one private verified copy are under 180 MiB.
+check_space "$((reserve + 200 * 1024))"
 snapshot=$("$py" -I - "$work" <<'PY'
 import runpy
 import sys
@@ -45,5 +54,4 @@ export HF_HUB_OFFLINE=1
   "$py" -I research/experiments/p3/encode_pilot.py "$snapshot" --smoke
 printf 'Installed environment and cache (KiB): '
 du -sk "$work" | cut -f1
-available=$(df -Pk "$work" | awk 'END {print $4}')
-((available >= 10 * 1024 * 1024))
+check_space "$reserve"
