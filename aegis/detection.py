@@ -32,6 +32,17 @@ class Alert:
 
 def causal_windows(rows: list[dict], start: datetime, end: datetime) -> list[Window]:
     """Project onto [cut−60 s, cut), with arrival ≤ cut. Unknown arrival is excluded."""
+    return _windows(rows, start, end, event_time_only=False)
+
+
+def archival_windows(rows: list[dict], start: datetime, end: datetime) -> list[Window]:
+    """Project an archive on event time alone. All arrival clocks must be absent."""
+    return _windows(rows, start, end, event_time_only=True)
+
+
+def _windows(
+    rows: list[dict], start: datetime, end: datetime, *, event_time_only: bool
+) -> list[Window]:
     if start.tzinfo is None or end.tzinfo is None or end <= start:
         raise ValueError("invalid_window")
     buckets = defaultdict(list)
@@ -41,14 +52,17 @@ def causal_windows(rows: list[dict], start: datetime, end: datetime) -> list[Win
         services.add(service)
         event = row["event_time"]
         arrived = row["arrived_at"]
-        if arrived is None or row["value"] is None or not start <= event < end:
+        if event_time_only and arrived is not None:
+            raise ValueError("recorded_arrival_in_archive")
+        available = event if event_time_only else arrived
+        if available is None or row["value"] is None or not start <= event < end:
             continue
-        if arrived < event:
+        if available < event:
             raise ValueError("invalid_arrival")
         first = max(4, (event - start) // STRIDE + 1)
         cut = start + first * STRIDE
         while cut <= end and cut <= event + LOOKBACK:
-            if arrived <= cut:
+            if available <= cut:
                 buckets[cut, service, row["metric"]].append(row["value"])
             cut += STRIDE
     windows = []

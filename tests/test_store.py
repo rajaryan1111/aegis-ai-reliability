@@ -261,3 +261,79 @@ def test_t03_quiet_case_and_repeat_migration(db_roles, tmp_path):
         assert db.execute("SELECT name FROM aegis.audit_event").fetchall() == [
             ("case.ready",)
         ]
+
+
+def test_t08_archive_requires_explicit_read_only_replay(
+    db_roles, tmp_path, monkeypatch, capsys
+):
+    import sys
+    from datetime import datetime
+
+    from test_ingestion import altered, prepare
+
+    from aegis import lab
+    from aegis import replay as replay_module
+
+    def without_arrivals(telemetry):
+        for observation in telemetry["observations"]:
+            observation["arrived_at"] = None
+
+    root = tmp_path / "partitions"
+    case = prepare(
+        root,
+        altered(
+            lambda m: m.update(availability_basis="event_time_only"), without_arrivals
+        ),
+        tenant=UUID(int=1),
+    )
+    writer = FoundationStore(db_roles["a_ingestor"])
+    key = writer.ingest(case)["case_id"]
+    with pytest.raises(ValueError, match="archival_replay_required"):
+        replay_module.replay(writer, key, root)
+    with pytest.raises(ScopeDenied):
+        replay_module.archival_replay(FoundationStore(db_roles["b_reader"]), key, root)
+    reader = FoundationStore(db_roles["a_reader"])
+    report = replay_module.archival_replay(reader, key, root)
+    assert report["availability_basis"] == "event_time_only"
+    assert report["observation_sha256"] == case.observation_sha256
+    assert report["windows"] == 5 and report["observed_latency_service_windows"] == 10
+    assert len(report["breaches"]) == 1
+    assert report["breaches"][0]["window_end"] == "2026-12-01T00:01:15+00:00"
+    with (
+        psycopg.connect(db_roles["a_ingestor"]) as db,
+        pytest.raises(psycopg.errors.CheckViolation),
+    ):
+        db.execute(
+            "SELECT aegis.open_incident(%s,%s,'svc-02',85,4)",
+            (key, datetime.fromisoformat(report["breaches"][0]["window_end"])),
+        )
+    with psycopg.connect(db_roles["admin"]) as db:
+        assert db.execute("SELECT count(*) FROM aegis.incident").fetchone() == (0,)
+        assert db.execute(
+            "SELECT count(*) FROM aegis.audit_event WHERE name='incident.opened'"
+        ).fetchone() == (0,)
+    monkeypatch.setattr(lab, "STATE", tmp_path)
+    monkeypatch.setattr(lab, "connections", lambda state: db_roles)
+    monkeypatch.setattr(
+        sys, "argv", ["aegis.replay", "--tenant", "a", "--event-time-only", str(key)]
+    )
+    replay_module.main()
+    assert json.loads(capsys.readouterr().out) == report
+
+    monkeypatch.setattr(sys, "argv", ["aegis.replay", "--tenant", "a", str(key)])
+    with pytest.raises(SystemExit) as exit_status:
+        replay_module.main()
+    captured = capsys.readouterr()
+    assert (
+        exit_status.value.code == 2
+        and captured.out == ""
+        and "--event-time-only" in captured.err
+    )
+    simulated = prepare(
+        root,
+        altered(lambda m: m.update(external_case_id="simulated-case")),
+        tenant=UUID(int=1),
+    )
+    simulated_id = writer.ingest(simulated)["case_id"]
+    with pytest.raises(ValueError, match="event_time_only_case_required"):
+        replay_module.archival_replay(reader, simulated_id, root)

@@ -54,3 +54,20 @@ def test_late_points_only_affect_eligible_cuts():
     first, second = causal_windows(rows, start, start + timedelta(seconds=75))
     assert first.values["svc"][0] is None
     assert second.values["svc"][0] == 10
+
+
+def test_archival_windows_never_discard_a_recorded_arrival():
+    import pytest
+
+    from aegis.detection import archival_windows
+
+    start = datetime(2026, 12, 1, tzinfo=UTC)
+    row = {
+        "service": "svc",
+        "metric": "latency",
+        "value": 100.0,
+        "event_time": start,
+        "arrived_at": start + timedelta(seconds=90),
+    }
+    with pytest.raises(ValueError, match="recorded_arrival_in_archive"):
+        archival_windows([row], start, start + timedelta(seconds=60))
