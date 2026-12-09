@@ -33,6 +33,10 @@ Review coverage is 3/3 PRs. Formal owner acceptance is pending. The effort-weigh
 
 ### Verified milestones
 
+**Owner checkpoint.** At the handoff, main was `4743f11`. PR #2 (`f5367a9`) targets main, PR #3 (`b86bd32`) targets #2's branch, and PR #4 targets #3's branch. Engineering CI passed on the reviewed stack. Owner authorization to merge is pending. Merge #2 first by merge commit and retain its branch. Verify its reviewed head is in main, retarget #3 to main if needed, compare the resulting tree and P2-only diff, and verify fresh CI on that base before seeking the separate #3 decision. After an authorized #3 merge, repeat these checks for #4 and keep its scientific gate open. Reassess any intervening branch changes.
+
+The blank two-file reviewer ZIP was verified against the `445b575` source files and copied to durable owner-only storage outside Git. The reviewer has yet to be arranged. The [private handoff instructions](research/experiments/p3/README.md#evaluator-handoff) cover recording evaluation inputs before receiving grades. No implementation or scientific credit accrues from packaging or merge preparation.
+
 | Milestone | Status | Evidence |
 |---|---|---|
 | R0–D2 | Reviewed and merged | [Research tracker](research/RESEARCH_TRACKER.md) |
