@@ -374,16 +374,18 @@ def create_app() -> FastAPI:
         decision = verify_checkpoint(
             session.store, run_id, evidence, session.config.store_root
         )
-        report = session.store.report(run_id)
-        if (
-            report
-            and report["observation"] == "abstained"
-            and decision.decision == "supported"
-        ):
-            decision = Decision("abstained", "terminal_observation_abstained")
+        report = session.store.report(run_id) if evidence is not None else None
         current = release_store(request, session).status(run_id)
         if current is None or current["incident_id"] != row["incident_id"]:
             raise HTTPException(404)
+        if report is not None:
+            # Publication closes the read budget, so this count is final.
+            row["reads"] = current["reads"]
+            if (
+                report["observation"] == "abstained"
+                and decision.decision == "supported"
+            ):
+                decision = Decision("abstained", "terminal_observation_abstained")
         return {
             **row,
             "verification": decision,

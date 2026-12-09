@@ -514,7 +514,7 @@ async def test_evidence_release_rereads_bearer_registry(
     else:
         run = Investigation(db_roles["a_ingestor"]).start(incident, 1)
         url = f"/v1/runs/{run}"
-        module, name = Investigation, "report"
+        module, name = api, "verify_checkpoint"
     read = getattr(module, name)
 
     def update_registry(*args):
@@ -630,3 +630,63 @@ async def test_run_http_preserves_terminal_deadline_abstention(
             assert view["verification"]["decision"] == "abstained"
             assert view["verification"]["sample_count"] is None
             assert view["observation"] is None
+
+
+@pytest.mark.parametrize("profile", ["offline-trigger-v1", "offline-evidence-v2"])
+async def test_run_poll_is_consistent_with_concurrent_report(
+    environment, db_roles, monkeypatch, profile
+):
+    from test_retrieval import seed_incident
+
+    from aegis import api
+    from aegis.investigation import Investigation
+
+    app, tokens, _, _, config, _ = environment
+    incident = seed_incident(db_roles, "a", Path(config["store_root"]))
+    receipt = Investigation(db_roles["a_ingestor"]).submit(
+        incident, 1, profile, "a" * 64
+    )
+    assert receipt
+    run = UUID(receipt["run_id"])
+    worker = Investigation(db_roles["a_worker"])
+    observed = profile == "offline-evidence-v2"
+    if observed:
+        assert worker.reserve(run) == 1 and worker.complete_read(run, 1)
+    verify = api.verify_checkpoint
+
+    def finish_during_poll(*args):
+        decision = verify(*args)
+        if observed:
+            reservation = worker.registry_step(run, "read_window")
+            result = worker.registry_step(
+                run, "read_window", fence=UUID(reservation["fence"])
+            )
+            assert result["state"] == "unavailable"
+        else:
+            assert worker.reserve(run) == 1 and worker.complete_read(run, 1)
+        worker.close_report(run, "supported")
+        return decision
+
+    async with client_for(app) as client:
+        headers = bearer(tokens["a_reader"])
+        with monkeypatch.context() as patch:
+            patch.setattr(api, "verify_checkpoint", finish_during_poll)
+            first = await client.get(receipt["status_url"], headers=headers)
+        later = await client.get(receipt["status_url"], headers=headers)
+    assert first.status_code == later.status_code == 200
+    poll, terminal = first.json(), later.json()
+    assert terminal["state"] == "observed" and terminal["report"]
+    assert terminal["reads"] == (2 if observed else 1)
+    assert (
+        terminal["verification"]["decision"] == "supported" and terminal["observation"]
+    )
+    if observed:
+        assert poll == terminal
+    else:
+        assert (poll["state"], poll["reads"], poll["report"], poll["observation"]) == (
+            "ready",
+            0,
+            None,
+            None,
+        )
+    assert "evidence" not in poll and "evidence" not in terminal
