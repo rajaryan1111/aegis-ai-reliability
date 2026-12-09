@@ -116,3 +116,57 @@ def test_unanchored_observation_requires_current_scope(
         reader, run, checkpoint["evidence"], tmp_path
     )
     assert decision == verification.Decision("abstained", "observation_unavailable")
+
+
+@pytest.mark.parametrize("timing", ["before_read", "during_read", "after_publication"])
+def test_verification_deadline_and_historical_replay(
+    db_roles, tmp_path, monkeypatch, timing
+):
+    from aegis import verification
+
+    incident = seed_incident(db_roles, "a", tmp_path)
+    run = Investigation(db_roles["a_ingestor"]).start(incident, 1)
+    worker = Investigation(db_roles["a_worker"])
+    assert worker.reserve(run) == 1 and worker.complete_read(run, 1)
+    reader = Investigation(db_roles["a_reader"])
+    row = reader.status(run)
+    assert row
+
+    def expire():
+        with psycopg.connect(db_roles["admin"]) as db:
+            db.execute(
+                "UPDATE aegis.investigation SET deadline=clock_timestamp() WHERE run_id=%s",
+                (run,),
+            )
+
+    if timing == "after_publication":
+        worker.close_report(run, "supported")
+    if timing != "during_read":
+        expire()
+    read = verification.case_windows
+    reads = []
+
+    def read_partition(*args):
+        reads.append(run)
+        result = read(*args)
+        if timing == "during_read":
+            expire()
+        return result
+
+    monkeypatch.setattr(verification, "case_windows", read_partition)
+    decision = verification.verify_checkpoint(reader, run, row["evidence"], tmp_path)
+    if timing == "after_publication":
+        assert decision.decision == "supported" and decision.sample_count == 4
+        next(tmp_path.glob("*/*.parquet")).write_bytes(b"corrupt")
+        assert (
+            verification.verify_checkpoint(
+                reader, run, row["evidence"], tmp_path
+            ).decision
+            == "abstained"
+        )
+        assert len(reads) == 2
+    else:
+        assert len(reads) == (1 if timing == "during_read" else 0)
+        assert decision == verification.Decision(
+            "abstained", "verification_deadline_expired"
+        )
