@@ -65,10 +65,27 @@ Give an independent reviewer the blank CSV and the [reviewer instructions](GRADI
 
 Freeze the completed grades before running retrieval for these queries. Reject missing, duplicate or extra pairs, modified text and grades outside 0/1/2. Count grades 1 and 2 as relevant for Recall@K and reciprocal rank. Use the ordinal grades for nDCG. Report all-zero queries separately for abstention. Retain the original two-query pilot as development evidence.
 
+### Evaluator handoff
+
+1. Select a human who had no role in developing the queries, passages or retrieval system and has had no exposure to expected labels or study rankings. Give them just `GRADING_INSTRUCTIONS.md` and `retrieval_grading.csv` as files. The repository and this evaluator protocol contain development results.
+2. Before receiving grades, choose the incident, registered corpus, analysis commit and qualified encoder lock for the host. Use a clean tracked checkout. Set `encoder_lock` to the matching file under `research/experiments/p3/encoder`. In a fresh owner-only evaluator directory outside all Git worktrees, record the inputs. Keep the directory on persistent private storage.
+
+   ```sh
+   umask 077
+   set -C
+   git rev-parse HEAD > "$private_grade_directory/analysis-commit.txt"
+   shasum -a 256 uv.lock "$encoder_lock" > "$private_grade_directory/locks.sha256"
+   printf '%s\n' "$incident_id" > "$private_grade_directory/incident.txt"
+   ```
+
+3. Receive the CSV and disclosure privately. Record who reviewed, when, involvement, prior exposure and the evaluator's independence decision. If the reviewer is ineligible, keep the study pending and arrange another reviewer. Return incomplete or invalid submissions to the reviewer before any ranking.
+4. Freeze once the disclosure and submission are eligible. Use fresh output filenames for each attempt and keep shell overwrite protection enabled. Save the receipt, then run the three-arm comparison below from the recorded revision with the recorded incident and locks. Keep the submitted bytes, frozen copy, disclosure, receipt and resulting report together privately. Take the outcome, including adverse or inconclusive findings, to the owner for the P3 gate decision.
+
 Use the [grading intake command](freeze_grades.py) on the evaluator's machine after independent review. Supply the completed regular CSV file and an existing private directory owned by the evaluator (mode 0700). Keep both outside Git working trees. Intake checks the physical parent directories of the submitted CSV and freeze destination for a `.git` directory or worktree marker file. The evaluator applies the same check when reading frozen grades. Save the printed receipt and subsequent report in the private evaluator directory.
 
 ```sh
-.venv/bin/python research/experiments/p3/freeze_grades.py "$completed_csv" "$private_grade_directory"
+.venv/bin/python research/experiments/p3/freeze_grades.py "$completed_csv" "$private_grade_directory" \
+  > "$private_grade_directory/intake-receipt.json"
 ```
 
 The command checks all 48 pairs against the pinned blank template and accepts only literal grades 0, 1 and 2. Row order may vary. A successful run publishes the exact submitted bytes as a read-only, SHA-256-named CSV and prints a receipt containing the template digest, submitted digest and pair count. Preserve the receipt separately before ranking. Repeating the command verifies the existing file. File validation establishes content integrity. Reviewer identity and independence must be established separately.
@@ -91,10 +108,14 @@ The scorer has been exercised with invented queries and labels. Independent stud
 After freezing the independent grades, run all three arms together using the local reader, the Python executable from the qualified encoder environment and the pinned snapshot directory. Retain the report with the receipt, Git revision and platform lock in the evaluator's private directory.
 
 ```sh
+grades_sha256=$(.venv/bin/python -c 'import json,sys; print(json.load(sys.stdin)["grades_sha256"])' \
+  < "$private_grade_directory/intake-receipt.json")
 .venv/bin/python -m research.experiments.p3.evaluate_retrieval \
   "$incident_id" "$private_grade_directory" "$grades_sha256" \
-  --compare "$encoder_python" "$snapshot"
+  --compare "$encoder_python" "$snapshot" > "$private_grade_directory/comparison.json"
 ```
+
+Accept the receipt and report only after their commands exit successfully. Both scoring profiles record the six passage digests in ascending passage-UUID order in `passage_sha256_by_uuid_order`. This preserves the actual tie order for replay. The result digest covers this field. Verify the archived report by hashing its sorted, compact UTF-8 JSON with the `result_sha256` field removed and comparing against that field.
 
 The evaluator checks the grade receipt and the entire scoped corpus before encoding. The isolated CPU process receives only the six passage bodies, followed by the ungraded query texts. It verifies the ten model files. The parent checks the weight digest, vector count, 384 dimensions and unit norms, and rechecks corpus access before returning results.
 

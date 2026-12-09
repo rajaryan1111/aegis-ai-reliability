@@ -127,8 +127,8 @@ def evaluate(
     # Rank only the authorized snapshot and the ungraded template text.
     words = {qid: lexical(list(pool.values()), query) for qid, query in queries.items()}
     arms = {"bm25": words}
+    keys = sorted(pool)
     if compare:
-        keys = sorted(pool)
         vectors = study_vectors(
             *compare, [pool[k]["body"] for k in keys] + list(queries.values())
         )
@@ -152,6 +152,7 @@ def evaluate(
         "template_sha256": intake.TEMPLATE_SHA256,
         "grades_sha256": digest,
         "corpus_sha256": CORPUS_SHA256,
+        "passage_sha256_by_uuid_order": [pool[k]["content_sha256"] for k in keys],
     }
     reports = {}
     for name, orders in arms.items():

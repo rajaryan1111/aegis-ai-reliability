@@ -1,5 +1,6 @@
 """T06 metric and native-path checks on invented queries and labels."""
 
+import hashlib
 import json
 import math
 import os
@@ -153,6 +154,10 @@ def test_three_arms_share_scope_and_grade_gate(
         == evaluator.evaluate(reader, incident, tmp_path, digest)["metrics"]
     )
     expected = [pool[k]["content_sha256"] for k in keys]
+    assert report["passage_sha256_by_uuid_order"] == expected
+    unsigned = {key: value for key, value in report.items() if key != "result_sha256"}
+    encoded = json.dumps(unsigned, sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(encoded).hexdigest() == report["result_sha256"]
     semantic_first = [expected[-1], *expected[:-1]]
     assert arms["dense"]["queries"] == {"t1": expected, "t2": semantic_first}
     assert arms["fusion"]["queries"]["t2"] == semantic_first[:5]

@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import os
+from collections import defaultdict
 
 import pytest
 
@@ -24,6 +25,25 @@ def test_blank_study_grades_are_rejected(tmp_path):
     with pytest.raises(ValueError, match="invalid_grade"):
         grades.freeze(blank, tmp_path)
     assert list(tmp_path.iterdir()) == [blank]
+
+
+def test_blank_packet_covers_each_reviewed_passage_once_per_query():
+    from aegis.read_tools import reviewed_passages
+    from research.experiments.p3.freeze_grades import template_rows
+
+    passages = {body for body, *_ in reviewed_passages()}
+    queries = defaultdict(set)
+    texts = defaultdict(set)
+    rows = template_rows()
+    for qid, query, digest, body, grade in rows:
+        assert qid and query.strip() and grade == ""
+        assert hashlib.sha256(body.encode()).hexdigest() == digest
+        queries[qid].add(query)
+        texts[qid].add(body)
+    assert len(rows) == 48 and len(queries) == 8 and len(passages) == 6
+    assert len({query for group in queries.values() for query in group}) == 8
+    assert all(len(group) == 1 for group in queries.values())
+    assert all(group == passages for group in texts.values())
 
 
 def test_private_freeze_validates_exact_pairs_and_preserves_original_bytes(
@@ -50,8 +70,12 @@ def test_private_freeze_validates_exact_pairs_and_preserves_original_bytes(
         rated[:1],
         rated + [rated[0]],
         [rated[0], rated[0]],
+        [rated[0], [*a[:-1], ""]],
+        [rated[0], [*a[:-1], "1.0"]],
         [rated[0], [*a[:-2], "changed", "1"]],
         [rated[0], [*a[:-1], "3"]],
+        [rated[0], rated[1][:-1]],
+        [*rated, ["extra", "new", "z", "third", "1"]],
         [rated[0], rated[1] + ["extra"]],
     ):
         submitted.write_bytes(packet(invalid))

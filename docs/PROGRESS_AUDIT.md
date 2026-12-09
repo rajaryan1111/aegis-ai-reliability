@@ -4,6 +4,19 @@
 
 **9 December follow-up.** The evidence authorization finding and tied-score selector defect below now have verified fixes. The original audit and progress estimate describe the earlier checkpoint. Independent grading and P3 review remain pending. [Engineering record](WORKLOG.md) · [Current tracker](../TRACKER.md)
 
+### 9 December repository audit from `e65ba0c`
+
+The inventory covered all 157 tracked files, including 15 runtime modules, nine SQL migrations, the test suites, workflow, contracts and research archive. All 46 Python files parsed, all 14 JSON files decoded, ten original digests matched the manifest, and R01–R18 mapped to T01–T18. Source-level review focused on the scoped retrieval and evidence paths, the grading intake, scorer, tests and CI. Historical research was checked by digest, traceability and ledger consistency. At intake, open stacked PRs #2, #3 and #4 each had two successful checks, zero submitted reviews and zero review threads. The [tracker](../TRACKER.md) gives phase-by-phase milestone credit.
+
+| Remaining item | Disposition at this checkpoint |
+|---|---|
+| R06 retrieval and reproducibility | Corrected the optional native search's same-ID revision change and verified the ungraded 8 × 6 pool. The private report includes the digest order that resolves ties. The independent comparison still needs a human submission. [Study protocol](../research/experiments/p3/README.md) |
+| R07/R08/R18 offline path | Tested bounded restart, supported observations, abstention, authorization and zero-model operation. These controls support the current fallback. Provider egress, redaction, usage and failure budgets need qualification before enabling any provider. Broader runbooks need steward admission. Automated causal judgment needs its separate blinded calibration. [Traceability](REQUIREMENTS_TRACEABILITY.md) |
+| P3 decision | The reviewer receives only the blank sheet and rubric. The evaluator privately verifies independence, freezes all pairs and runs BM25, exact cosine and fusion. The owner reviews measured outcomes and the fallback. [Handoff](../research/experiments/p3/README.md#evaluator-handoff) |
+| P4 preparation | The roadmap permits continued offline investigation. Its P4 dependency is reviewed P1–P3. The existing consent, runner, independent-observer, rollback and isolated-host contracts are available for prerequisite review. The protocol grants no pre-gate P4 implementation or live acceptance credit. T10–12/17, including a healthy and an unresolved case, remain open. [Roadmap](PHASES.md) · [Host requirements](DEPLOYMENT.md) · [Tests](TEST_PLAN.md) |
+
+The following sections preserve the findings and priorities at `24dd73b`.
+
 ## Verified delivery and remaining work
 
 | Phase | Demonstrated on the implementation branch | Remaining acceptance work |

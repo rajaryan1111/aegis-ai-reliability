@@ -1,6 +1,6 @@
 # Deployment profiles and release procedure
 
-The branch contains research scripts only. [Dataset commands](../research/experiments/datasets/README.md) · [Feasibility commands](../research/experiments/feasibility/README.md)
+The implementation branch supports the native lab and scoped offline investigation. The admission criteria below govern additional profiles. [Native lab](LOCAL_FOUNDATION.md) · [Phase status](../TRACKER.md)
 
 | Planned profile | Exposure and dependencies | Admission evidence |
 |---|---|---|
@@ -12,4 +12,4 @@ The branch contains research scripts only. [Dataset commands](../research/experi
 
 After implementation, configure a pinned manifest of image/weight/config digests, data root, connection secrets, identity issuer/audience, egress policy, quotas and telemetry endpoint. Validate without echoing secret values. Start datastore, migration under separate role, observer, API and read-only worker; health-check each before enabling a scoped runner. Halt on incompatible schema, missing policy, disk reserve breach or unavailable observer. Log a versioned startup receipt.
 
-CI builds from a clean lock, verifies provenance and hashes, runs lint, types, tests, secret/security scans and fixtures, then builds the replay or container artifacts under minimal credentials. Require review before release. Back up database, partitions, indexes' source manifests and signing configuration separately. In a clean restore, verify digests and revocations, reconcile pending leases and dispatched receipts, and prove no duplicate effects before reopening writes. Initial lab restore objective ≤60 minutes, maximum data loss ≤24 hours, tested against actual backup cadence. [Budget and profiles](COST_AND_RESOURCE_BUDGET.md)
+The current Ubuntu workflow installs the locked graph profile, runs core and graph tests and conditionally qualifies changed Linux encoder packaging on push. The model and pgvector suites, lint, type and security checks have separate local evidence. Release requires review, artifact provenance and sanitized builds. Back up database, partitions, indexes' source manifests and signing configuration separately. In a clean restore, verify digests and revocations, reconcile pending leases and dispatched receipts, and prove no duplicate effects before reopening writes. Initial lab restore objective ≤60 minutes, maximum data loss ≤24 hours, tested against actual backup cadence. [CI workflow](../.github/workflows/foundation.yml) · [Budget and profiles](COST_AND_RESOURCE_BUDGET.md)

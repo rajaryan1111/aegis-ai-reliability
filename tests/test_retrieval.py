@@ -116,6 +116,18 @@ def test_recheck_after_scoring_withdraws_revoked_passage(monkeypatch):
     assert search(reader, uuid4(), "pool") == []
 
 
+def test_search_rejects_changed_passage_under_ranked_id(monkeypatch):
+    from aegis.retrieval import search
+
+    reader = FoundationStore("unused")
+    original = {"passage_id": uuid4(), "body": "pool", "revision": 1}
+    replacement = {**original, "body": "unrelated", "revision": 2}
+    stable = {"passage_id": uuid4(), "body": "pool pressure", "revision": 1}
+    reads = iter([[original, stable], [replacement, stable]])
+    monkeypatch.setattr(reader, "passages", lambda _: next(reads))
+    assert search(reader, uuid4(), "pool") == [stable]
+
+
 def test_dense_queries_require_a_normalized_finite_384_vector():
     from aegis.retrieval import vector_literal
 

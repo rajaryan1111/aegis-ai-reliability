@@ -71,8 +71,13 @@ def search(
         else []
     )
     ordered = fuse(keywords, dense)
-    # Resolve the final set again after scoring so revoked text cannot escape.
     if not ordered:
         return []
+    ranked_snapshot = {row["passage_id"]: row for row in rows}
     current = {row["passage_id"]: row for row in store.passages(incident_id)}
-    return [current[key] for key in ordered if key in current]
+    # Release only the same authorized revision and content that entered ranking.
+    return [
+        current[key]
+        for key in ordered
+        if key in current and current[key] == ranked_snapshot.get(key)
+    ]
