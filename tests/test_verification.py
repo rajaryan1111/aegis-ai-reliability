@@ -170,3 +170,60 @@ def test_verification_deadline_and_historical_replay(
         assert decision == verification.Decision(
             "abstained", "verification_deadline_expired"
         )
+
+
+@pytest.mark.parametrize("kind", ["observed_latency", "causal_mechanism"])
+def test_claim_release_uses_current_citation(db_roles, tmp_path, monkeypatch, kind):
+    from aegis.lab import register_runbooks
+    from aegis.verification import Anchor, Claim, Decision, verify
+
+    incident = seed_incident(db_roles, "a", tmp_path)
+    run = Investigation(db_roles["a_ingestor"]).start(incident, 1)
+    worker = Investigation(db_roles["a_worker"])
+    assert worker.reserve(run) == 1 and worker.complete_read(run, 1)
+    reader = Investigation(db_roles["a_reader"])
+    with psycopg.connect(db_roles["admin"]) as db:
+        assert register_runbooks(db, "a")
+    passage = reader.passages(incident)[0]
+    anchor = Anchor(
+        passage_id=passage["passage_id"],
+        revision=passage["revision"],
+        content_sha256=passage["content_sha256"],
+        start=passage["offset_start"],
+        end=passage["offset_end"],
+        quote=passage["body"],
+    )
+    row = reader.status(run)
+    assert row
+    evidence = row["evidence"]
+    claim = Claim(
+        kind=kind,
+        anchor=anchor,
+        service=evidence["service"],
+        cutoff=datetime.fromisoformat(evidence["cutoff"]),
+        observation_sha256=evidence["observation_sha256"],
+        latency_ms=evidence["latency_ms"],
+    )
+    before = verify(reader, run, claim, root=tmp_path)
+    assert before.reference_valid
+    assert before.decision == (
+        "supported" if kind == "observed_latency" else "abstained"
+    )
+    checkpoint = reader.verification_checkpoint
+    calls = 0
+
+    def withdraw_before_release(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            with psycopg.connect(db_roles["admin"]) as db:
+                db.execute(
+                    "UPDATE aegis.passage SET revoked_at=clock_timestamp() WHERE passage_id=%s",
+                    (anchor.passage_id,),
+                )
+        return checkpoint(*args, **kwargs)
+
+    monkeypatch.setattr(reader, "verification_checkpoint", withdraw_before_release)
+    assert verify(reader, run, claim, root=tmp_path) == Decision(
+        "abstained", "citation_unavailable"
+    )

@@ -112,18 +112,23 @@ class Investigation(FoundationStore):
                 (run_id,),
             ).fetchone()
 
-    def verification_checkpoint(self, run_id: UUID):
+    def verification_checkpoint(self, run_id: UUID, *, passage_id: UUID | None = None):
         with self._connection() as db:
             self._identity(db)
             return db.execute(
                 """SELECT r.incident_id,r.incident_revision,r.evidence,
+                          ARRAY[s.tenant_id,s.resource_id,s.source_id] AS scope,
+                          CASE WHEN %(passage)s::uuid IS NOT NULL THEN
+                              (SELECT to_jsonb(v) FROM aegis.visible_passages(r.incident_id,%(passage)s) v)
+                          END AS passage,
                           CASE WHEN p.observation='abstained' THEN 'terminal_observation_abstained'
                                WHEN p.run_id IS NULL AND r.deadline<=clock_timestamp()
                                    THEN 'verification_deadline_expired' END AS abstention
                    FROM aegis.investigation r
                    LEFT JOIN aegis.offline_report p USING (tenant_id,run_id)
-                   WHERE r.run_id=%s AND r.state='observed'""",
-                (run_id,),
+                   CROSS JOIN aegis.identity_scope() s
+                   WHERE r.run_id=%(run)s AND r.state='observed'""",
+                {"run": run_id, "passage": passage_id},
             ).fetchone()
 
     def close_report(self, run_id: UUID, observation: str) -> None:

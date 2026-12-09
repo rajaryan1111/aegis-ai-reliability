@@ -43,9 +43,10 @@ class Decision:
 
 def valid_anchor(store: Investigation, incident_id: UUID, anchor: Anchor) -> bool:
     rows = store.passages(incident_id, anchor.passage_id)
-    if len(rows) != 1:
-        return False
-    passage = rows[0]
+    return len(rows) == 1 and _matches_anchor(rows[0], anchor)
+
+
+def _matches_anchor(passage: dict, anchor: Anchor) -> bool:
     body = passage["body"].encode("utf-8")
     lo, hi = (
         anchor.start - passage["offset_start"],
@@ -62,7 +63,6 @@ def valid_anchor(store: Investigation, incident_id: UUID, anchor: Anchor) -> boo
 
 
 def verify(store: Investigation, run_id: UUID, claim: Claim, *, root: Path) -> Decision:
-    scope = store.registration()
     checkpoint = store.verification_checkpoint(run_id)
     if checkpoint is None:
         return Decision("abstained", "observation_unavailable")
@@ -99,21 +99,25 @@ def verify(store: Investigation, run_id: UUID, claim: Claim, *, root: Path) -> D
         or evidence["sample_count"] != count
     ):
         return Decision("abstained", "observation_mismatch")
-    resolved = claim.anchor is not None and valid_anchor(
-        store, incident_id, claim.anchor
+    current = store.verification_checkpoint(
+        run_id, passage_id=claim.anchor.passage_id if claim.anchor else None
     )
-    if claim.anchor is not None and not resolved:
-        return Decision("abstained", "citation_unavailable")
-    current = store.verification_checkpoint(run_id)
     if (
         current is None
         or current["incident_id"] != incident_id
         or current["evidence"] != evidence
-        or store.registration() != scope
+        or current["scope"] != checkpoint["scope"]
+        or current["incident_revision"] != checkpoint["incident_revision"]
     ):
         return Decision("abstained", "observation_unavailable")
     if current["abstention"]:
         return Decision("abstained", current["abstention"])
+    resolved = claim.anchor is not None
+    if claim.anchor is not None and (
+        current["passage"] is None
+        or not _matches_anchor(current["passage"], claim.anchor)
+    ):
+        return Decision("abstained", "citation_unavailable")
     if claim.kind == "causal_mechanism":
         return Decision("abstained", "causal_support_missing", resolved)
     return Decision("supported", "measured_trigger", resolved, count)
