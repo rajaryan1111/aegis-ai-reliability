@@ -169,6 +169,44 @@ async def test_registration_rechecked_on_replay(environment):
         )
 
 
+async def test_handle_revoked_while_reading_case_request(environment):
+    app, tokens, payload, _, config, path = environment
+
+    async def upload():
+        raw = json.dumps(payload).encode()
+        yield raw[:1]
+        config["principals"][0]["artifact_handles"] = []
+        path.write_text(json.dumps(config))
+        yield raw[1:]
+
+    headers = bearer(tokens["a_ingestor"]) | {"Content-Type": "application/json"}
+    async with client_for(app) as client:
+        response = await client.post("/v1/cases", headers=headers, content=upload())
+    assert_error(response, 404)
+    assert not Path(config["store_root"]).exists()
+
+
+async def test_partition_storage_failure_is_retryable(environment, db_roles):
+    import psycopg
+
+    app, tokens, payload, _, config, _ = environment
+    headers = bearer(tokens["a_ingestor"])
+    root = Path(config["store_root"])
+    root.touch()
+    async with client_for(app) as client:
+        assert_error(await client.post("/v1/cases", headers=headers, json=payload), 503)
+        with psycopg.connect(db_roles["admin"]) as db:
+            assert db.execute("SELECT count(*) FROM aegis.quarantine").fetchone() == (
+                0,
+            )
+            assert db.execute(
+                "SELECT count(*) FROM aegis.case_manifest"
+            ).fetchone() == (0,)
+        root.unlink()
+        retry = await client.post("/v1/cases", headers=headers, json=payload)
+        assert retry.status_code == 202
+
+
 async def test_boundary_and_error_redaction(environment, caplog):
     app, tokens, payload, _, config, path = environment
     headers = bearer(tokens["a_ingestor"])

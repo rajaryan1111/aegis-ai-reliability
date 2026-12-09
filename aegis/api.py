@@ -66,6 +66,7 @@ class Session:
     config: Config
     actor: Principal
     store: FoundationStore
+    scope: tuple[UUID, UUID, UUID]
 
 
 def error(status: int, code: str) -> JSONResponse:
@@ -146,9 +147,10 @@ def authorize(request: Request) -> Session:
     for actor in config.principals:
         if hmac.compare_digest(actor.token_sha256, digest):
             store = FoundationStore(actor.dsn)
-            if store.tenant_id() != actor.tenant_id:
+            scope = store.registration()
+            if scope[0] != actor.tenant_id:
                 raise HTTPException(403)
-            return Session(config, actor, store)
+            return Session(config, actor, store, scope)
     raise HTTPException(401)
 
 
@@ -164,7 +166,7 @@ def publish(session: Session, body: CaseRequest) -> dict:
     try:
         manifest = parse_manifest(raw)
         scope = (session.actor.tenant_id, manifest.resource_id, manifest.source_id)
-        if session.store.registration() != scope:
+        if session.scope != scope:
             raise HTTPException(404)
         if (
             body.source_id != manifest.source_id
@@ -180,7 +182,9 @@ def publish(session: Session, body: CaseRequest) -> dict:
             tenant_id=session.actor.tenant_id,
         )
     except IngestionError as exc:
-        session.store.quarantine(artifact.manifest_sha256, exc.code)
+        session.store.quarantine(
+            artifact.manifest_sha256, exc.code, scope=session.scope
+        )
         raise
     receipt = session.store.ingest(prepared)
     return {
@@ -264,18 +268,21 @@ def create_app() -> FastAPI:
             raise HTTPException(422) from None
         except (ValueError, RecursionError):
             raise HTTPException(400) from None
-        return await run_in_threadpool(publish, session, body)
+        current = await run_in_threadpool(authorize, request)
+        if current.scope != session.scope or current.actor.dsn != session.actor.dsn:
+            raise HTTPException(404)
+        return await run_in_threadpool(publish, current, body)
 
     @app.get("/v1/cases/{case_id}")
     def get_case(case_id: UUID, session: Annotated[Session, Depends(authorize)]):
-        case = session.store.get_case(case_id)
+        case = session.store.get_case(case_id, scope=session.scope)
         if case is None:
             raise HTTPException(404)
         return case
 
     @app.get("/v1/jobs/{job_id}")
     def get_job(job_id: UUID, session: Annotated[Session, Depends(authorize)]):
-        job = session.store.get_job(job_id)
+        job = session.store.get_job(job_id, scope=session.scope)
         if job is None:
             raise HTTPException(404)
         return job

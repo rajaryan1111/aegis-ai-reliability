@@ -51,10 +51,21 @@ class FoundationStore:
             raise ScopeDenied("scope_denied")
         return identity
 
+    def _registered_scope(
+        self,
+        db: psycopg.Connection[DictRow],
+        expected: tuple[UUID, UUID, UUID] | None = None,
+    ) -> tuple[UUID, UUID, UUID]:
+        active = self._identity(db)
+        return expected or (
+            active["tenant_id"],
+            active["resource_id"],
+            active["source_id"],
+        )
+
     def registration(self) -> tuple[UUID, UUID, UUID]:
         with self._connection() as db:
-            scope = self._identity(db)
-            return scope["tenant_id"], scope["resource_id"], scope["source_id"]
+            return self._registered_scope(db)
 
     def scope(self) -> tuple[UUID, UUID]:
         tenant, resource, _ = self.registration()
@@ -67,17 +78,21 @@ class FoundationStore:
         with self._connection() as db:
             return self._identity(db)["authority"] == "ingestor"
 
-    def quarantine(self, manifest_digest: str, reason: str) -> None:
+    def quarantine(
+        self,
+        manifest_digest: str,
+        reason: str,
+        *,
+        scope: tuple[UUID, UUID, UUID] | None = None,
+    ) -> None:
         with self._connection() as db:
-            scope = self._identity(db)
+            expected = self._registered_scope(db, scope)
             db.execute(
                 """INSERT INTO aegis.quarantine
                    (tenant_id,resource_id,source_id,manifest_sha256,reason)
                    VALUES (%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING""",
                 (
-                    scope["tenant_id"],
-                    scope["resource_id"],
-                    scope["source_id"],
+                    *expected,
                     manifest_digest,
                     reason,
                 ),
@@ -107,22 +122,29 @@ class FoundationStore:
                 raise RuntimeError("missing_publication_receipt")
             return row
 
-    def get_case(self, case_id: UUID) -> DictRow | None:
+    def get_case(
+        self, case_id: UUID, *, scope: tuple[UUID, UUID, UUID] | None = None
+    ) -> DictRow | None:
         with self._connection() as db:
-            self._identity(db)
+            expected = self._registered_scope(db, scope)
             return db.execute(
                 """SELECT m.case_id,j.job_id,j.state,m.resource_id,m.source_id,m.external_case_id,
                           m.revision,m.manifest_sha256,m.source_sha256,m.observation_sha256,
                           m.partition_sha256,m.snapshot FROM aegis.case_manifest m
-                   JOIN aegis.job j USING (tenant_id,case_id) WHERE m.case_id=%s""",
-                (case_id,),
+                   JOIN aegis.job j USING (tenant_id,case_id) WHERE m.case_id=%s
+                   AND (m.tenant_id,m.resource_id,m.source_id)=(%s,%s,%s)""",
+                (case_id, *expected),
             ).fetchone()
 
-    def get_job(self, job_id: UUID) -> DictRow | None:
+    def get_job(
+        self, job_id: UUID, *, scope: tuple[UUID, UUID, UUID] | None = None
+    ) -> DictRow | None:
         with self._connection() as db:
-            self._identity(db)
+            expected = self._registered_scope(db, scope)
             return db.execute(
-                "SELECT job_id,case_id,state FROM aegis.job WHERE job_id=%s", (job_id,)
+                """SELECT job_id,case_id,state FROM aegis.job WHERE job_id=%s
+                   AND (tenant_id,resource_id,source_id)=(%s,%s,%s)""",
+                (job_id, *expected),
             ).fetchone()
 
     def seal_label(self, case_id: UUID, label: dict[str, Any]) -> None:

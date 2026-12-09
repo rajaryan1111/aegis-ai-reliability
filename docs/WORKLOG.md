@@ -13,3 +13,7 @@ Validation includes original SHA-256 comparisons, passage-to-line matching, CSV 
 ## P1 · native foundation
 
 Verified PR #1 at 18dc90a, private origin, unchanged hashes and 282 local references. Merged without override at 4743f11. Created codex/native-foundation. Locked Python 3.12 and exercised the documented Unix-socket lab. Fixed a credential-file opening error and the handling of out-of-order duplicate observations. Native tests require host shared memory. Fresh locked install, loopback retry/restart and isolated DB tests are recorded in [P1 evidence](LOCAL_FOUNDATION.md). Static review covers Ruff, Pyright, redacted Gitleaks and one targeted Semgrep security rule over six application/script files. The scoped P1 checks leave later T09/T14/T18 surfaces pending.
+
+## 9 December · PR #2 engineering review
+
+Reviewed the foundation against main. Case and job reads bind the request grant to the SQL projection. Case submission refreshes authorization after the upload. Storage failures are retryable, and partition publication syncs the containing directories. The Ubuntu workflow uses a commit-pinned Node 24 checkout action. The local PostgreSQL preflight requires 10 GiB plus lab headroom. Use the push and PR workflow results for native verification when this Mac falls below that reserve.
