@@ -29,3 +29,9 @@ Added migration 002, operator replay and scoped incident detail with an integrit
 ## P2 · R05 / T05 and R04 reproducibility
 
 Ran the sealed acceptance protocol from 79be00f on a temporary native cluster. All 12 rankings were serialized before evaluator reads. The renamed and original deviation ranks agreed at top one on all 12. See the [report and limitations](P2_DEVELOPMENT.md). PR #3 Linux checks failed on the raw alpha feature digest. Pinned the original synthetic input values after independently reproducing both original feature hashes on the M3. Preserved exact feature checks and added a drift failure test. Local core and optional model suites passed 40 tests in 6.27 s.
+
+## 9 December · PR #2 engineering review
+
+Reviewed the foundation against main. Case and job reads bind the request grant to the SQL projection. Case submission refreshes authorization after the upload. Storage failures are retryable, and partition publication syncs the containing directories. The Ubuntu workflow uses a commit-pinned Node 24 checkout action. The local PostgreSQL preflight requires 10 GiB plus lab headroom. Use the push and PR workflow results for native verification when this Mac falls below that reserve.
+
+PR #3 review brought the all-positive threshold, coverage and archival replay guards, and incident response authorization to the P2 branch. Keep the archived development measurements. Owner approval of the stacked local software gates remains pending.

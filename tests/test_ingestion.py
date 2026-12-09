@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from uuid import UUID
@@ -55,9 +56,30 @@ def test_p1_t01_publish_and_verify_replay_and_tenant_paths(tmp_path):
     assert other.partition_path != a.partition_path
     assert other.observation_sha256 == a.observation_sha256
     part.write_bytes(b"corrupt")
-    with pytest.raises(ingestion.IngestionError, match="partition_integrity"):
+    with pytest.raises(OSError, match="partition_integrity"):
         prepare(tmp_path)
     assert part.read_bytes() == b"corrupt"
+
+
+def test_partition_publication_syncs_containing_directories_on_retry(
+    tmp_path, monkeypatch
+):
+    root = tmp_path / "partitions"
+    synced = []
+    real_fsync = os.fsync
+
+    def track_fsync(fd):
+        real_fsync(fd)
+        synced.append(os.fstat(fd).st_ino)
+
+    monkeypatch.setattr(os, "fsync", track_fsync)
+    for _ in range(2):
+        synced.clear()
+        case = prepare(root)
+        partition = root / case.partition_path
+        assert all(
+            path.stat().st_ino in synced for path in (tmp_path, root, partition.parent)
+        )
 
 
 def test_p1_t02_zero_constant_missing_and_no_gold(tmp_path):

@@ -276,6 +276,13 @@ def _publish(root: Path, tenant: UUID, payload: bytes, digest: str) -> str:
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     directory = root / str(tenant)
     directory.mkdir(mode=0o700, exist_ok=True)
+    # Persist the directory entries even when retrying a partially completed import.
+    for parent in (root.parent, root):
+        parent_fd = os.open(parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(parent_fd)
+        finally:
+            os.close(parent_fd)
     dir_fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     target = f"{digest}.parquet"
     staging = f".{uuid4().hex}.tmp"
@@ -308,7 +315,7 @@ def _publish(root: Path, tenant: UUID, payload: bytes, digest: str) -> str:
                 "rb",
             ) as actual:
                 if actual.read(len(payload) + 1) != payload:
-                    raise IngestionError("partition_integrity")
+                    raise OSError("partition_integrity")
             os.fsync(dir_fd)
         finally:
             os.unlink(staging, dir_fd=dir_fd)
@@ -345,25 +352,20 @@ def ingest_registered(
     payload = sink.getvalue().to_pybytes()
     restored = pq.read_table(pa.BufferReader(payload))
     if not restored.equals(table, check_metadata=True):
-        raise IngestionError("partition_integrity")
+        raise OSError("partition_integrity")
     digest = hashlib.sha256(payload).hexdigest()
-    try:
-        path = _publish(store_root, tenant_id, payload, digest)
-    except OSError:
-        pass
-    else:
-        return PreparedCase(
-            tenant_id=tenant_id,
-            source_id=m.source_id,
-            resource_id=m.resource_id,
-            external_case_id=m.external_case_id,
-            revision=m.revision,
-            manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
-            source_sha256=m.source_sha256,
-            observation_sha256=observation_digest,
-            partition_sha256=digest,
-            partition_path=path,
-            snapshot=snapshot,
-            manifest=m.model_dump(mode="json"),
-        )
-    raise IngestionError("partition_unavailable")
+    path = _publish(store_root, tenant_id, payload, digest)
+    return PreparedCase(
+        tenant_id=tenant_id,
+        source_id=m.source_id,
+        resource_id=m.resource_id,
+        external_case_id=m.external_case_id,
+        revision=m.revision,
+        manifest_sha256=hashlib.sha256(manifest_bytes).hexdigest(),
+        source_sha256=m.source_sha256,
+        observation_sha256=observation_digest,
+        partition_sha256=digest,
+        partition_path=path,
+        snapshot=snapshot,
+        manifest=m.model_dump(mode="json"),
+    )

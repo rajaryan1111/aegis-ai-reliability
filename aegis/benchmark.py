@@ -3,6 +3,7 @@
 import copy
 import hashlib
 import json
+import math
 import resource
 import sys
 import time
@@ -29,7 +30,7 @@ def outcomes(scores, truth, threshold):
         raise ValueError(
             "requires normal exposure and a single event per affected stream"
         )
-    flags = scores > threshold
+    flags = scores > np.float64(threshold)
     starts = flags & ~np.pad(flags[:, :-1], ((0, 0), (1, 0), (0, 0)))
     detected = (flags & truth).any(axis=1)
     hits = int(detected.sum())
@@ -65,9 +66,14 @@ def outcomes(scores, truth, threshold):
 
 
 def choose(scores, truth):
-    # Evaluate every classification breakpoint including the all-negative rule.
+    # Strict comparison needs a finite threshold below the minimum for all-positive.
+    thresholds = np.unique(scores).tolist()
+    if thresholds:
+        lower = math.nextafter(float(thresholds[0]), -math.inf)
+        if math.isfinite(lower):
+            thresholds.insert(0, lower)
     best = None
-    for threshold in np.unique(scores):
+    for threshold in thresholds:
         measures = outcomes(scores, truth, float(threshold))
         if measures["false_per_hour"] > 1:
             continue
