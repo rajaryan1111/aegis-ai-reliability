@@ -235,3 +235,63 @@ def test_grading_requires_registered_passage_identities(
     )
     with pytest.raises(ValueError, match="corpus_mismatch"):
         evaluator.evaluate(reader, incident, tmp_path, digest)
+
+
+def test_private_study_workflow(graded_incident, tmp_path, monkeypatch):
+    from research.experiments.p3 import study_workflow as workflow
+
+    incident, reader, digest = graded_incident
+    # All rows and labels in graded_incident belong to its invented template.
+    directory = tmp_path / "private"
+    directory.mkdir(mode=0o700)
+    submitted = tmp_path / "submission.csv"
+    monkeypatch.setattr(
+        workflow.subprocess,
+        "check_output",
+        lambda cmd, **kw: "a" * 40 if kw.get("text") else b"",
+    )
+    plan = workflow.inputs(reader, incident)
+    args = (reader, incident, directory, submitted, tmp_path, tmp_path)
+    with pytest.raises(FileNotFoundError):
+        workflow.finish(*args)
+    assert list(directory.iterdir()) == []
+    workflow.freeze_grades.publish_private(
+        directory, "study-inputs.json", workflow.encoded(plan)
+    )
+    vector = [1.0] + [0.0] * 383
+    monkeypatch.setattr(
+        workflow.evaluate_retrieval,
+        "study_vectors",
+        lambda _python, _snapshot, texts: [vector] * len(texts),
+    )
+    workflow.finish(*args)
+    receipt = json.loads((directory / "intake-receipt.json").read_bytes())
+    report = (directory / "comparison.json").read_bytes()
+    assert receipt["grades_sha256"] == json.loads(report)["grades_sha256"] == digest
+    assert (
+        receipt["study_inputs_sha256"]
+        == hashlib.sha256(workflow.encoded(plan)).hexdigest()
+    )
+    timing = json.loads(next(directory.glob("timing-*.json")).read_bytes())
+    assert timing["result_sha256"] == json.loads(report)["result_sha256"]
+    assert timing["batch_duration_ns"].keys() == {
+        "bm25_batch",
+        "encoding_batch",
+        "cosine_batch",
+        "fusion_batch",
+    }
+    assert all(ns >= 0 for ns in timing["batch_duration_ns"].values())
+    assert set(json.loads(report)["arms"]) == {"bm25", "dense", "fusion"}
+    workflow.finish(*args)
+    assert (directory / "comparison.json").read_bytes() == report
+    # Same invented labels, different submitted bytes must not replace the first receipt.
+    changed = tmp_path / "reexported.csv"
+    changed.write_bytes(b"\xef\xbb\xbf" + submitted.read_bytes())
+    with pytest.raises(ValueError, match="freeze_conflict"):
+        workflow.finish(reader, incident, directory, changed, tmp_path, tmp_path)
+    assert len(list(directory.glob("timing-*.json"))) == 2
+    monkeypatch.setattr(
+        workflow, "inputs", lambda *_: {**plan, "analysis_commit": "changed"}
+    )
+    with pytest.raises(ValueError, match="study_inputs_changed"):
+        workflow.finish(*args)

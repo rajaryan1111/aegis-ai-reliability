@@ -1,6 +1,6 @@
 # Continuation snapshot
 
-**Latest stack review.** P1 head `f5367a9` and P2 head `b86bd32` passed push and PR CI on their own bases. Both await owner approval in order. P3 incorporates those fixes and restricts scoring to the registered passage identities. Inspect PR #4 CI at its current head. [Review decisions and remaining gates](TRACKER.md) · [Recruitment and private intake](research/experiments/p3/README.md#recruiting-and-collecting-the-review) · [P4 host](docs/DEPLOYMENT.md)
+**Current integration checkpoint.** Owner-approved P1 and P2 merged into main at `7d6bdec` and `f341135`. PR #4 now targets main. Use the [tracker](TRACKER.md) and [private evaluator workflow](research/experiments/p3/README.md#evaluator-handoff). Reviewer recruitment, genuine grades and P3 owner acceptance are pending. The remaining paragraphs record earlier checkpoints.
 
 The audit resumed from `e65ba0c` on PR #4. The [tracker](TRACKER.md) records the phase estimates and their denominator. Native hybrid search now drops passages whose visible row changed since ranking. The private scorer records the passage digest tie order. Distribute only the [reviewer instructions](research/experiments/p3/GRADING_INSTRUCTIONS.md) and blank CSV. The [evaluator procedure](research/experiments/p3/README.md#evaluator-handoff) covers independence, the analysis revision and locks, intake and scoring. The owner still needs to arrange the independent review.
 

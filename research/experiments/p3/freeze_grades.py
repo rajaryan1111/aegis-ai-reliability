@@ -117,6 +117,18 @@ def freeze(submission: Path, directory: Path) -> dict:
     submitted = validated_rows(data, template_rows())
     digest = hashlib.sha256(data).hexdigest()
     name = digest + ".csv"
+    publish_private(directory, name, data)
+    return {
+        "template_sha256": TEMPLATE_SHA256,
+        "grades_sha256": digest,
+        "pairs": len(submitted),
+    }
+
+
+def publish_private(directory: Path, name: str, data: bytes) -> None:
+    """Atomically publish one immutable file or verify an identical retry."""
+    if Path(name).name != name or name in ("", ".", ".."):
+        raise ValueError("invalid_private_name")
     with external_directory(directory, private=True) as directory_fd:
         temp = "." + uuid4().hex
         fd = os.open(
@@ -131,23 +143,19 @@ def freeze(submission: Path, directory: Path) -> dict:
             try:
                 os.link(temp, name, src_dir_fd=directory_fd, dst_dir_fd=directory_fd)
             except FileExistsError:
+                flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
                 with os.fdopen(os.open(name, flags, dir_fd=directory_fd), "rb") as f:
                     info = os.fstat(f.fileno())
                     if (
                         not stat.S_ISREG(info.st_mode)
                         or stat.S_IMODE(info.st_mode) != 0o400
                         or info.st_uid != os.getuid()
-                        or f.read(MAX_BYTES + 1) != data
+                        or f.read(len(data) + 1) != data
                     ):
                         raise ValueError("freeze_conflict") from None
         finally:
             os.unlink(temp, dir_fd=directory_fd)
         os.fsync(directory_fd)
-    return {
-        "template_sha256": TEMPLATE_SHA256,
-        "grades_sha256": digest,
-        "pairs": len(submitted),
-    }
 
 
 def main():

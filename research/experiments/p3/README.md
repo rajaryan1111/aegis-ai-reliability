@@ -76,18 +76,23 @@ Use an existing private, access-controlled transfer channel restricted to the na
 ### Evaluator handoff
 
 1. Select a human who had no role in developing the queries, passages or retrieval system and has had no exposure to expected labels or study rankings. Give them just `GRADING_INSTRUCTIONS.md` and `retrieval_grading.csv` as files. The repository and this evaluator protocol contain development results.
-2. Before receiving grades, choose the incident, registered corpus, analysis commit and qualified encoder lock for the host. Use a clean tracked checkout. Set `encoder_lock` to the matching file under `research/experiments/p3/encoder`. In a fresh owner-only evaluator directory outside all Git worktrees, record the inputs. Keep the directory on persistent private storage.
+2. Before receiving grades, use a clean tracked checkout, the registered incident, a restricted reader in `AEGIS_RUN_DSN`, and an existing owner-only evaluator directory outside Git. Run the preparation command below. It verifies the six scoped passage identities and records their order, the incident, analysis commit, model revision, template digest and lock digests. It reads no grades and runs no rankings.
 
    ```sh
-   umask 077
-   set -C
-   git rev-parse HEAD > "$private_grade_directory/analysis-commit.txt"
-   shasum -a 256 uv.lock "$encoder_lock" > "$private_grade_directory/locks.sha256"
-   printf '%s\n' "$incident_id" > "$private_grade_directory/incident.txt"
+   .venv/bin/python -m research.experiments.p3.study_workflow prepare "$incident_id" "$private_grade_directory"
    ```
 
-3. Receive the CSV and disclosure privately. Record who reviewed, when, involvement, prior exposure and the evaluator's independence decision. If the reviewer is ineligible, keep the study pending and arrange another reviewer. Return incomplete or invalid submissions to the reviewer before any ranking.
-4. Freeze once the disclosure and submission are eligible. Use fresh output filenames for each attempt and keep shell overwrite protection enabled. Save the receipt, then run the three-arm comparison below from the recorded revision with the recorded incident and locks. Keep the submitted bytes, frozen copy, disclosure, receipt and resulting report together privately. Take the outcome, including adverse or inconclusive findings, to the owner for the P3 gate decision.
+3. Collect the CSV and separate disclosure privately. Record the reviewer's identifier, date, involvement and prior exposure. An evaluator must decide whether independence is established. Return incomplete or invalid submissions to the reviewer before any ranking.
+4. From the pinned checkout, use the qualified local encoder environment for the recorded platform lock and the pinned snapshot. After confirming independence, run the following command. The confirmation flag records a human decision at invocation. Keep the actual disclosure separately in private storage.
+
+   ```sh
+   .venv/bin/python -m research.experiments.p3.study_workflow finish "$incident_id" "$private_grade_directory" \
+     "$completed_csv" "$encoder_python" "$snapshot" --independence-confirmed
+   ```
+
+The workflow checks the pinned inputs, freezes the exact returned bytes, binds the receipt to the input manifest, runs all three arms and saves the result. It atomically publishes owner-read-only `study-inputs.json`, `intake-receipt.json` and `comparison.json`. Identical retries verify the existing files. A different receipt cannot replace an earlier receipt or be scored in the same study directory. Each successful run writes a separate timing record linked to the result digest. Its monotonic batch durations cover BM25, encoding (including process startup), exhaustive cosine and fusion over the available orders. Database reads and metric calculation lie outside those stage measurements. Keep these records with the frozen grades and disclosure. The result includes per-query orders, counts, Recall@1/5, MRR, nDCG@5 and all-zero-query abstention. Take the outcome and operational fallback to the owner for a separate P3 decision.
+
+### Individual evaluator commands
 
 Use the [grading intake command](freeze_grades.py) on the evaluator's machine after independent review. Supply the completed regular CSV file and an existing private directory owned by the evaluator (mode 0700). Keep both outside Git working trees. Intake checks the physical parent directories of the submitted CSV and freeze destination for a `.git` directory or worktree marker file. The evaluator applies the same check when reading frozen grades. Save the printed receipt and subsequent report in the private evaluator directory.
 

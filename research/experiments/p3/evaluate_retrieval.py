@@ -8,6 +8,7 @@ import os
 import subprocess
 from pathlib import Path
 from statistics import fmean
+from time import perf_counter_ns
 from uuid import UUID
 
 from aegis.read_tools import CORPUS_SHA256, scoped_reviewed_passages
@@ -111,6 +112,7 @@ def evaluate(
     digest: str,
     *,
     compare: tuple[Path, Path] | None = None,
+    durations_ns: dict[str, int] | None = None,
 ) -> dict:
     if store.can_ingest():
         raise ValueError("reader_required")
@@ -125,13 +127,19 @@ def evaluate(
     ):
         raise ValueError("corpus_mismatch")
     # Rank only the authorized snapshot and the ungraded template text.
+    start = perf_counter_ns()
     words = {qid: lexical(list(pool.values()), query) for qid, query in queries.items()}
+    after_bm25 = perf_counter_ns()
+    if durations_ns is not None:
+        durations_ns["bm25_batch"] = after_bm25 - start
     arms = {"bm25": words}
     keys = sorted(pool)
     if compare:
+        before_encode = perf_counter_ns()
         vectors = study_vectors(
             *compare, [pool[k]["body"] for k in keys] + list(queries.values())
         )
+        after_encode = perf_counter_ns()
         docs = dict(zip(keys, vectors[: len(keys)], strict=True))
         norms = {key: math.hypot(*vec) for key, vec in docs.items()}
         dense = {}
@@ -140,9 +148,16 @@ def evaluate(
             dense[qid] = sorted(
                 keys, key=lambda k: (-math.sumprod(vec, docs[k]) / norms[k], k)
             )
+        after_cosine = perf_counter_ns()
         arms.update(
             dense=dense, fusion={qid: fuse(words[qid], dense[qid]) for qid in queries}
         )
+        if durations_ns is not None:
+            durations_ns.update(
+                encoding_batch=after_encode - before_encode,
+                cosine_batch=after_cosine - after_encode,
+                fusion_batch=perf_counter_ns() - after_cosine,
+            )
     grades: dict[str, dict[str, int]] = {qid: {} for qid in queries}
     for qid, _, key, _, grade in submitted:
         grades[qid][key] = int(grade)
