@@ -65,7 +65,7 @@ Give an independent reviewer the blank CSV and the [reviewer instructions](GRADI
 
 Freeze the completed grades before running retrieval for these queries. Reject missing, duplicate or extra pairs, modified text and grades outside 0/1/2. Count grades 1 and 2 as relevant for Recall@K and reciprocal rank. Use the ordinal grades for nDCG. Report all-zero queries separately for abstention. Retain the original two-query pilot as development evidence.
 
-Use the [grading intake command](freeze_grades.py) on the evaluator's machine after independent review. Supply the completed regular CSV file and an existing private directory owned by the evaluator (mode 0700). Keep both outside the repository.
+Use the [grading intake command](freeze_grades.py) on the evaluator's machine after independent review. Supply the completed regular CSV file and an existing private directory owned by the evaluator (mode 0700). Keep both outside Git working trees. Intake checks the physical parent directories of the submitted CSV and freeze destination for a `.git` directory or worktree marker file. The evaluator applies the same check when reading frozen grades. Save the printed receipt and subsequent report in the private evaluator directory.
 
 ```sh
 .venv/bin/python research/experiments/p3/freeze_grades.py "$completed_csv" "$private_grade_directory"

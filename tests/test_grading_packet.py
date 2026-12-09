@@ -19,9 +19,11 @@ def packet(rows):
 def test_blank_study_grades_are_rejected(tmp_path):
     from research.experiments.p3 import freeze_grades as grades
 
+    blank = tmp_path / "blank.csv"
+    blank.write_bytes(grades.TEMPLATE.read_bytes())
     with pytest.raises(ValueError, match="invalid_grade"):
-        grades.freeze(grades.TEMPLATE, tmp_path)
-    assert not list(tmp_path.iterdir())
+        grades.freeze(blank, tmp_path)
+    assert list(tmp_path.iterdir()) == [blank]
 
 
 def test_private_freeze_validates_exact_pairs_and_preserves_original_bytes(
@@ -77,3 +79,44 @@ def test_private_freeze_validates_exact_pairs_and_preserves_original_bytes(
     frozen.write_bytes(b"corrupt")
     with pytest.raises(ValueError, match="freeze_conflict"):
         grades.freeze(submitted, vault)
+
+
+@pytest.mark.parametrize("linked", [False, True], ids=["checkout", "linked-worktree"])
+def test_private_intake_rejects_worktree_paths(tmp_path, monkeypatch, linked):
+    from research.experiments.p3 import freeze_grades as grades
+
+    checkout = tmp_path / "checkout"
+    checkout.mkdir()
+    marker = checkout / ".git"
+    if linked:
+        marker.write_text("gitdir: ../metadata/worktrees/example\n")
+    else:
+        marker.mkdir()
+    inside = checkout / "private"
+    inside.mkdir(mode=0o700)
+    alias = tmp_path / "alias"
+    alias.symlink_to(checkout, target_is_directory=True)
+    vault = tmp_path / "outside"
+    vault.mkdir(mode=0o700)
+    row = ["invented", "example query", "example digest", "example passage"]
+    monkeypatch.setattr(grades, "template_rows", lambda: [[*row, ""]])
+    data = packet([[*row, "1"]])
+    external = tmp_path / "completed.csv"
+    external.write_bytes(data)
+
+    with pytest.raises(ValueError, match="outside_worktree_required"):
+        grades.freeze(external, alias / "private")
+    assert not list(inside.iterdir())
+
+    local = inside / "completed.csv"
+    local.write_bytes(data)
+    with pytest.raises(ValueError, match="outside_worktree_required"):
+        grades.freeze(alias / "private" / local.name, vault)
+    assert not list(vault.iterdir())
+
+    digest = hashlib.sha256(data).hexdigest()
+    frozen = inside / (digest + ".csv")
+    frozen.write_bytes(data)
+    frozen.chmod(0o400)
+    with pytest.raises(ValueError, match="outside_worktree_required"):
+        grades.frozen_rows(inside, digest, grades.template_rows())

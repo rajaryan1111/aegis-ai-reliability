@@ -51,12 +51,32 @@ def validated_rows(data: bytes, template: list[list[str]]) -> list[list[str]]:
 
 
 @contextmanager
-def private_directory(directory: Path):
-    fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+def external_directory(directory: Path, *, private: bool):
+    flags = os.O_RDONLY | os.O_DIRECTORY
+    fd = os.open(directory, flags | (os.O_NOFOLLOW if private else 0))
     try:
         info = os.fstat(fd)
-        if info.st_uid != os.getuid() or info.st_mode & 0o077:
+        if private and (info.st_uid != os.getuid() or info.st_mode & 0o077):
             raise ValueError("private_directory_required")
+        # Inspect the physical parents of the directory used for the file operation.
+        ancestor = os.dup(fd)
+        try:
+            while True:
+                try:
+                    os.stat(".git", dir_fd=ancestor, follow_symlinks=False)
+                except FileNotFoundError:
+                    pass
+                else:
+                    raise ValueError("outside_worktree_required")
+                parent = os.open("..", flags, dir_fd=ancestor)
+                os.close(ancestor)
+                ancestor = parent
+                parent_info = os.fstat(ancestor)
+                if os.path.samestat(info, parent_info):
+                    break
+                info = parent_info
+        finally:
+            os.close(ancestor)
         yield fd
     finally:
         os.close(fd)
@@ -69,7 +89,7 @@ def frozen_rows(
         raise ValueError("invalid_grade_digest")
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
     with (
-        private_directory(directory) as fd,
+        external_directory(directory, private=True) as fd,
         os.fdopen(os.open(digest + ".csv", flags, dir_fd=fd), "rb") as f,
     ):
         info = os.fstat(f.fileno())
@@ -87,14 +107,17 @@ def frozen_rows(
 
 def freeze(submission: Path, directory: Path) -> dict:
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-    with os.fdopen(os.open(submission, flags), "rb") as source:
+    with (
+        external_directory(submission.parent, private=False) as source_fd,
+        os.fdopen(os.open(submission.name, flags, dir_fd=source_fd), "rb") as source,
+    ):
         if not stat.S_ISREG(os.fstat(source.fileno()).st_mode):
             raise ValueError("regular_file_required")
         data = source.read(MAX_BYTES + 1)
     submitted = validated_rows(data, template_rows())
     digest = hashlib.sha256(data).hexdigest()
     name = digest + ".csv"
-    with private_directory(directory) as directory_fd:
+    with external_directory(directory, private=True) as directory_fd:
         temp = "." + uuid4().hex
         fd = os.open(
             temp, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600, dir_fd=directory_fd
