@@ -118,7 +118,7 @@ def evaluate(
     submitted = intake.frozen_rows(directory, digest, template)
     queries = {r[0]: r[1] for r in template}
     candidates = {r[2] for r in template}
-    pool = scoped_reviewed_passages(store, incident)
+    pool = scoped_reviewed_passages(store, incident, registered=True)
     if (
         len(pool) != len(candidates)
         or {p["content_sha256"] for p in pool.values()} != candidates
@@ -174,7 +174,7 @@ def evaluate(
             result, sort_keys=True, separators=(",", ":"), allow_nan=False
         ).encode()
     ).hexdigest()
-    if scoped_reviewed_passages(store, incident) != pool:
+    if scoped_reviewed_passages(store, incident, registered=True) != pool:
         raise ValueError("corpus_changed")
     return result
 

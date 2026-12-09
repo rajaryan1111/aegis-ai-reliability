@@ -169,6 +169,44 @@ async def test_registration_rechecked_on_replay(environment):
         )
 
 
+async def test_handle_revoked_while_reading_case_request(environment):
+    app, tokens, payload, _, config, path = environment
+
+    async def upload():
+        raw = json.dumps(payload).encode()
+        yield raw[:1]
+        config["principals"][0]["artifact_handles"] = []
+        path.write_text(json.dumps(config))
+        yield raw[1:]
+
+    headers = bearer(tokens["a_ingestor"]) | {"Content-Type": "application/json"}
+    async with client_for(app) as client:
+        response = await client.post("/v1/cases", headers=headers, content=upload())
+    assert_error(response, 404)
+    assert not Path(config["store_root"]).exists()
+
+
+async def test_partition_storage_failure_is_retryable(environment, db_roles):
+    import psycopg
+
+    app, tokens, payload, _, config, _ = environment
+    headers = bearer(tokens["a_ingestor"])
+    root = Path(config["store_root"])
+    root.touch()
+    async with client_for(app) as client:
+        assert_error(await client.post("/v1/cases", headers=headers, json=payload), 503)
+        with psycopg.connect(db_roles["admin"]) as db:
+            assert db.execute("SELECT count(*) FROM aegis.quarantine").fetchone() == (
+                0,
+            )
+            assert db.execute(
+                "SELECT count(*) FROM aegis.case_manifest"
+            ).fetchone() == (0,)
+        root.unlink()
+        retry = await client.post("/v1/cases", headers=headers, json=payload)
+        assert retry.status_code == 202
+
+
 async def test_boundary_and_error_redaction(environment, caplog):
     app, tokens, payload, _, config, path = environment
     headers = bearer(tokens["a_ingestor"])
@@ -690,3 +728,94 @@ async def test_run_poll_is_consistent_with_concurrent_report(
             None,
         )
     assert "evidence" not in poll and "evidence" not in terminal
+
+
+@pytest.mark.parametrize("retry", [False, True])
+async def test_run_submission_rechecks_bearer_after_body(environment, db_roles, retry):
+    import psycopg
+    from test_retrieval import seed_incident
+
+    app, tokens, _, _, config, registry = environment
+    incident = seed_incident(db_roles, "a", Path(config["store_root"]))
+    url = f"/v1/incidents/{incident}/runs"
+    headers = bearer(tokens["a_ingestor"]) | {
+        "Idempotency-Key": str(uuid4()),
+        "Content-Type": "application/json",
+    }
+    body = {"profile": "offline-trigger-v1", "expected_revision": 1}
+
+    async def revoke_while_streaming():
+        config["principals"] = [
+            p for p in config["principals"] if p["dsn"] != db_roles["a_ingestor"]
+        ]
+        registry.write_text(json.dumps(config))
+        yield json.dumps(body).encode()
+
+    async with client_for(app) as client:
+        if retry:
+            assert (
+                await client.post(url, headers=headers, json=body)
+            ).status_code == 202
+        assert_error(
+            await client.post(url, headers=headers, content=revoke_while_streaming()),
+            401,
+        )
+    with psycopg.connect(db_roles["admin"]) as db:
+        assert db.execute("SELECT count(*) FROM aegis.run_request").fetchone() == (
+            int(retry),
+        )
+
+
+@pytest.mark.parametrize("conditional", [False, True])
+@pytest.mark.parametrize(("change", "status"), [("token", 401), ("scope", 404)])
+async def test_incident_release_rechecks_authority_after_render(
+    environment, db_roles, monkeypatch, conditional, change, status
+):
+    import psycopg
+
+    from aegis import api
+    from aegis.replay import replay
+    from aegis.store import FoundationStore
+
+    app, tokens, payload, _, config, registry = environment
+    async with client_for(app) as client:
+        receipt = await client.post(
+            "/v1/cases", headers=bearer(tokens["a_ingestor"]), json=payload
+        )
+        assert receipt.status_code == 202
+        incident = replay(
+            FoundationStore(db_roles["a_ingestor"]),
+            UUID(receipt.json()["case_id"]),
+            Path(config["store_root"]),
+        )
+        url = f"/v1/incidents/{incident}"
+        headers = bearer(tokens["a_reader"])
+        if conditional:
+            headers["If-None-Match"] = (await client.get(url, headers=headers)).headers[
+                "etag"
+            ]
+        render = api.JSONResponse.render
+
+        def withdraw_after_render(response, content):
+            body = render(response, content)
+            if "candidates" in content:
+                if change == "token":
+                    config["principals"] = [
+                        p
+                        for p in config["principals"]
+                        if p["dsn"] != db_roles["a_reader"]
+                    ]
+                    registry.write_text(json.dumps(config))
+                else:
+                    with psycopg.connect(db_roles["admin"]) as db:
+                        db.execute(
+                            "UPDATE aegis.principal_scope SET resource_id=%s WHERE login_name=%s",
+                            (uuid4(), "a_reader"),
+                        )
+            return body
+
+        monkeypatch.setattr(api.JSONResponse, "render", withdraw_after_render)
+        response = await client.get(url, headers=headers)
+        assert_error(response, status)
+        assert response.headers["cache-control"] == "no-store"
+        assert "etag" not in response.headers

@@ -1,6 +1,6 @@
 # Execution tracker
 
-**Core MVP implementation is estimated at 42%. P3 is open.** The independent human review has not started. The blank reviewer packet is ready. The P3 branch includes the evidence authorization and P2 threshold fixes. Research PR #1 merged at `4743f11`. Implementation PRs #2–4 remain stacked for review. [Reviewer instructions](research/experiments/p3/GRADING_INSTRUCTIONS.md) · [Audit](docs/PROGRESS_AUDIT.md)
+**Core MVP implementation is estimated at 42%. P3 is open.** The independent human review has not started. The blank reviewer packet is ready. The corrected P1 and P2 heads include their own scoped fixes. Research PR #1 merged at `4743f11`. Implementation PRs #2–4 remain stacked for review. [Reviewer instructions](research/experiments/p3/GRADING_INSTRUCTIONS.md) · [Audit](docs/PROGRESS_AUDIT.md)
 
 ### Phase progress on the implementation branch
 
@@ -10,7 +10,7 @@ These are coarse milestone estimates as of 9 December 2026. The same rubric cred
 |---|---:|---|
 | P0 · research | 100% | Conditional research gate reviewed and merged. Ten originals preserved. Source coverage and dataset admission limits remain recorded. [Research tracker](research/RESEARCH_TRACKER.md) |
 | P1 · foundation | 100% | Local registered import, replay, audit and restricted two-tenant fixtures passed. Integration review remains open in PR #2. [Native lab](docs/LOCAL_FOUNDATION.md) |
-| P2 · models | 100% | Local T03–T05 gate passed, including 38 archived configurations and 12 sealed prediction sets. The P3 branch includes the tied-score correction. Integration review remains open in PR #3. [P2 evidence](docs/P2_DEVELOPMENT.md) |
+| P2 · models | 100% | Local T03–T05 gate passed, including 38 archived configurations and 12 sealed prediction sets. PR #3 includes the tied-score correction. Integration review remains open in PR #3. [P2 evidence](docs/P2_DEVELOPMENT.md) |
 | P3 · retrieval and investigation | 50% | Scoped retrieval, restart, supported observation, abstention and the offline evaluator have executable evidence. Independent grades, measured comparison and owner disposition remain open. PR #4 is under development. [Protocol](research/experiments/p3/README.md) |
 | P4 · incident loop | 0% | Depends on reviewed P3. Consent, isolated action, observer, reconciliation and rollback await T10–12/17. [Roadmap](docs/PHASES.md) |
 | P5 · operator and lifecycle | 0% | Depends on P4. Operator walkthrough, lifecycle, audit anchor and restore evidence remain open. [Acceptance](docs/TEST_PLAN.md) |
@@ -18,6 +18,18 @@ These are coarse milestone estimates as of 9 December 2026. The same rubric cred
 | P7 · optional extensions | 0% | Depends on reviewed P6. No optional study has passed its product gate. [Roadmap](docs/PHASES.md) |
 
 The P1–P6 roadmap midpoint weights are 40, 50, 50, 50, 40 and 42.5 planned hours. Credited progress is (40 + 50 + 25) / 272.5 = **42.2%**, rounded to 42%. This carries forward the prior half-phase judgment for P3. P0 and optional P7 sit outside the core denominator. Time spent and production readiness are unmeasured.
+
+### Review and research status · 9 December
+
+All three implementation PRs received a code and integration review against their own bases. The review covered contracts, authorization, failure handling, migrations, dependency locks and regression coverage. Owner approvals are separate and remain pending on all three PRs.
+
+| PR and base | Engineering disposition | Owner or scientific decision |
+|---|---|---|
+| [#2](https://github.com/rajaryan1111/aegis-ai-reliability/pull/2) against main | Ready for scoped foundation approval at `f5367a9`. Storage retry and directory durability, grant-bound reads and upload reauthorization are on this head. [Push](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48366601855) and [PR CI](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48366616610) passed. | Owner decides whether to accept the local synthetic foundation. Production identity, external audit and retention remain later gates. |
+| [#3](https://github.com/rajaryan1111/aegis-ai-reliability/pull/3) against corrected #2 | Ready for scoped P2 approval at `b86bd32`, after #2. Coverage-aware replay, the tied-score regression and incident response checks are on this head. [Push](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48366767401) and [PR CI](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48366786313) passed. | Accept the development and sealed software evidence within its population. Held-out comparative effectiveness remains unvalidated. Recheck the merge base and CI after #2 integrates. |
+| [#4](https://github.com/rajaryan1111/aegis-ai-reliability/pull/4) against corrected #3 | Reviewed offline graph, retrieval, evidence release and private scoring. Run submission rechecks the bearer after upload. Scoring requires the scoped registration and its deterministic document and passage IDs. | P3 acceptance remains open. Grade coverage is 0/48 independent judgments, covering 0/8 completed queries. Compare the three arms after eligibility and freezing, then record the owner's disposition. |
+
+Review coverage is 3/3 PRs. Formal owner acceptance is pending. The effort-weighted implementation estimate above remains 42.2%. The 38 archived P2 configurations and 12 sealed prediction sets are separate from independent research validation. Later-phase eligibility and the zero-cost host alternatives are recorded in the [host assessment](docs/DEPLOYMENT.md#p4-host-assessment--9-december-2026).
 
 ### Verified milestones
 
@@ -32,4 +44,8 @@ The P1–P6 roadmap midpoint weights are 40, 50, 50, 50, 40 and 42.5 planned hou
 
 Latest verified merged foundation: 4743f1198d47d7df0fb13b31bae2061fd5be8753. The first implementation branch checkpoint contains the P1 evidence.
 
-P1 verified at c3b1928. P2 [protocol and results](docs/P2_DEVELOPMENT.md) on codex/p2-causal-baselines. No final cohort evaluated.
+P1 originally verified at c3b1928. P2 [protocol and results](docs/P2_DEVELOPMENT.md) on codex/p2-causal-baselines. No final cohort evaluated.
+
+PR #2 review corrected request scope and upload authorization, retryable storage failures, and directory durability. The CI checkout action now uses its pinned Node 24 runtime. Owner integration review remains open.
+
+PR #3 review brought the all-positive threshold, coverage and archival replay guards, and incident response authorization to the P2 branch. Keep the archived development measurements. Owner approval of the stacked local software gates remains pending.

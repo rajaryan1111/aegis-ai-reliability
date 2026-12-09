@@ -163,7 +163,7 @@ def authorize(request: Request) -> Session:
     raise HTTPException(401)
 
 
-def release_store(request: Request, session: Session) -> Investigation:
+def release_session(request: Request, session: Session) -> Session:
     current = authorize(request)
     if (
         current.scope != session.scope
@@ -171,7 +171,11 @@ def release_store(request: Request, session: Session) -> Investigation:
         or current.config.store_root != session.config.store_root
     ):
         raise HTTPException(404)
-    return current.store
+    return current
+
+
+def release_store(request: Request, session: Session) -> Investigation:
+    return release_session(request, session).store
 
 
 def publish(session: Session, body: CaseRequest) -> dict:
@@ -186,7 +190,7 @@ def publish(session: Session, body: CaseRequest) -> dict:
     try:
         manifest = parse_manifest(raw)
         scope = (session.actor.tenant_id, manifest.resource_id, manifest.source_id)
-        if session.store.registration() != scope:
+        if session.scope != scope:
             raise HTTPException(404)
         if (
             body.source_id != manifest.source_id
@@ -202,7 +206,9 @@ def publish(session: Session, body: CaseRequest) -> dict:
             tenant_id=session.actor.tenant_id,
         )
     except IngestionError as exc:
-        session.store.quarantine(artifact.manifest_sha256, exc.code)
+        session.store.quarantine(
+            artifact.manifest_sha256, exc.code, scope=session.scope
+        )
         raise
     receipt = session.store.ingest(prepared)
     return {
@@ -294,18 +300,19 @@ def create_app() -> FastAPI:
         if "idempotency-key" in request.headers:
             raise HTTPException(400)
         body = await read_body(request, CaseRequest)
-        return await run_in_threadpool(publish, session, body)
+        current = await run_in_threadpool(release_session, request, session)
+        return await run_in_threadpool(publish, current, body)
 
     @app.get("/v1/cases/{case_id}")
     def get_case(case_id: UUID, session: Annotated[Session, Depends(authorize)]):
-        case = session.store.get_case(case_id)
+        case = session.store.get_case(case_id, scope=session.scope)
         if case is None:
             raise HTTPException(404)
         return case
 
     @app.get("/v1/jobs/{job_id}")
     def get_job(job_id: UUID, session: Annotated[Session, Depends(authorize)]):
-        job = session.store.get_job(job_id)
+        job = session.store.get_job(job_id, scope=session.scope)
         if job is None:
             raise HTTPException(404)
         return job
@@ -333,6 +340,11 @@ def create_app() -> FastAPI:
             item.strip().removeprefix("W/")
             for item in request.headers.get("if-none-match", "").split(",")
         ]
+        final = release_store(request, session).get_incident(incident_id)
+        if final is None or final["case_id"] != current["case_id"]:
+            raise HTTPException(404)
+        if final["revision"] != current["revision"]:
+            raise HTTPException(503)
         if etag in tags or "*" in tags:
             return Response(status_code=304, headers={"ETag": etag})
         response.headers["ETag"] = etag
@@ -352,13 +364,14 @@ def create_app() -> FastAPI:
         ):
             raise HTTPException(400)
         body = await read_body(request, RunRequest)
-        receipt = await run_in_threadpool(
-            session.store.submit,
-            incident_id,
-            body.expected_revision,
-            body.profile,
-            hashlib.sha256(keys[0].encode("ascii")).hexdigest(),
-        )
+        key_digest = hashlib.sha256(keys[0].encode("ascii")).hexdigest()
+
+        def submit_current():
+            return release_store(request, session).submit(
+                incident_id, body.expected_revision, body.profile, key_digest
+            )
+
+        receipt = await run_in_threadpool(submit_current)
         if receipt is None:
             raise HTTPException(404)
         return receipt

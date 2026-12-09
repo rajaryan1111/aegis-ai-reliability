@@ -9,7 +9,7 @@ import shutil
 import subprocess
 from pathlib import Path
 from typing import LiteralString, cast
-from uuid import UUID, uuid5
+from uuid import UUID
 
 import psycopg
 from psycopg import sql
@@ -158,9 +158,17 @@ def migrate_corpus(db: psycopg.Connection) -> None:
         migration = (ROOT / "migrations" / "009_corpus_registration.sql").read_text()
         db.execute(cast(LiteralString, migration))
 
+    if db.execute("SELECT to_regclass('aegis.registered_corpus_scope')").fetchone() == (
+        None,
+    ):
+        migration = (
+            ROOT / "migrations" / "010_registered_corpus_scope.sql"
+        ).read_text()
+        db.execute(cast(LiteralString, migration))
+
 
 def register_runbooks(db: psycopg.Connection, tenant: str) -> bool:
-    from aegis.read_tools import CORPUS_SHA256, reviewed_passages
+    from aegis.read_tools import CORPUS_SHA256, reviewed_passages, runbook_ids
 
     if tenant not in ("a", "b"):
         raise ValueError("unknown_tenant")
@@ -181,8 +189,7 @@ def register_runbooks(db: psycopg.Connection, tenant: str) -> bool:
             is not None
         )
         for index, passage in enumerate(reviewed_passages()):
-            document = uuid5(scope[2], f"{scope[0]}/{scope[1]}/owned/headings/{index}")
-            ref = uuid5(document, str(passage[1]))
+            document, ref = runbook_ids(scope, index, passage[1])
             existing = db.execute(
                 """SELECT resource_id,source_id,passage_id,document_id,body,revision,
                 offset_start,acquired_at,valid_from,valid_until,revoked_at FROM aegis.passage

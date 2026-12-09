@@ -65,6 +65,14 @@ Give an independent reviewer the blank CSV and the [reviewer instructions](GRADI
 
 Freeze the completed grades before running retrieval for these queries. Reject missing, duplicate or extra pairs, modified text and grades outside 0/1/2. Count grades 1 and 2 as relevant for Recall@K and reciprocal rank. Use the ordinal grades for nDCG. Report all-zero queries separately for abstention. Retain the original two-query pilot as development evidence.
 
+### Recruiting and collecting the review
+
+Ask one colleague outside the project who can read English incident runbooks, such as an on-call engineer or technical support practitioner. Familiarity with operational language is enough. No machine-learning or spreadsheet expertise is required. Check independence privately before sharing the packet. A project contributor or someone exposed to study rankings cannot supply the independent review.
+
+A neutral invitation is “Would you be willing to read eight short technical questions and judge how well six passages answer each one? You would work alone using a short written guide. Before I send the files, please tell me about any involvement in creating these materials or prior exposure to expected answers or rankings.”
+
+Use an existing private, access-controlled transfer channel restricted to the named reviewer and evaluator, or hand the files over directly on encrypted storage. Confirm the recipient. Send only the two reviewer files, with no examples drawn from the study, baseline results, repository links or suggested number of positive grades. Receive the completed CSV by the same private route and collect the disclosure separately. Save both outside Git in the evaluator's owner-only directory. If a format correction is needed, return just the formatting issue to the original reviewer. Preserve the returned bytes and keep any correction separately.
+
 ### Evaluator handoff
 
 1. Select a human who had no role in developing the queries, passages or retrieval system and has had no exposure to expected labels or study rankings. Give them just `GRADING_INSTRUCTIONS.md` and `retrieval_grading.csv` as files. The repository and this evaluator protocol contain development results.
@@ -92,7 +100,7 @@ The command checks all 48 pairs against the pinned blank template and accepts on
 
 ### Score the scoped lexical baseline
 
-After independent grading and freeze, register the six headed passages for the chosen incident's tenant. On the evaluator's machine, set `AEGIS_RUN_DSN` to the lab's restricted reader over its local Unix socket. Use the grade digest from the retained intake receipt and keep the output in the private evaluator directory.
+Register the six headed passages for the chosen incident’s tenant before receiving grades. After independent grading and freeze, use that registration for scoring. On the evaluator's machine, set `AEGIS_RUN_DSN` to the lab's restricted reader over its local Unix socket. Use the grade digest from the retained intake receipt and keep the output in the private evaluator directory.
 
 ```sh
 .venv/bin/python -m research.experiments.p3.evaluate_retrieval \
@@ -117,7 +125,7 @@ grades_sha256=$(.venv/bin/python -c 'import json,sys; print(json.load(sys.stdin)
 
 Accept the receipt and report only after their commands exit successfully. Both scoring profiles record the six passage digests in ascending passage-UUID order in `passage_sha256_by_uuid_order`. This preserves the actual tie order for replay. The result digest covers this field. Verify the archived report by hashing its sorted, compact UTF-8 JSON with the `result_sha256` field removed and comparing against that field.
 
-The evaluator checks the grade receipt and the entire scoped corpus before encoding. The isolated CPU process receives only the six passage bodies, followed by the ungraded query texts. It verifies the ten model files. The parent checks the weight digest, vector count, 384 dimensions and unit norms, and rechecks corpus access before returning results.
+The evaluator checks the frozen grades, the scoped database registration and all six registered document and passage identifiers before encoding and verifies the corpus again before returning a result. The isolated CPU process receives only the six passage bodies, followed by the ungraded query texts. It verifies the ten model files. The parent checks the weight digest, vector count, 384 dimensions and unit norms, and rechecks corpus access before returning results.
 
 The `scoped-exact-comparison-v1` profile computes cosine order exhaustively in Python over the authorized passages. Equal scores use ascending passage UUID. This measures offline ranking quality. The pgvector query path has separate development evidence above. BM25 and fusion reuse the native ranking functions. Fusion adds reciprocal ranks with constant 60 and returns up to five passages. Dense retrieval returns all six. Both arms always return candidates for a complete pool, so every all-zero query counts as a failed abstention for those arms. The comparison records the model revision and weight digest plus the rankings, counts and metrics for each arm.
 

@@ -206,3 +206,32 @@ def test_three_arm_cli_with_offline_encoder(
     assert [
         len(report["arms"][arm]["queries"]["t2"]) for arm in ("bm25", "dense", "fusion")
     ] == [0, 6, 5]
+
+
+@pytest.mark.parametrize(
+    "change", ["missing_registration", "passage_id", "document_id"]
+)
+def test_grading_requires_registered_passage_identities(
+    db_roles, graded_incident, tmp_path, monkeypatch, change
+):
+    from aegis.lab import register_runbooks
+    from research.experiments.p3 import evaluate_retrieval as evaluator
+
+    incident, reader, digest = graded_incident
+    with psycopg.connect(db_roles["admin"]) as db:
+        if change == "missing_registration":
+            assert register_runbooks(db, "b")
+            db.execute(
+                "DELETE FROM aegis.corpus_registration WHERE tenant_id=%s",
+                (reader.tenant_id(),),
+            )
+        elif change == "passage_id":
+            db.execute("UPDATE aegis.passage SET passage_id=gen_random_uuid()")
+        else:
+            db.execute("UPDATE aegis.passage SET document_id=gen_random_uuid()")
+    assert len(reader.passages(incident)) == 6
+    monkeypatch.setattr(
+        evaluator, "lexical", lambda *args: pytest.fail("ranking started")
+    )
+    with pytest.raises(ValueError, match="corpus_mismatch"):
+        evaluator.evaluate(reader, incident, tmp_path, digest)

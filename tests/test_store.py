@@ -52,6 +52,21 @@ def test_t01_concurrent_publication_conflicting_revision_and_hashes(db_roles, tm
         assert counts == (1, 1, 1)
 
 
+def test_reads_stay_bound_to_scope_after_login_reassignment(db_roles, tmp_path):
+    reader = FoundationStore(db_roles["a_reader"])
+    original_scope = reader.registration()
+    case = prepared(2, tmp_path)
+    receipt = FoundationStore(db_roles["b_ingestor"]).ingest(case)
+    with psycopg.connect(db_roles["admin"]) as db:
+        db.execute(
+            "UPDATE aegis.principal_scope SET tenant_id=%s WHERE login_name='a_reader'",
+            (case.tenant_id,),
+        )
+    assert reader.get_case(receipt["case_id"], scope=original_scope) is None
+    assert reader.get_job(receipt["job_id"], scope=original_scope) is None
+    assert reader.get_case(receipt["case_id"], scope=reader.registration())
+
+
 @pytest.mark.parametrize(
     ("tenant", "other", "number", "other_number"), [("a", "b", 1, 2), ("b", "a", 2, 1)]
 )

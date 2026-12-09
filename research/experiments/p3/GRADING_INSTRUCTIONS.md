@@ -3,7 +3,7 @@
 You will judge how well each passage answers the query beside it. The packet contains eight queries and six passages per query. Use only this sheet and the [blank CSV](retrieval_grading.csv). Work independently, without rankings, answer keys or model assistance.
 
 1. Before you start, tell the evaluator if you helped develop these passages, queries or retrieval system, or have seen expected answers or rankings. Wait for the evaluator to confirm you can review independently.
-2. Save a private copy of the CSV outside the repository. Open it as UTF-8 text or import all columns as text in a spreadsheet. The passage order carries no relevance information.
+2. Save a private copy of the CSV outside the repository. Open it as UTF-8 text or import all columns as text in a spreadsheet. A CSV is a plain-text table. Each row contains a question and a passage to read. The same question appears six times. Leave the first four columns as supplied and type your judgment in the last column, named `grade`. The passage order carries no relevance information.
 3. Read the query and passage together. In the last column, enter one digit for that pair.
 
    | Grade | When to assign it |

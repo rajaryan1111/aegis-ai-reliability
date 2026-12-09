@@ -130,13 +130,25 @@ def reviewed_passages() -> tuple[tuple, ...]:
     return tuple((body, corpus["revision"], 0, *dates) for body in corpus["passages"])
 
 
+def runbook_ids(scope: tuple[UUID, UUID, UUID], index: int, revision: int):
+    tenant, resource, source = scope
+    document = uuid5(source, f"{tenant}/{resource}/owned/headings/{index}")
+    return document, uuid5(document, str(revision))
+
+
 def scoped_reviewed_passages(
-    store: FoundationStore, incident_id: UUID, ref: UUID | None = None
+    store: FoundationStore,
+    incident_id: UUID,
+    ref: UUID | None = None,
+    *,
+    registered: bool = False,
 ) -> dict[UUID, dict]:
-    return {
-        p["passage_id"]: p
-        for p in store.passages(incident_id, ref)
-        if tuple(
+    reviewed = reviewed_passages()
+    eligible = {}
+    for p in store.passages(
+        incident_id, ref, corpus_sha256=CORPUS_SHA256 if registered else None
+    ):
+        entry = tuple(
             p[k]
             for k in (
                 "body",
@@ -147,8 +159,16 @@ def scoped_reviewed_passages(
                 "valid_until",
             )
         )
-        in reviewed_passages()
-    }
+        if entry not in reviewed:
+            continue
+        if registered:
+            scope = (p["tenant_id"], p["resource_id"], p["source_id"])
+            if (p["document_id"], p["passage_id"]) != runbook_ids(
+                scope, reviewed.index(entry), p["revision"]
+            ):
+                raise ValueError("corpus_mismatch")
+        eligible[p["passage_id"]] = p
+    return eligible
 
 
 def _documents(eligible: dict[UUID, dict], request: PassageSearch | EvidenceRead):
