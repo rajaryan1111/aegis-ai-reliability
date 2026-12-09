@@ -1,5 +1,7 @@
 # Canonical documentation
 
+[Run and verify the native foundation](LOCAL_FOUNDATION.md)
+
 | Responsibility | Authoritative documents |
 |---|---|
 | Goal and operator workflow | [Requirements](PRD.md), [design](DESIGN.md), [incident states](APP_FLOW.md) |

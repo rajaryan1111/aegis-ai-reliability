@@ -1,0 +1,389 @@
+{
+  "schema_version": "telemetry.v1",
+  "observations": [
+    {
+      "stream": "stream-01",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:00:00Z",
+      "arrived_at": "2026-12-01T00:00:01Z",
+      "value": 31
+    },
+    {
+      "stream": "stream-01",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:00:00Z",
+      "arrived_at": "2026-12-01T00:00:01Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-01",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:00:00Z",
+      "arrived_at": "2026-12-01T00:00:01Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-02",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:00:00Z",
+      "arrived_at": "2026-12-01T00:00:01Z",
+      "value": 20
+    },
+    {
+      "stream": "stream-02",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:00:00Z",
+      "arrived_at": "2026-12-01T00:00:01Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-02",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:00:00Z",
+      "arrived_at": "2026-12-01T00:00:01Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-01",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:00:15Z",
+      "arrived_at": "2026-12-01T00:00:16Z",
+      "value": 32
+    },
+    {
+      "stream": "stream-01",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:00:15Z",
+      "arrived_at": "2026-12-01T00:00:16Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-01",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:00:15Z",
+      "arrived_at": "2026-12-01T00:00:16Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-02",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:00:15Z",
+      "arrived_at": "2026-12-01T00:00:16Z",
+      "value": 21
+    },
+    {
+      "stream": "stream-02",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:00:15Z",
+      "arrived_at": "2026-12-01T00:00:16Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-02",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:00:15Z",
+      "arrived_at": "2026-12-01T00:00:16Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-01",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:00:30Z",
+      "arrived_at": "2026-12-01T00:00:31Z",
+      "value": null
+    },
+    {
+      "stream": "stream-01",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:00:30Z",
+      "arrived_at": "2026-12-01T00:00:31Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-01",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:00:30Z",
+      "arrived_at": "2026-12-01T00:00:31Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-02",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:00:30Z",
+      "arrived_at": "2026-12-01T00:00:31Z",
+      "value": 19
+    },
+    {
+      "stream": "stream-02",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:00:30Z",
+      "arrived_at": "2026-12-01T00:00:31Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-02",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:00:30Z",
+      "arrived_at": "2026-12-01T00:00:31Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-01",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:00:45Z",
+      "arrived_at": "2026-12-01T00:00:46Z",
+      "value": 31
+    },
+    {
+      "stream": "stream-01",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:00:45Z",
+      "arrived_at": "2026-12-01T00:00:46Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-01",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:00:45Z",
+      "arrived_at": "2026-12-01T00:00:46Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-02",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:00:45Z",
+      "arrived_at": "2026-12-01T00:00:46Z",
+      "value": 20
+    },
+    {
+      "stream": "stream-02",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:00:45Z",
+      "arrived_at": "2026-12-01T00:00:46Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-02",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:00:45Z",
+      "arrived_at": "2026-12-01T00:00:46Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-01",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:01:00Z",
+      "arrived_at": "2026-12-01T00:01:01Z",
+      "value": 53
+    },
+    {
+      "stream": "stream-01",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:01:00Z",
+      "arrived_at": "2026-12-01T00:01:01Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-01",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:01:00Z",
+      "arrived_at": "2026-12-01T00:01:01Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-02",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:01:00Z",
+      "arrived_at": "2026-12-01T00:01:01Z",
+      "value": 240
+    },
+    {
+      "stream": "stream-02",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:01:00Z",
+      "arrived_at": "2026-12-01T00:01:01Z",
+      "value": 0.1
+    },
+    {
+      "stream": "stream-02",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:01:00Z",
+      "arrived_at": "2026-12-01T00:01:01Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-01",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:01:15Z",
+      "arrived_at": "2026-12-01T00:01:16Z",
+      "value": 64
+    },
+    {
+      "stream": "stream-01",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:01:15Z",
+      "arrived_at": "2026-12-01T00:01:16Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-01",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:01:15Z",
+      "arrived_at": "2026-12-01T00:01:16Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-02",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:01:15Z",
+      "arrived_at": "2026-12-01T00:01:16Z",
+      "value": 276
+    },
+    {
+      "stream": "stream-02",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:01:15Z",
+      "arrived_at": "2026-12-01T00:01:16Z",
+      "value": 0.15
+    },
+    {
+      "stream": "stream-02",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:01:15Z",
+      "arrived_at": "2026-12-01T00:01:16Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-01",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:01:30Z",
+      "arrived_at": "2026-12-01T00:01:31Z",
+      "value": 62
+    },
+    {
+      "stream": "stream-01",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:01:30Z",
+      "arrived_at": "2026-12-01T00:01:31Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-01",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:01:30Z",
+      "arrived_at": "2026-12-01T00:01:31Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-02",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:01:30Z",
+      "arrived_at": "2026-12-01T00:01:31Z",
+      "value": 290
+    },
+    {
+      "stream": "stream-02",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:01:30Z",
+      "arrived_at": "2026-12-01T00:01:31Z",
+      "value": 0.1
+    },
+    {
+      "stream": "stream-02",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:01:30Z",
+      "arrived_at": "2026-12-01T00:01:31Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-01",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:01:45Z",
+      "arrived_at": "2026-12-01T00:01:46Z",
+      "value": 58
+    },
+    {
+      "stream": "stream-01",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:01:45Z",
+      "arrived_at": "2026-12-01T00:01:46Z",
+      "value": 0
+    },
+    {
+      "stream": "stream-01",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:01:45Z",
+      "arrived_at": "2026-12-01T00:01:46Z",
+      "value": 50
+    },
+    {
+      "stream": "stream-02",
+      "metric": "latency",
+      "unit": "ms",
+      "event_time": "2026-12-01T00:01:45Z",
+      "arrived_at": "2026-12-01T00:01:46Z",
+      "value": 252
+    },
+    {
+      "stream": "stream-02",
+      "metric": "error_rate",
+      "unit": "ratio",
+      "event_time": "2026-12-01T00:01:45Z",
+      "arrived_at": "2026-12-01T00:01:46Z",
+      "value": 0.12
+    },
+    {
+      "stream": "stream-02",
+      "metric": "requests",
+      "unit": "count",
+      "event_time": "2026-12-01T00:01:45Z",
+      "arrived_at": "2026-12-01T00:01:46Z",
+      "value": 50
+    }
+  ]
+}

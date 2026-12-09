@@ -10,4 +10,4 @@
 | R10–R13 | Architecture, security, scientific protocol and synthesis reviewed within stated limits. [Synthesis](FINAL_RESEARCH_SYNTHESIS.md) |
 | D0–D2 | Product and contracts, roadmap, traceability and independent design review captured. [Gate](../docs/PRE_IMPLEMENTATION_AUDIT.md) |
 
-Subsequent work needs a new implementation authorization. Reopen a research item only for its missing observation or changed source version.
+Implementation was authorized after the research review. Current status lives in the [execution tracker](../TRACKER.md). Reopen a research item only for its missing observation or changed source version.

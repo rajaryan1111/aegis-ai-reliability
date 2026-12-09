@@ -1,0 +1,193 @@
+"""PostgreSQL contract tests use separate authenticated non-owner sessions."""
+
+import hashlib
+import json
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from pathlib import Path
+from uuid import UUID, uuid4
+
+import psycopg
+import pytest
+
+from aegis.ingestion import ingest_registered
+from aegis.store import FoundationStore, ImportConflict, ScopeDenied
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
+
+
+def prepared(tenant: int, root: Path):
+    owned = FIXTURES / "owned"
+    return ingest_registered(
+        (owned / "manifest.json").read_bytes(),
+        (owned / "telemetry.json").read_bytes(),
+        store_root=root,
+        tenant_id=UUID(int=tenant),
+    )
+
+
+def test_t01_concurrent_publication_conflicting_revision_and_hashes(db_roles, tmp_path):
+    store = FoundationStore(db_roles["a_ingestor"])
+    case = prepared(1, tmp_path)
+    with ThreadPoolExecutor(4) as pool:
+        receipts = list(pool.map(lambda _: store.ingest(case), range(8)))
+    assert sum(not r["replayed"] for r in receipts) == 1
+    assert len({(r["case_id"], r["job_id"]) for r in receipts}) == 1
+    identifier = receipts[0]["case_id"]
+    with pytest.raises(ImportConflict):
+        store.ingest(replace(case, source_sha256="b" * 64))
+    output = FoundationStore(db_roles["a_reader"]).get_case(identifier)
+    assert output is not None
+    assert output["manifest_sha256"] == case.manifest_sha256
+    assert output["observation_sha256"] == case.observation_sha256
+    assert (
+        output["partition_sha256"]
+        == hashlib.sha256((tmp_path / case.partition_path).read_bytes()).hexdigest()
+    )
+    assert output["snapshot"] == case.snapshot and output["state"] == "ready"
+    assert "partition_path" not in output and "manifest" not in output
+    with psycopg.connect(db_roles["admin"]) as db:
+        counts = db.execute("""SELECT (SELECT count(*) FROM aegis.case_manifest),
+                (SELECT count(*) FROM aegis.job),(SELECT count(*) FROM aegis.audit_event)""").fetchone()
+        assert counts == (1, 1, 1)
+
+
+def test_reads_stay_bound_to_scope_after_login_reassignment(db_roles, tmp_path):
+    reader = FoundationStore(db_roles["a_reader"])
+    original_scope = reader.registration()
+    case = prepared(2, tmp_path)
+    receipt = FoundationStore(db_roles["b_ingestor"]).ingest(case)
+    with psycopg.connect(db_roles["admin"]) as db:
+        db.execute(
+            "UPDATE aegis.principal_scope SET tenant_id=%s WHERE login_name='a_reader'",
+            (case.tenant_id,),
+        )
+    assert reader.get_case(receipt["case_id"], scope=original_scope) is None
+    assert reader.get_job(receipt["job_id"], scope=original_scope) is None
+    assert reader.get_case(receipt["case_id"], scope=reader.registration())
+
+
+@pytest.mark.parametrize(
+    ("tenant", "other", "number", "other_number"), [("a", "b", 1, 2), ("b", "a", 2, 1)]
+)
+def test_t09_true_reader_writer_and_evaluator_boundaries(
+    db_roles, tmp_path, tenant, other, number, other_number
+):
+    own = prepared(number, tmp_path)
+    foreign = prepared(other_number, tmp_path)
+    writer = FoundationStore(db_roles[f"{tenant}_ingestor"])
+    reader = FoundationStore(db_roles[f"{tenant}_reader"])
+    evaluator = FoundationStore(db_roles[f"{tenant}_evaluator"])
+    res = writer.ingest(own)
+    other_res = FoundationStore(db_roles[f"{other}_ingestor"]).ingest(foreign)
+    assert writer.registration() == (own.tenant_id, own.resource_id, own.source_id)
+    assert writer.can_ingest() and not reader.can_ingest()
+    assert reader.get_case(res["case_id"]) and reader.get_job(res["job_id"])
+    assert reader.get_case(other_res["case_id"]) is None
+    assert reader.get_job(other_res["job_id"]) is None
+    with pytest.raises(ScopeDenied):
+        writer.ingest(foreign)
+    with pytest.raises(ScopeDenied):
+        writer.ingest(replace(own, resource_id=uuid4()))
+    with pytest.raises(ScopeDenied):
+        writer.ingest(replace(own, source_id=uuid4()))
+    with pytest.raises(ScopeDenied):
+        reader.ingest(own)
+    truth = json.loads((FIXTURES / "evaluation" / "labels.json").read_bytes())
+    evaluator.seal_label(res["case_id"], truth)
+    evaluator.seal_label(res["case_id"], truth)
+    assert evaluator.get_label(res["case_id"]) == truth
+    assert evaluator.get_label(other_res["case_id"]) is None
+    with pytest.raises(ScopeDenied):
+        evaluator.seal_label(other_res["case_id"], truth)
+    with pytest.raises(ImportConflict):
+        evaluator.seal_label(res["case_id"], {**truth, "fault": "other"})
+    with pytest.raises(ScopeDenied):
+        writer.get_label(res["case_id"])
+    with pytest.raises(ScopeDenied):
+        evaluator.get_case(res["case_id"])
+    for name in ("unmapped", "admin"):
+        with pytest.raises(ScopeDenied):
+            FoundationStore(db_roles[name]).scope()
+
+    for authority in ("reader", "ingestor", "evaluator"):
+        with psycopg.connect(db_roles[f"{tenant}_{authority}"], autocommit=True) as db:
+            assert db.execute(
+                """SELECT current_user=session_user AND NOT (rolsuper OR rolbypassrls OR rolcreaterole)
+                   AND NOT pg_has_role(current_user, 'aegis_owner', 'MEMBER')
+                   FROM pg_roles WHERE rolname=current_user"""
+            ).fetchone() == (True,)
+            # These arbitrary application settings must have no influence on PostgreSQL authorization.
+            db.execute(
+                "SELECT set_config('app.tenant_id',%s,false)", (str(foreign.tenant_id),)
+            )
+            db.execute(
+                "SELECT set_config('aegis.tenant_id',%s,false)",
+                (str(foreign.tenant_id),),
+            )
+            assert db.execute(
+                "SELECT tenant_id FROM aegis.identity_scope()"
+            ).fetchone() == (own.tenant_id,)
+            if authority == "evaluator":
+                with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                    db.execute("SELECT case_id FROM aegis.case_manifest")
+            else:
+                assert db.execute(
+                    "SELECT case_id FROM aegis.case_manifest"
+                ).fetchall() == [(res["case_id"],)]
+                with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                    db.execute("SELECT label FROM aegis.sealed_label")
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                db.execute(
+                    "UPDATE aegis.case_manifest SET revision=42 WHERE case_id=%s",
+                    (other_res["case_id"],),
+                )
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                db.execute(
+                    "UPDATE aegis.principal_scope SET tenant_id=%s WHERE login_name=session_user",
+                    (foreign.tenant_id,),
+                )
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                db.execute("SET ROLE aegis_owner")
+    with psycopg.connect(db_roles[f"{tenant}_reader"]) as db:
+        assert db.execute(
+            "SELECT distinct tenant_id FROM aegis.audit_event"
+        ).fetchall() == [(own.tenant_id,)]
+
+
+def test_t14_failed_audit_rolls_back_state_and_successful_chain(db_roles, tmp_path):
+    case = prepared(1, tmp_path)
+    writer = FoundationStore(db_roles["a_ingestor"])
+    with psycopg.connect(db_roles["admin"]) as db:
+        db.execute("""ALTER TABLE aegis.audit_event ADD CONSTRAINT simulated_audit_failure
+                   CHECK (name <> 'case.ready')""")
+    with pytest.raises(psycopg.errors.CheckViolation):
+        writer.ingest(case)
+    with psycopg.connect(db_roles["admin"]) as db:
+        assert (
+            db.execute("""SELECT (SELECT count(*) FROM aegis.case_manifest),
+                   (SELECT count(*) FROM aegis.job),(SELECT count(*) FROM aegis.audit_head)""").fetchone()
+            == (0, 0, 0)
+        )
+        db.execute(
+            "ALTER TABLE aegis.audit_event DROP CONSTRAINT simulated_audit_failure"
+        )
+    first = writer.ingest(case)
+    evaluator = FoundationStore(db_roles["a_evaluator"])
+    evaluator.seal_label(
+        first["case_id"],
+        json.loads((FIXTURES / "evaluation" / "labels.json").read_bytes()),
+    )
+    with psycopg.connect(db_roles["a_reader"], autocommit=True) as db:
+        events = db.execute("""SELECT sequence,name,previous_digest,digest,
+             encode(sha256(convert_to(jsonb_build_array(previous_digest,sequence,tenant_id,resource_id,
+             source_id,case_id,name,actor,extract(epoch FROM created_at))::text,'UTF8')),'hex')
+             FROM aegis.audit_event ORDER BY sequence""").fetchall()
+        assert [(r[0], r[1]) for r in events] == [
+            (1, "case.ready"),
+            (2, "label.sealed"),
+        ]
+        assert events[0][2] == "0" * 64 and events[0][3] == events[1][2]
+        assert all(row[3] == row[4] for row in events)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):
+            db.execute("DELETE FROM aegis.audit_event")
