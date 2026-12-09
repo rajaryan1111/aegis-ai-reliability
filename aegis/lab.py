@@ -108,6 +108,13 @@ def connections(root: Path, database: str = "postgres") -> dict[str, str]:
     }
 
 
+def migrate_incidents(db: psycopg.Connection) -> None:
+    db.execute("SELECT pg_advisory_xact_lock(867530902)")
+    if db.execute("SELECT to_regclass('aegis.incident')").fetchone() == (None,):
+        migration = (ROOT / "migrations" / "002_incident.sql").read_text()
+        db.execute(cast(LiteralString, migration))
+
+
 def provision(root: Path) -> None:
     """Install schema and grants atomically, once, as the cluster administrator."""
     manifest = json.loads((FIXTURE / "manifest.json").read_bytes())
@@ -116,6 +123,7 @@ def provision(root: Path) -> None:
         migration = (ROOT / "migrations" / "001_foundation.sql").read_text()
         # Only the fixed, version-controlled migration is trusted SQL.
         db.execute(cast(LiteralString, migration))
+        migrate_incidents(db)
         db.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
         for name, password in passwords.items():
             if name == "admin":
@@ -175,9 +183,12 @@ def configure_api(root: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["init", "start", "stop"])
+    parser.add_argument("action", choices=["init", "start", "stop", "migrate"])
     action = parser.parse_args().action
-    if action == "init":
+    if action == "migrate":
+        with psycopg.connect(connections(STATE)["admin"]) as db:
+            migrate_incidents(db)
+    elif action == "init":
         initialize(STATE)
         control(STATE, "start")
         try:

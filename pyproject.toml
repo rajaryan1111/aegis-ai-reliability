@@ -27,3 +27,14 @@ include = ["aegis", "scripts", "tests"]
 venvPath = "."
 venv = ".venv"
 pythonVersion = "3.12"
+
+[project.optional-dependencies]
+models = ["numpy>=2.2,<3", "scikit-learn>=1.6,<2", "torch>=2.6,<3"]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]

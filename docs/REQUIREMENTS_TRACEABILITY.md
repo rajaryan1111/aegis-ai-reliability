@@ -6,9 +6,9 @@ Status reflects the latest tested surface. See [native P1 evidence](LOCAL_FOUNDA
 |---|---|---|---|---|---|---|---|
 | R01 | Case adapter | case_manifest, telemetry partitions | P1 | T01 | Data admission | case coverage | P1 passed, including concurrent imports |
 | R02 | Normalizer | channel, window, sealed_label | P1 | T02 | Schema and split controls | eligible counts | P1 fixtures passed. Future model inputs pending |
-| R03 | Detector | event, incident | P2 | T03 | Tenant scope | event F1, delay | Specified, unimplemented |
-| R04 | Experiment runner | split manifest, model_run | P2 | T04 | Trusted artifacts | AUPRC, resource use | Specified, unimplemented |
-| R05 | Ranker | candidate, evidence | P2 | T05 | Gold isolation | AC@K, MRR | Specified, unimplemented |
+| R03 | Detector | event, incident | P2 | T03 | Tenant scope | event F1, delay | [Scoped replay](LOCAL_FOUNDATION.md) at 75 s, deduplication, rollback and quiet case passed |
+| R04 | Experiment runner | split manifest, model_run | P2 | T04 | Trusted artifacts | AUPRC, resource use | [38 development runs](P2_DEVELOPMENT.md), process RSS and reconstruction checks. No promotion |
+| R05 | Ranker | candidate, evidence | P2 | T05 | Gold isolation | AC@K, MRR | [T05](P2_DEVELOPMENT.md) sealed synthetic replay, 12 cases, six candidates, renamed, prior and identity controls. Independent evaluation pending |
 | R06 | Retriever | passage, query results | P3 | T06 | RLS and ACL | Recall@K, nDCG | Specified, unimplemented |
 | R07 | Agent worker | job, graph checkpoint | P3 | T07 | Scoped gateway | tool exactness, completion | Specified, unimplemented |
 | R08 | Claim verifier | claim, evidence anchor | P3 | T08 | Evidence gate | unsupported rate, selective risk | Specified, unimplemented |

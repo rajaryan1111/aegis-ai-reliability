@@ -14,6 +14,24 @@ Validation includes original SHA-256 comparisons, passage-to-line matching, CSV 
 
 Verified PR #1 at 18dc90a, private origin, unchanged hashes and 282 local references. Merged without override at 4743f11. Created codex/native-foundation. Locked Python 3.12 and exercised the documented Unix-socket lab. Fixed a credential-file opening error and the handling of out-of-order duplicate observations. Native tests require host shared memory. Fresh locked install, loopback retry/restart and isolated DB tests are recorded in [P1 evidence](LOCAL_FOUNDATION.md). Static review covers Ruff, Pyright, redacted Gitleaks and one targeted Semgrep security rule over six application/script files. The scoped P1 checks leave later T09/T14/T18 surfaces pending.
 
+## P2 · preregistered development design
+
+P1 passed local acceptance and the push workflow at c3b1928. PR #2 is the review boundary. The P2 branch adds a [development protocol](P2_DEVELOPMENT.md) for 36 disjoint groups and a label-free projection of normalized telemetry into causal windows. The owned smoke fixture produced one latency event at 75 seconds and no quiet alerts. The subsequent synthetic scores require their own run report.
+
+## P2 · R04 / T04 development run
+
+The [full study](P2_DEVELOPMENT.md) records 36 synthetic groups and 38 CPU runs. Recovered missing resource and delay measurements with an instrumented replay and compared all original non-timing fields. Preserved the adverse forest results and seed variability. No independent test set was accessed. Follow with durable T03 incident creation and sealed T05 checks.
+
+## P2 · R03 / T03 scoped incident replay
+
+Added migration 002, operator replay and scoped incident detail with an integrity-checked conditional read. Both tenant tests exposed local-time rendering. Set UTC at transaction entry and verified the API timestamp. Five concurrent replays per tenant produced one receipt per case with one opening event. A failed audit rolled back the incident. Corrupt bytes failed closed even with a matching cached ETag. All 37 core and model tests passed in 7.77 s. Recorded the [T05 software protocol](P2_DEVELOPMENT.md) before generating its new cohorts.
+
+## P2 · R05 / T05 and R04 reproducibility
+
+Ran the sealed acceptance protocol from 79be00f on a temporary native cluster. All 12 rankings were serialized before evaluator reads. The renamed and original deviation ranks agreed at top one on all 12. See the [report and limitations](P2_DEVELOPMENT.md). PR #3 Linux checks failed on the raw alpha feature digest. Pinned the original synthetic input values after independently reproducing both original feature hashes on the M3. Preserved exact feature checks and added a drift failure test. Local core and optional model suites passed 40 tests in 6.27 s.
+
 ## 9 December · PR #2 engineering review
 
 Reviewed the foundation against main. Case and job reads bind the request grant to the SQL projection. Case submission refreshes authorization after the upload. Storage failures are retryable, and partition publication syncs the containing directories. The Ubuntu workflow uses a commit-pinned Node 24 checkout action. The local PostgreSQL preflight requires 10 GiB plus lab headroom. Use the push and PR workflow results for native verification when this Mac falls below that reserve.
+
+PR #3 review brought the all-positive threshold, coverage and archival replay guards, and incident response authorization to the P2 branch. Keep the archived development measurements. Owner approval of the stacked local software gates remains pending.

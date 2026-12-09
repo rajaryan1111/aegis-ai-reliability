@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from datetime import datetime
 from typing import TYPE_CHECKING, Any
 from uuid import UUID
 
@@ -33,6 +34,7 @@ class FoundationStore:
             with psycopg.Connection[DictRow].connect(
                 self._dsn, row_factory=dict_row
             ) as db:
+                db.execute("SET LOCAL TIME ZONE 'UTC'")
                 yield db
         except psycopg.errors.InsufficientPrivilege:
             raise ScopeDenied("scope_denied") from None
@@ -159,3 +161,30 @@ class FoundationStore:
                 "SELECT label FROM aegis.sealed_label WHERE case_id=%s", (case_id,)
             ).fetchone()
             return row["label"] if row is not None else None
+
+    def open_incident(
+        self,
+        case_id: UUID,
+        cutoff: datetime,
+        service: str,
+        latency_ms: float,
+        sample_count: int,
+    ) -> UUID:
+        with self._connection() as db:
+            row = db.execute(
+                "SELECT aegis.open_incident(%s,%s,%s,%s,%s) AS id",
+                (case_id, cutoff, service, latency_ms, sample_count),
+            ).fetchone()
+            if row is None:
+                raise RuntimeError("missing_incident_receipt")
+            return row["id"]
+
+    def get_incident(self, incident_id: UUID) -> DictRow | None:
+        with self._connection() as db:
+            self._identity(db)
+            return db.execute(
+                """SELECT incident_id,case_id,revision,state,detector,created_at,
+                          cutoff,service,latency_ms,sample_count FROM aegis.incident
+                   WHERE incident_id=%s""",
+                (incident_id,),
+            ).fetchone()

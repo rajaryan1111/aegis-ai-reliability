@@ -323,3 +323,96 @@ async def test_rejected_registered_telemetry_is_quarantined(
         ).fetchall() == [("invalid_telemetry", digest(new_manifest))]
     with psycopg.connect(db_roles["b_ingestor"]) as db:
         assert db.execute("SELECT reason FROM aegis.quarantine").fetchall() == []
+
+
+async def test_t03_conditional_incident_read_is_scoped(environment, db_roles):
+    from aegis.replay import replay
+    from aegis.store import FoundationStore
+
+    app, tokens, payload, _, config, _ = environment
+    async with client_for(app) as client:
+        response = await client.post(
+            "/v1/cases", headers=bearer(tokens["a_ingestor"]), json=payload
+        )
+        key = UUID(response.json()["case_id"])
+        identifier = replay(
+            FoundationStore(db_roles["a_ingestor"]), key, Path(config["store_root"])
+        )
+        url = f"/v1/incidents/{identifier}"
+        headers = bearer(tokens["a_reader"])
+        response = await client.get(url, headers=headers)
+        assert response.status_code == 200
+        data = response.json()
+        assert data["cutoff"] == "2026-12-01T00:01:15+00:00"
+        assert data["state"] == "open" and data["permitted_actions"] == []
+        assert (
+            len(data["candidates"]) == 2
+            and data["candidates"][0]["service"] == "svc-02"
+        )
+        assert data["candidates"][0]["channel"] == "latency"
+        assert "label" not in response.text and "partition_path" not in response.text
+        headers["If-None-Match"] = response.headers["etag"]
+        assert (await client.get(url, headers=headers)).status_code == 304
+        assert (
+            await client.get(url, headers=headers | bearer(tokens["b_ingestor"]))
+        ).status_code == 404
+        assert (await client.get(url)).status_code == 401
+        assert data["evidence"]["diagnosis_cutoff"] == "2026-12-01T00:01:30+00:00"
+        partition = next(Path(config["store_root"]).glob("*/*.parquet"))
+        partition.write_bytes(b"corrupt")
+        assert_error(await client.get(url, headers=headers), 503)
+
+
+@pytest.mark.parametrize("conditional", [False, True])
+@pytest.mark.parametrize(("change", "status"), [("token", 401), ("scope", 404)])
+async def test_incident_release_rechecks_authority_after_render(
+    environment, db_roles, monkeypatch, conditional, change, status
+):
+    import psycopg
+
+    from aegis import api
+    from aegis.replay import replay
+    from aegis.store import FoundationStore
+
+    app, tokens, payload, _, config, registry = environment
+    async with client_for(app) as client:
+        receipt = await client.post(
+            "/v1/cases", headers=bearer(tokens["a_ingestor"]), json=payload
+        )
+        assert receipt.status_code == 202
+        incident = replay(
+            FoundationStore(db_roles["a_ingestor"]),
+            UUID(receipt.json()["case_id"]),
+            Path(config["store_root"]),
+        )
+        url = f"/v1/incidents/{incident}"
+        headers = bearer(tokens["a_reader"])
+        if conditional:
+            headers["If-None-Match"] = (await client.get(url, headers=headers)).headers[
+                "etag"
+            ]
+        render = api.JSONResponse.render
+
+        def withdraw_after_render(response, content):
+            body = render(response, content)
+            if "candidates" in content:
+                if change == "token":
+                    config["principals"] = [
+                        p
+                        for p in config["principals"]
+                        if p["dsn"] != db_roles["a_reader"]
+                    ]
+                    registry.write_text(json.dumps(config))
+                else:
+                    with psycopg.connect(db_roles["admin"]) as db:
+                        db.execute(
+                            "UPDATE aegis.principal_scope SET resource_id=%s WHERE login_name=%s",
+                            (uuid4(), "a_reader"),
+                        )
+            return body
+
+        monkeypatch.setattr(api.JSONResponse, "render", withdraw_after_render)
+        response = await client.get(url, headers=headers)
+        assert_error(response, status)
+        assert response.headers["cache-control"] == "no-store"
+        assert "etag" not in response.headers
