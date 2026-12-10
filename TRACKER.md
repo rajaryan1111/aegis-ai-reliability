@@ -57,3 +57,5 @@ P1 originally verified at c3b1928. P2 [protocol and results](docs/P2_DEVELOPMENT
 PR #2 review corrected request scope and upload authorization, retryable storage failures, and directory durability. The CI checkout action now uses its pinned Node 24 runtime. Owner integration review passed.
 
 PR #3 review brought the all-positive threshold, coverage and archival replay guards, and incident response authorization to the P2 branch. Keep the archived development measurements. Both scoped software gates received owner approval.
+
+**Active human handoff.** The prepared private study and its evaluator are pinned to `d5d9044`. Later documentation updates do not supersede this analysis revision. The packet contains 48 blank rows, and intake awaits the independent return. The [reviewer alternatives](research/experiments/p3/README.md#if-a-reviewer-is-hard-to-find) are proposals only. Phase credit remains P3 50%, P4 0%, weighted core 42.2%.
