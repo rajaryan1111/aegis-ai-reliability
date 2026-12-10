@@ -1,6 +1,6 @@
 # Decision requested · SciFact reference study and offline P4 engineering
 
-**Status: proposed, pending explicit owner approval.** The two authorizations below can be accepted together. Neither depends on favorable benchmark results. The original AEGIS manifest at d5d9044, its blinded packet, owner merge decision and causal-judge calibration remain governed by the original protocol. No previously recorded scientific outcome or phase credit changes.
+**Status: approved.** On 10 December 2026 the owner explicitly approved A and B as written at ec6701d. Neither depends on favorable benchmark results. The original AEGIS manifest at d5d9044, its blinded packet, owner merge decision and causal-judge calibration remain governed by the original protocol. No previously recorded scientific outcome or phase credit changes.
 
 ## A. Public human-judged reference study
 
@@ -44,4 +44,4 @@ The checked M3 runs macOS 26.1 and has 8 GiB RAM. The volume sample for this pro
 
 If installation is separately authorized later, test one candidate at a time. Start with a proposed 1-vCPU, 1-GiB guest limit, check the full download and writable-storage budget before provisioning, sample the existing ten-minute load and stop on reserve breach or sustained memory pressure. Treat resource numbers as trial limits until measured. Use an already-owned dedicated machine if the Mac cannot qualify.
 
-**Owner decision requested:** approve A and B as written, approve either part alone, or request revisions. Approval must identify the part(s); silence does not activate this amendment.
+**Decision record.** The owner replied “Approve A and B as written”. This activates only the specified external study and offline engineering scope.

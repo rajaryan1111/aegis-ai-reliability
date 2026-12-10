@@ -15,4 +15,4 @@ The owner authorized implementation on 7 December 2026 after reviewing P0. Advan
 
 P1–P6 total 195–350 hours or roughly 16–30 weeks at 12 h/week, before scheduling delays. The supplied 14-week gates, 17-week slice, 16–24-week planning range and 9–15-month broad scope use different inclusions. None is measured velocity. Keep optional experiments off the critical path until P4 works. [Research corrections](../research/verification/ERRATA.md) · [Current milestone](../TRACKER.md)
 
-A [proposed amendment for an external SciFact study and offline P4 engineering](P3_PUBLIC_BENCHMARK_AND_P4_AMENDMENT.md) awaits the owner's decision. The dependency table above remains the active roadmap.
+The [approved amendment for an external SciFact study and offline P4 engineering](P3_PUBLIC_BENCHMARK_AND_P4_AMENDMENT.md) permits offline P4 engineering before P3 acceptance. The original live and phase acceptance dependencies above remain active.
