@@ -1,6 +1,8 @@
 # Continuation snapshot
 
-**Current integration checkpoint.** Owner-approved P1 and P2 merged into main at `7d6bdec` and `f341135`. PR #4 now targets main. Use the [tracker](TRACKER.md) and [private evaluator workflow](research/experiments/p3/README.md#evaluator-handoff). Reviewer recruitment, genuine grades and P3 owner acceptance are pending. The remaining paragraphs record earlier checkpoints.
+**10 December 2026.** Read the first section of [TRACKER](TRACKER.md) before resuming. The implementation stack is #4 → #5 → #6, with approved offline exceptions for P4 and the P5 synthetic read-only viewer. Preserve the private evaluation revision. Next check for an Apple installer receipt and verify the CLI locally if present. Guest downloads, service startup, security changes and live trials require separate authorization. The independent human grading gate remains pending.
+
+**Integration history.** Owner-approved P1 and P2 merged into main at `7d6bdec` and `f341135`. PR #4 now targets main. Use the [tracker](TRACKER.md) and [private evaluator workflow](research/experiments/p3/README.md#evaluator-handoff). Reviewer recruitment, genuine grades and P3 owner acceptance are pending. The remaining paragraphs record earlier checkpoints.
 
 All three approved package caches were cleaned. Later disk measurements admitted the M3 native lab. The encoder and model passed the grade-free input check. The initialized database retains the registered corpus and owned incident. Restart it with `.venv/bin/python -m aegis.lab start` for evaluation. Preserve the analysis revision in the private manifest, the two-file reviewer handoff and separate human independence disclosure. Use the [operator commands](research/experiments/p3/README.md#prepare-the-owned-fixture-on-the-evaluation-mac).
 

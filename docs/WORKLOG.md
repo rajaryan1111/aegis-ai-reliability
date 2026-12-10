@@ -1,5 +1,13 @@
 # Research worklog
 
+## 10 December 2026 · cross-branch checkpoint
+
+The P4 implementation at `31ba211` passed 20 native loop tests covering the consent and receipt checks, independent observation within the simulation, recovery and restored audit integrity. Two host tests and a one-reading smoke check cover sampler plumbing. The verified Apple container installer needs local administrator authentication. Guest sizing, confinement, measured recovery and the ten-minute host trial remain open.
+
+The owner approved the bounded P5 exception. [Draft PR #6](https://github.com/rajaryan1111/aegis-ai-reliability/pull/6) at `e6ba8b2` adds a loopback-only server-rendered viewer backed by the disposable P4 database. A populated audit history exposed horizontal overflow on a 390 px viewport. After correcting wrapping, 152 application, graph and model tests passed together including Chrome and the pinned offline encoder. A subsequent declined-rollback case passed. All three viewer tests and both host tests passed together on the combined branch. Ruff, Pyright using the existing interpreter, a targeted Semgrep rule and staged redacted Gitleaks passed. The full operator frontend, lifecycle and P5 gate remain open.
+
+Weighted milestone credit is 160/272.5 (58.7%). The original AEGIS judgments are pending. The synthetic UI and public SciFact benchmark supply no AEGIS grading or live qualification evidence.
+
 | Checkpoint | Work and evidence |
 |---|---|
 | 924fe8a | Confirmed private origin and base main at 5195297. Preserved ten supplied originals byte-for-byte, with sizes and SHA-256. Sampled PDF cover, table and colophon. [Manifest](../research/MANIFEST.md) |
