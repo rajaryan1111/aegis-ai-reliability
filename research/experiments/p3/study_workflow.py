@@ -7,7 +7,6 @@ import os
 import stat
 import subprocess
 from pathlib import Path
-from shutil import disk_usage
 from tempfile import gettempdir
 from uuid import UUID, uuid4
 
@@ -123,9 +122,7 @@ def main():
             encoded(inputs(store, args.incident)),
         )
     else:
-        stage_bytes = sum(item["bytes"] for item in encode_pilot.MODEL_FILES.values())
-        if disk_usage(gettempdir()).free < 10 * 1024**3 + stage_bytes:
-            raise ValueError("encoder_staging_disk_reserve")
+        encode_pilot.check_staging_space(Path(gettempdir()))
         finish(
             store,
             args.incident,

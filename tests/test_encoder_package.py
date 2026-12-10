@@ -3,11 +3,32 @@
 import hashlib
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from research.experiments.p3 import encode_pilot
+
+
+def test_encoder_checks_actual_stage_before_copying(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setattr(tempfile, "tempdir", None)
+    required = 10 * 1024**3 + sum(
+        item["bytes"] for item in encode_pilot.MODEL_FILES.values()
+    )
+
+    def short_by_one(path):
+        assert Path(path).is_dir() and Path(path).parent == tmp_path
+        return SimpleNamespace(free=required - 1)
+
+    monkeypatch.setattr(encode_pilot, "disk_usage", short_by_one)
+    with (
+        pytest.raises(ValueError, match="encoder_staging_disk_reserve"),
+        encode_pilot.verified_snapshot(tmp_path),
+    ):
+        pytest.fail("encoder staged a snapshot below the reserve")
 
 
 def test_platform_locks_pin_all_versions_including_cpu_wheel():

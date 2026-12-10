@@ -12,6 +12,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from importlib.metadata import distributions
 from pathlib import Path
+from shutil import disk_usage
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
@@ -105,10 +106,17 @@ def verify_files(snapshot: Path, stage: Path | None = None) -> None:
             target.write_bytes(data)
 
 
+def check_staging_space(volume: Path) -> None:
+    stage_bytes = sum(item["bytes"] for item in MODEL_FILES.values())
+    if disk_usage(volume).free < 10 * 1024**3 + stage_bytes:
+        raise ValueError("encoder_staging_disk_reserve")
+
+
 @contextmanager
 def verified_snapshot(snapshot: Path) -> Iterator[Path]:
     with TemporaryDirectory(prefix="aegis-encoder-") as directory:
         stage = Path(directory)
+        check_staging_space(stage)
         verify_files(snapshot, stage)
         yield stage
 

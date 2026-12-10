@@ -8,6 +8,7 @@ import os
 import subprocess
 from pathlib import Path
 from statistics import fmean
+from tempfile import gettempdir
 from time import perf_counter_ns
 from uuid import UUID
 
@@ -85,6 +86,7 @@ def study_vectors(python: Path, snapshot: Path, texts: list[str]) -> list[list[f
         stdout=subprocess.PIPE,
         env={
             "PATH": os.defpath,
+            "TMPDIR": gettempdir(),
             "OMP_NUM_THREADS": "1",
             "TOKENIZERS_PARALLELISM": "false",
         },

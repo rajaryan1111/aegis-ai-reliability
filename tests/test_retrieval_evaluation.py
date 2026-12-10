@@ -34,6 +34,7 @@ def test_encoder_receipt_rejects_wrong_model_or_vectors(monkeypatch, fault):
 
     def reply(command, **kwargs):
         assert "AEGIS_RUN_DSN" not in kwargs["env"]
+        assert kwargs["env"]["TMPDIR"] == evaluator.gettempdir()
         assert json.loads(kwargs["input"]) == ["invented"]
         return CompletedProcess(command, 0, json.dumps(payload).encode())
 
