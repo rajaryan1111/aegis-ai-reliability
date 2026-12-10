@@ -1,8 +1,8 @@
 # Execution tracker
 
-**Core MVP implementation is estimated at 42%. P3 is open.** The independent human review has not started. The blank reviewer packet is ready. The corrected P1 and P2 heads include their own scoped fixes. Research PR #1 merged at `4743f11`. P1 and P2 are approved and merged into main. PR #4 targets main. [Reviewer instructions](research/experiments/p3/GRADING_INSTRUCTIONS.md) · [Audit](docs/PROGRESS_AUDIT.md)
+**Core MVP implementation across the two implementation PRs is estimated at 51.4%. P3 and P4 are open.** The independent human review has not started. The blank reviewer packet is ready. The corrected P1 and P2 heads include their own scoped fixes. Research PR #1 merged at `4743f11`. P1 and P2 are approved and merged into main. PR #4 targets main. [Reviewer instructions](research/experiments/p3/GRADING_INSTRUCTIONS.md) · [Audit](docs/PROGRESS_AUDIT.md)
 
-### Phase progress on the implementation branch
+### Phase progress across implementation branches
 
 These are coarse milestone estimates as of 10 December 2026. The same rubric credits 0% before a phase delivers a tested implementation, 50% for a tested partial phase with open exit evidence, and 100% for its recorded local gate. P0 uses its separately reviewed research gate. Percentages describe the bounded phase scopes. Product-wide security, scientific generalization, merge and release each require their own evidence.
 
@@ -12,12 +12,12 @@ These are coarse milestone estimates as of 10 December 2026. The same rubric cre
 | P1 · foundation | 100% | Local registered import, replay, audit and restricted two-tenant fixtures passed. Owner-approved PR #2 merged at `7d6bdec`. [Native lab](docs/LOCAL_FOUNDATION.md) |
 | P2 · models | 100% | Local T03–T05 gate passed, including 38 archived configurations and 12 sealed prediction sets. PR #3 includes the tied-score correction. Owner-approved PR #3 merged at `f341135`. [P2 evidence](docs/P2_DEVELOPMENT.md) |
 | P3 · retrieval and investigation | 50% | Scoped retrieval, restart, supported observation, abstention and the offline evaluator have executable evidence. Independent grades, measured comparison and owner disposition remain open. PR #4 is under development. [Protocol](research/experiments/p3/README.md) |
-| P4 · incident loop | 0% | Depends on reviewed P3. Consent, isolated action, observer, reconciliation and rollback await T10–12/17. [Roadmap](docs/PHASES.md) |
+| P4 · incident loop | 50% | Tested partial phase on the approved offline branch. Fifteen database simulation tests cover consent, dispatch, observation, rollback and restore. Live T10–12/17, qualified isolation and owner acceptance remain pending. [P4 draft PR](https://github.com/rajaryan1111/aegis-ai-reliability/pull/5) |
 | P5 · operator and lifecycle | 0% | Depends on P4. Operator walkthrough, lifecycle, audit anchor and restore evidence remain open. [Acceptance](docs/TEST_PLAN.md) |
 | P6 · evaluation and release | 0% | Depends on P1–P5. Seven-arm evaluation, independent review and release evidence remain open. [Evaluation plan](docs/EVALUATION_PLAN.md) |
 | P7 · optional extensions | 0% | Depends on reviewed P6. No optional study has passed its product gate. [Roadmap](docs/PHASES.md) |
 
-The P1–P6 roadmap midpoint weights are 40, 50, 50, 50, 40 and 42.5 planned hours. Credited progress is (40 + 50 + 25) / 272.5 = **42.2%**, rounded to 42%. This carries forward the prior half-phase judgment for P3. P0 and optional P7 sit outside the core denominator. Time spent and production readiness are unmeasured.
+The P1–P6 roadmap midpoint weights are 40, 50, 50, 50, 40 and 42.5 planned hours. Credited progress across both branches is (40 + 50 + 25 + 25) / 272.5 = **51.4%**. Each of P3 and P4 has tested partial implementation and open exit evidence. P0 and optional P7 sit outside the core denominator. Time spent and production readiness are unmeasured.
 
 ### Review and research status · 10 December
 
@@ -29,7 +29,7 @@ All three implementation PRs received a code and integration review against thei
 | [#3](https://github.com/rajaryan1111/aegis-ai-reliability/pull/3) into main | Head `d0f9e42` retained the reviewed P2 diff after retargeting. Fresh [PR CI](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48370464157) passed 52 tests. Merge commit `f341135` retained the same tree and passed [main CI](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48370981039). | Owner approved this exact P2 head. Held-out comparative effectiveness remains unvalidated. |
 | [#4](https://github.com/rajaryan1111/aegis-ai-reliability/pull/4) against main | Reviewed offline graph, retrieval, evidence release and private scoring. Run submission rechecks the bearer after upload. Scoring requires the scoped registration and its deterministic document and passage IDs. | P3 acceptance remains open. Grade coverage is 0/48 independent judgments, covering 0/8 completed queries. Compare the three arms after eligibility and freezing, then record the owner's disposition. |
 
-Review coverage is 3/3 PRs. Two phases received formal owner acceptance. The effort-weighted implementation estimate above remains 42.2%. The 38 archived P2 configurations and 12 sealed prediction sets are separate from independent research validation. Later-phase eligibility and the zero-cost host alternatives are recorded in the [host assessment](docs/DEPLOYMENT.md#p4-host-assessment--9-december-2026).
+Review coverage is 3/3 PRs. Two phases received formal owner acceptance. The earlier 42.2% estimate preceded the P4 offline implementation. The 38 archived P2 configurations and 12 sealed prediction sets are separate from independent research validation. Later-phase eligibility and the zero-cost host alternatives are recorded in the [host assessment](docs/DEPLOYMENT.md#p4-host-assessment--9-december-2026).
 
 ### Verified milestones
 
