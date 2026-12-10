@@ -13,6 +13,7 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
 from research.experiments.p4.demo import minute, scenario
+from research.experiments.p4.restore_audit import audit_checkpoint
 from research.experiments.p4.simulation import main
 
 
@@ -79,6 +80,8 @@ def test_healthy_review_retries_and_restore(sim, tmp_path, monkeypatch):
     )
     assert call(d, "runner", "dispatch", k) == ("RECEIPT_EXISTS",)
     # Restore a real database dump taken after commit but before acknowledgement.
+    tenant = admin.execute("select tenant from p4.target").fetchone()[0]
+    anchor = audit_checkpoint(admin, tenant)
     archive = tmp_path / "fixture.dump"
     import os
 
@@ -107,6 +110,8 @@ def test_healthy_review_retries_and_restore(sim, tmp_path, monkeypatch):
         check=True,
     )
     saved = {key: make_conninfo(value, dbname=restored) for key, value in d.items()}
+    with psycopg.connect(saved["admin"]) as restored_db:
+        assert audit_checkpoint(restored_db, tenant) == anchor
     assert call(saved, "runner", "dispatch", k) == ("RECEIPT_EXISTS",)
     assert call(saved, "officer", "reconcile", k) == ("VERIFYING",)
     with psycopg.connect(saved["admin"]) as rb:
@@ -275,3 +280,69 @@ def test_simultaneous_first_decisions_and_dispatches(sim):
     assert admin.execute("select count(*) from p4.outbox").fetchone() == (1,)
     assert admin.execute("select count(*) from p4.receipt").fetchone() == (1,)
     assert admin.execute("select generation from p4.target").fetchone() == (2,)
+
+
+@pytest.mark.parametrize("stage", ["reconcile", "verdict", "rollback"])
+def test_changed_prior_value_cannot_release_or_restore(sim, stage):
+    t, d, admin, _ = sim
+    k, seen = prepare(sim)
+    call(d, "approver", "decide", k, seen, True)
+    call(d, "runner", "dispatch", k)
+    if stage != "reconcile":
+        assert call(d, "officer", "reconcile", k) == ("VERIFYING",)
+    if stage == "rollback":
+        minute(sim, 10, False)
+        assert call(d, "observer", "verdict", k) == ("MANUAL",)
+    admin.execute("update p4.receipt set prior=applied where id=%s", (k,))
+    if stage == "reconcile":
+        assert call(d, "officer", "reconcile", k) == ("UNCERTAIN",)
+    elif stage == "verdict":
+        for m in range(6, 9):
+            minute(sim, m)
+        assert call(d, "observer", "verdict", k) == ("UNCERTAIN",)
+    else:
+        with pytest.raises(psycopg.Error):
+            call(d, "investigator", "propose", t, k)
+    assert admin.execute("select fault,generation from p4.target").fetchone() == (
+        False,
+        2,
+    )
+
+
+def test_runner_role_rotation_does_not_authorize_own_observations(sim):
+    t, d, admin, users = sim
+    k, seen = prepare(sim)
+    call(d, "approver", "decide", k, seen, True)
+    call(d, "runner", "dispatch", k)
+    call(d, "officer", "reconcile", k)
+    for m in range(6, 9):
+        minute(sim, m)
+    admin.execute("delete from p4.member where target=%s and duty='observer'", (t,))
+    admin.execute(
+        "update p4.member set duty='observer' where target=%s and duty='runner'", (t,)
+    )
+    admin.execute(
+        sql.SQL("grant execute on function p4.verdict,p4.observe to {}").format(
+            sql.Identifier(users["runner"])
+        )
+    )
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        call(d, "runner", "observe", t, 8, 100, 0, 100, 0)
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        call(d, "runner", "verdict", k)
+
+
+def test_external_restore_anchor_detects_rewrite_and_truncation(sim):
+    t, d, admin, _ = sim
+    k, seen = prepare(sim)
+    call(d, "approver", "decide", k, seen, True)
+    tenant = admin.execute("select tenant from p4.target where id=%s", (t,)).fetchone()[
+        0
+    ]
+    anchor = audit_checkpoint(admin, tenant)
+    assert anchor[0] == 2
+    admin.execute("delete from p4.audit where position=2")
+    assert audit_checkpoint(admin, tenant) != anchor
+    admin.execute("update p4.audit set event='altered'")
+    with pytest.raises(ValueError, match="invalid_audit_chain"):
+        audit_checkpoint(admin, tenant)

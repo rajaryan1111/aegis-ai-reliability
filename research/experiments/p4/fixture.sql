@@ -26,9 +26,9 @@ CREATE UNIQUE INDEX one_active ON p4.proposal(target)
  WHERE state IN ('AWAITING_APPROVAL','QUEUED','VERIFYING','UNCERTAIN');
 CREATE TABLE p4.outbox (id uuid PRIMARY KEY REFERENCES p4.proposal);
 CREATE TABLE p4.receipt (id uuid PRIMARY KEY REFERENCES p4.outbox, target uuid NOT NULL,
- prior boolean NOT NULL, applied boolean NOT NULL, generation integer NOT NULL, minute integer NOT NULL);
+ prior boolean NOT NULL, applied boolean NOT NULL, generation integer NOT NULL, minute integer NOT NULL, runner name NOT NULL);
 CREATE TABLE p4.audit (seq bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY, proposal uuid NOT NULL,
- actor name NOT NULL DEFAULT session_user, event text NOT NULL, at timestamptz NOT NULL DEFAULT clock_timestamp());
+ actor name NOT NULL DEFAULT session_user, event text NOT NULL, receipt_sha text, at timestamptz NOT NULL DEFAULT clock_timestamp());
 
 CREATE FUNCTION p4.authorize(t uuid, d text) RETURNS void LANGUAGE plpgsql AS $$
 BEGIN
@@ -42,11 +42,35 @@ CREATE FUNCTION p4.digest(e jsonb) RETURNS text LANGUAGE sql IMMUTABLE AS $$
  FROM jsonb_each(e)
 $$;
 
+-- Reconcile three independent records: exact consent, committed receipt and fixture state.
+CREATE FUNCTION p4.receipt_matches(p p4.proposal,x p4.receipt,r p4.target) RETURNS boolean
+LANGUAGE sql STABLE AS $$
+ SELECT p.digest=p4.digest(p.envelope) AND x.id=p.id AND x.target=p.target AND r.id=p.target
+ AND (p.envelope->>'target')::uuid=r.id AND (p.envelope->>'incident')::uuid=r.incident
+ AND (p.envelope->>'tenant')::uuid=r.tenant AND x.prior=(p.envelope->>'current')::boolean
+ AND x.applied=(p.envelope->>'desired')::boolean AND x.generation=(p.envelope->>'generation')::int+1
+ AND x.generation=r.generation AND x.applied=r.fault AND x.minute>=(p.envelope->>'minute')::int
+ AND x.minute<p.granted_until AND EXISTS(SELECT FROM p4.audit a WHERE a.proposal=p.id
+ AND a.event='TARGET_COMMIT' AND a.actor=x.runner AND a.receipt_sha=p4.digest(to_jsonb(x)))
+$$;
+
+CREATE FUNCTION p4.parent_matches(p p4.proposal,r p4.target) RETURNS boolean
+LANGUAGE sql STABLE AS $$
+ SELECT CASE WHEN p.envelope->>'operation'='set_demo_fault' THEN p.envelope->>'parent' IS NULL
+ ELSE p.envelope->>'operation'='restore_demo_flag' AND EXISTS(
+    SELECT FROM p4.receipt x JOIN p4.proposal original ON original.id=x.id
+    WHERE x.id=(p.envelope->>'parent')::uuid AND original.state='MANUAL'
+    AND original.digest=p.envelope->>'evidence' AND p4.receipt_matches(original,x,r)
+    AND x.prior=(p.envelope->>'desired')::boolean) END
+$$;
+
 CREATE FUNCTION p4.observe(t uuid,m integer,n integer,err integer,lat integer,g integer) RETURNS void
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,p4,pg_temp AS $$
 DECLARE r p4.target%ROWTYPE;
 BEGIN
  SELECT * INTO STRICT r FROM target WHERE id=t FOR SHARE; PERFORM authorize(t,'observer');
+ IF EXISTS(SELECT FROM receipt WHERE target=t AND generation=r.generation AND runner=session_user) THEN
+   RAISE EXCEPTION 'independent_observer_required' USING ERRCODE='42501'; END IF;
  IF m<>r.tick THEN RAISE EXCEPTION 'stale_sample'; END IF;
  INSERT INTO sample VALUES(t,r.generation,m,n,err,lat,g,session_user);
 END $$;
@@ -74,7 +98,7 @@ BEGIN
    IF NOT r.fault THEN RAISE EXCEPTION 'fault_absent'; END IF;
  ELSE
    SELECT x.* INTO STRICT prior FROM receipt x JOIN proposal p ON p.id=x.id
-   WHERE x.id=parent AND x.target=t AND x.generation=r.generation AND p.state='MANUAL'
+   WHERE x.id=parent AND p.state='MANUAL' AND receipt_matches(p,x,r)
    AND p.envelope->>'operation'='set_demo_fault' AND r.fault=x.applied;
    SELECT (p.envelope->>'baseline_ms')::integer AS lat,(p.envelope->>'guard_max')::integer AS guard_max,
      p.digest AS evidence INTO STRICT basis FROM proposal p WHERE id=parent;
@@ -109,7 +133,7 @@ BEGIN
  clock_timestamp()-(SELECT backend_start FROM pg_stat_activity WHERE pid=pg_backend_pid())>=interval '5 minutes'
  THEN RAISE EXCEPTION 'fresh_exact_consent_required'; END IF;
  IF p.state<>'AWAITING_APPROVAL' THEN RETURN p.state; END IF;
- outcome:=CASE WHEN approve AND digest(p.envelope)=p.digest AND clock_timestamp()<to_timestamp((p.envelope->>'expires_epoch')::bigint) AND r.generation=(p.envelope->>'generation')::int AND r.policy=(p.envelope->>'policy')::int
+ outcome:=CASE WHEN approve AND parent_matches(p,r) AND digest(p.envelope)=p.digest AND clock_timestamp()<to_timestamp((p.envelope->>'expires_epoch')::bigint) AND r.tenant=(p.envelope->>'tenant')::uuid AND r.incident=(p.envelope->>'incident')::uuid AND r.generation=(p.envelope->>'generation')::int AND r.policy=(p.envelope->>'policy')::int
  AND ((p.envelope->>'operation'='restore_demo_flag' AND EXISTS(SELECT FROM sample WHERE target=r.id AND generation=r.generation AND minute=r.tick AND requests>=30)) OR EXISTS(SELECT FROM sample WHERE target=r.id AND generation=r.generation AND minute=r.tick AND requests>=30 AND (errors*100::bigint>requests OR p95_ms>1.2*(p.envelope->>'baseline_ms')::int)))
  AND r.revision=(p.envelope->>'revision')::int AND r.tick<(p.envelope->>'expires')::int THEN 'QUEUED' ELSE 'MANUAL' END;
  UPDATE proposal SET state=outcome,decision_by=session_user,wall_grant_until=least(clock_timestamp()+interval '5 minutes',to_timestamp((p.envelope->>'expires_epoch')::bigint)),granted_until=least(r.tick+5,(p.envelope->>'expires')::int) WHERE id=k;
@@ -126,14 +150,14 @@ BEGIN
  IF EXISTS(SELECT FROM receipt WHERE id=k) THEN RETURN 'RECEIPT_EXISTS'; END IF;
  IF p.state<>'QUEUED' OR NOT EXISTS(SELECT FROM outbox WHERE id=k) THEN RAISE EXCEPTION 'dispatch_denied'; END IF;
  PERFORM 1 FROM member WHERE target=r.id AND login=p.decision_by AND duty='approver' FOR SHARE;
- IF NOT FOUND OR digest(p.envelope)<>p.digest OR clock_timestamp()>=p.wall_grant_until OR r.fault IS DISTINCT FROM (p.envelope->>'current')::boolean OR r.tick>=p.granted_until OR r.generation<>(p.envelope->>'generation')::int
+ IF NOT FOUND OR parent_matches(p,r) IS NOT TRUE OR r.tenant<>(p.envelope->>'tenant')::uuid OR r.incident<>(p.envelope->>'incident')::uuid OR session_user IN(p.proposer,p.decision_by) OR digest(p.envelope)<>p.digest OR clock_timestamp()>=p.wall_grant_until OR r.fault IS DISTINCT FROM (p.envelope->>'current')::boolean OR r.tick>=p.granted_until OR r.generation<>(p.envelope->>'generation')::int
  OR r.policy<>(p.envelope->>'policy')::int OR r.revision<>(p.envelope->>'revision')::int OR
  (p.envelope->>'operation'='restore_demo_flag' AND NOT EXISTS(SELECT FROM sample WHERE target=r.id AND generation=r.generation AND minute=r.tick AND requests>=30)) OR
  (p.envelope->>'operation'='set_demo_fault' AND NOT EXISTS(SELECT FROM sample WHERE target=r.id AND generation=r.generation
  AND minute=r.tick AND requests>=30 AND (errors*100::bigint>requests OR p95_ms>1.2*(p.envelope->>'baseline_ms')::int))) THEN
  UPDATE proposal SET state='MANUAL' WHERE id=k; INSERT INTO audit(proposal,event) VALUES(k,'DISPATCH_DENIED'); RETURN 'MANUAL'; END IF;
  desired:=(p.envelope->>'desired')::boolean;
- INSERT INTO receipt VALUES(k,r.id,r.fault,desired,r.generation+1,r.tick);
+ INSERT INTO receipt VALUES(k,r.id,r.fault,desired,r.generation+1,r.tick,session_user);
  UPDATE target SET fault=desired,generation=generation+1 WHERE id=r.id;
  UPDATE proposal SET state='UNCERTAIN' WHERE id=k;
  INSERT INTO audit(proposal,event) VALUES(k,'TARGET_COMMIT'); RETURN 'RECEIPT_EXISTS';
@@ -144,7 +168,7 @@ DECLARE p proposal%ROWTYPE;
 BEGIN
  SELECT * INTO STRICT p FROM proposal WHERE id=k FOR UPDATE; PERFORM authorize(p.target,'officer');
  IF p.state='UNCERTAIN' AND EXISTS(SELECT FROM receipt x JOIN target t ON x.target=t.id WHERE x.id=k
- AND x.target=p.target AND x.generation=t.generation AND x.applied=t.fault) THEN
+ AND receipt_matches(p,x,t) AND session_user<>x.runner) THEN
  UPDATE proposal SET state='VERIFYING' WHERE id=k; INSERT INTO audit(proposal,event) VALUES(k,'RECONCILED'); RETURN 'VERIFYING'; END IF;
  RETURN p.state;
 END $$;
@@ -154,7 +178,11 @@ DECLARE p proposal%ROWTYPE; x receipt%ROWTYPE; r target%ROWTYPE; ok boolean; out
 BEGIN
  SELECT * INTO STRICT p FROM proposal WHERE id=k FOR UPDATE; PERFORM authorize(p.target,'observer');
  IF p.state<>'VERIFYING' THEN RETURN p.state; END IF;
- SELECT * INTO STRICT x FROM receipt WHERE id=k; SELECT * INTO STRICT r FROM target WHERE id=p.target FOR SHARE;
+ SELECT * INTO x FROM receipt WHERE id=k; SELECT * INTO STRICT r FROM target WHERE id=p.target FOR SHARE;
+ IF x.runner=session_user THEN RAISE EXCEPTION 'independent_observer_required' USING ERRCODE='42501'; END IF;
+ IF receipt_matches(p,x,r) IS NOT TRUE THEN
+   UPDATE proposal SET state='UNCERTAIN' WHERE id=k; INSERT INTO audit(proposal,event) VALUES(k,'RECEIPT_MISMATCH');
+   RETURN 'UNCERTAIN'; END IF;
  SELECT count(*)=3 AND bool_and(s.requests>=30 AND s.errors*100::bigint<=s.requests AND
  s.p95_ms<=1.2*(p.envelope->>'baseline_ms')::int AND s.guard<=(p.envelope->>'guard_max')::int)
  INTO ok FROM sample s WHERE s.target=r.id AND s.generation=x.generation AND s.minute BETWEEN r.tick-2 AND r.tick;
@@ -172,8 +200,9 @@ BEGIN
  PERFORM pg_advisory_xact_lock(hashtextextended(NEW.tenant::text,0));
  SELECT * INTO prior FROM audit WHERE tenant=NEW.tenant ORDER BY position DESC LIMIT 1;
  NEW.position:=coalesce(prior.position,0)+1; NEW.previous:=coalesce(prior.hash,repeat('0',64));
+ IF NEW.event='TARGET_COMMIT' THEN SELECT digest(to_jsonb(x)) INTO STRICT NEW.receipt_sha FROM receipt x WHERE x.id=NEW.proposal; END IF;
  NEW.hash:=digest(jsonb_build_object('previous',NEW.previous,'tenant',NEW.tenant,'position',NEW.position,
- 'proposal',NEW.proposal,'envelope_sha',NEW.envelope_sha,'actor',NEW.actor,'event',NEW.event,'time_us',(extract(epoch FROM NEW.at)*1000000)::bigint));
+ 'proposal',NEW.proposal,'envelope_sha',NEW.envelope_sha,'receipt_sha',NEW.receipt_sha,'actor',NEW.actor,'event',NEW.event,'time_us',(extract(epoch FROM NEW.at)*1000000)::bigint));
  RETURN NEW;
 END $$;
 CREATE TRIGGER chain_event BEFORE INSERT ON p4.audit FOR EACH ROW EXECUTE FUNCTION p4.chain_event();
