@@ -59,3 +59,5 @@ PR #2 review corrected request scope and upload authorization, retryable storage
 PR #3 review brought the all-positive threshold, coverage and archival replay guards, and incident response authorization to the P2 branch. Keep the archived development measurements. Both scoped software gates received owner approval.
 
 **Active human handoff.** The prepared private study and its evaluator are pinned to `d5d9044`. Later documentation updates do not supersede this analysis revision. The packet contains 48 blank rows, and intake awaits the independent return. The [reviewer alternatives](research/experiments/p3/README.md#if-a-reviewer-is-hard-to-find) are proposals only. Phase credit remains P3 50%, P4 0%, weighted core 42.2%.
+
+At 6cdfec8 the [SciFact study and offline P4 amendment](docs/P3_PUBLIC_BENCHMARK_AND_P4_AMENDMENT.md) were proposed for one owner decision. Neither public rankings nor offline P4 implementation have begun under the proposal. The current phase gates and 42.2% core estimate continue to apply until the owner acts.
