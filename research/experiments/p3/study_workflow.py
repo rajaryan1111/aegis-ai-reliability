@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 import os
-import platform
 import stat
 import subprocess
 from pathlib import Path
@@ -28,13 +27,7 @@ def encoded(record: dict) -> bytes:
 def inputs(store: FoundationStore, incident: UUID) -> dict:
     if store.can_ingest():
         raise ValueError("reader_required")
-    platforms = {
-        ("Darwin", "arm64"): "requirements-macos-arm64.txt",
-        ("Linux", "x86_64"): "requirements-linux-x86_64.txt",
-    }
-    lock = platforms.get((platform.system(), platform.machine()))
-    if not lock:
-        raise ValueError("unqualified_encoder_platform")
+    lock = encode_pilot.encoder_lock()
     git = ["git", "-C", str(ROOT)]
     if subprocess.check_output([*git, "status", "--porcelain", "--untracked-files=no"]):
         raise ValueError("modified_tracked_checkout")
@@ -48,10 +41,8 @@ def inputs(store: FoundationStore, incident: UUID) -> dict:
         "incident_id": str(incident),
         "analysis_commit": revision,
         "app_lock_sha256": hashlib.sha256((ROOT / "uv.lock").read_bytes()).hexdigest(),
-        "encoder_lock": lock,
-        "encoder_lock_sha256": hashlib.sha256(
-            (Path(__file__).with_name("encoder") / lock).read_bytes()
-        ).hexdigest(),
+        "encoder_lock": lock.name,
+        "encoder_lock_sha256": hashlib.sha256(lock.read_bytes()).hexdigest(),
         "model_revision": encode_pilot.REVISION,
         "model_sha256": encode_pilot.MODEL_FILES["model.safetensors"]["sha256"],
         "template_sha256": freeze_grades.TEMPLATE_SHA256,

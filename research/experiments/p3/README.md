@@ -75,6 +75,26 @@ Use an existing private, access-controlled transfer channel restricted to the na
 
 ### Evaluator handoff
 
+#### Prepare the owned fixture on the evaluation Mac
+
+The operator can check the existing encoder and all ten model files without a database, temporary model copy or inference. Run from the repository root in a private terminal. The encoder environment is temporary, so repeat the check before intake. On another qualified host, set the two paths to its existing locked environment and pinned snapshot.
+
+```sh
+encoder_python=/tmp/aegis-p3-encoder-env.kKSp0kMe/venv/bin/python
+snapshot="$HOME/.cache/huggingface/hub/models--sentence-transformers--all-MiniLM-L6-v2/snapshots/c9745ed1d9f207416be6d2e6f8de32d1f16199bf"
+"$encoder_python" -I research/experiments/p3/encode_pilot.py "$snapshot" --check-inputs
+```
+
+Reserve at least 10.25 GiB before initializing the private local PostgreSQL lab. Preparation and scoring need room for the 91,567,913-byte model stage above the 10 GiB reserve. Use `.venv/bin/python -m aegis.lab init` once for a fresh lab. An already initialized, stopped lab uses `.venv/bin/python -m aegis.lab start`. Preserve an existing running lab. After the checkout is clean, run these commands before collecting the CSV.
+
+```sh
+private_grade_directory="$HOME/AEGIS-private/p3-study"
+mkdir -m 700 -p "$private_grade_directory"
+.venv/bin/python -m research.experiments.p3.prepare_local_study "$private_grade_directory"
+```
+
+This operator-only command registers the six runbooks, ingests and replays the owned telemetry under tenant A, then verifies the incident and publishes the private manifest with the restricted reader. Retain the same lab, checkout and directory for scoring. No web server is required.
+
 1. Select a human who had no role in developing the queries, passages or retrieval system and has had no exposure to expected labels or study rankings. Give them just `GRADING_INSTRUCTIONS.md` and `retrieval_grading.csv` as files. The repository and this evaluator protocol contain development results.
 2. Before receiving grades, use a clean tracked checkout, the registered incident, a restricted reader in `AEGIS_RUN_DSN`, and an existing owner-only evaluator directory outside Git. Run the preparation command below. It verifies the six scoped passage identities and records their order, the incident, analysis commit, model revision, template digest and lock digests. It reads no grades and runs no rankings.
 
@@ -91,6 +111,19 @@ Use an existing private, access-controlled transfer channel restricted to the na
    ```
 
 The workflow checks the pinned inputs, freezes the exact returned bytes, binds the receipt to the input manifest, runs all three arms and saves the result. It atomically publishes owner-read-only `study-inputs.json`, `intake-receipt.json` and `comparison.json`. Identical retries verify the existing files. A different receipt cannot replace an earlier receipt or be scored in the same study directory. Each successful run writes a separate timing record linked to the result digest. Its monotonic batch durations cover BM25, encoding (including process startup), exhaustive cosine and fusion over the available orders. Database reads and metric calculation lie outside those stage measurements. Keep these records with the frozen grades and disclosure. The result includes per-query orders, counts, Recall@1/5, MRR, nDCG@5 and all-zero-query abstention. Take the outcome and operational fallback to the owner for a separate P3 decision.
+
+For the local lab above, save the genuine returned file as `completed.csv` in the private directory and retain the separate disclosure. Once the evaluator has verified independence, use the same three path variables from preparation. Run the following block in a private operator terminal. It passes only the tenant reader connection to the evaluator process.
+
+```sh
+(
+  set +x
+  incident_id=$(.venv/bin/python -c 'import json, sys; print(json.load(open(sys.argv[1]))["incident_id"])' "$private_grade_directory/study-inputs.json") || exit 1
+  AEGIS_RUN_DSN=$(.venv/bin/python -c 'from aegis.lab import STATE, connections; print(connections(STATE)["a_reader"])') || exit 1
+  export AEGIS_RUN_DSN
+  .venv/bin/python -m research.experiments.p3.study_workflow finish "$incident_id" "$private_grade_directory" \
+    "$private_grade_directory/completed.csv" "$encoder_python" "$snapshot" --independence-confirmed
+)
+```
 
 ### Individual evaluator commands
 

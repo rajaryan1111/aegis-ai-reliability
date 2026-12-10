@@ -295,3 +295,29 @@ def test_private_study_workflow(graded_incident, tmp_path, monkeypatch):
     )
     with pytest.raises(ValueError, match="study_inputs_changed"):
         workflow.finish(*args)
+
+
+def test_operator_preparation_is_repeatable_without_grades(
+    db_roles, tmp_path, monkeypatch
+):
+    from research.experiments.p3 import study_workflow
+    from research.experiments.p3.prepare_local_study import prepare
+
+    directory = tmp_path / "evaluation"
+    directory.mkdir(mode=0o700)
+    partitions = tmp_path / "partitions"
+    partitions.mkdir()
+    # A development checkout may contain edits while running this integration test.
+    monkeypatch.setattr(
+        study_workflow.subprocess,
+        "check_output",
+        lambda cmd, **kw: "a" * 40 if kw.get("text") else b"",
+    )
+    incident = prepare(db_roles, partitions, directory)
+    manifest = directory / "study-inputs.json"
+    original = manifest.read_bytes()
+    assert str(incident) == json.loads(original)["incident_id"]
+    assert len(json.loads(original)["registered_passage_ids"]) == 6
+    assert prepare(db_roles, partitions, directory) == incident
+    assert list(directory.iterdir()) == [manifest]
+    assert manifest.read_bytes() == original

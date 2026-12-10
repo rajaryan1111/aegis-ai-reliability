@@ -50,6 +50,7 @@ print(root)
 PY
 )
 export HF_HUB_OFFLINE=1
+"$py" -I research/experiments/p3/encode_pilot.py "$snapshot" --check-inputs
 /usr/bin/time -f 'wall_seconds=%e peak_rss_kib=%M swaps=%W' \
   "$py" -I research/experiments/p3/encode_pilot.py "$snapshot" --smoke
 venv_kib=$(du -sk "$work/venv" | cut -f1)

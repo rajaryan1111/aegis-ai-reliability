@@ -35,6 +35,8 @@ Review coverage is 3/3 PRs. Two phases received formal owner acceptance. The eff
 
 **Current checkpoint.** Main includes both approved merges. The P1 and P2 branches were retained. PR #4 targets the P2 merge on main. From a clean reviewed checkout on a qualified evaluation host, prepare the registered study inputs before collecting grades. The private workflow handles validated freeze, receipt binding, three-arm scoring and report publication after the evaluator confirms reviewer independence. The [host preflight and P4 scenarios](docs/DEPLOYMENT.md#read-only-preflight-and-post-gate-implementation-sequence) carry no phase credit.
 
+The M3 passed the offline encoder package and model-file checks. The owner-only intake directory exists. The three approved cache cleanups left less than the native lab's 10.25 GiB startup minimum. The scoped study manifest is still pending. On sufficient storage, run the [local fixture preparation and scoring commands](research/experiments/p3/README.md#prepare-the-owned-fixture-on-the-evaluation-mac). No new acceptance criterion passed. The weighted estimate remains 115/272.5 (42.2%).
+
 The blank two-file reviewer ZIP was verified against the `445b575` source files and copied to durable owner-only storage outside Git. The reviewer has yet to be arranged. The [private handoff instructions](research/experiments/p3/README.md#evaluator-handoff) cover recording evaluation inputs before receiving grades. No implementation or scientific credit accrues from packaging or merge preparation.
 
 | Milestone | Status | Evidence |

@@ -32,3 +32,14 @@ Run `python3 research/experiments/feasibility/host_preflight.py .` on the candid
 | Host and recovery · T17 | On an approved isolated host, measure ten-minute resource usage with reserve, restore a clean backup and reconcile pending work. Retain both healthy and unresolved cases and their audit history. |
 
 The existing policy, state and test contracts define the implementation boundaries. P4 product code and live trials await the P3 decision. [Security](SECURITY.md) · [State transitions and observer thresholds](APP_FLOW.md) · [Tests](TEST_PLAN.md)
+
+The 10 December inventory found no candidate runtime command or matching local application bundle, and no separate mounted data volume. The approved cache cleanup left 9.688 GiB immediately after the final deletion. A later sample was 9.801 GiB. Neither sample admits the native P3 lab or qualifies a live host. The inventory covers this Mac only. An owner can nominate a machine they control and run the read-only preflight on its intended data volume.
+
+For a future qualification, retain the following evidence with the corresponding [threat-model cases](THREAT_MODEL.md). These are test specifications awaiting implementation and observation.
+
+| Boundary | Evidence to retain with the run |
+|---|---|
+| Approver to outbox (T10) | Record proposal digest, scope, policy version, generation, grant decision and outbox count. Show zero dispatches on rejection and exactly one on a valid retry. |
+| Runner to disposable target (T11) | Link dispatch key, target-local receipt and effect count across the two crash points. Record the confinement checks under the actual runner identity. |
+| Observer to verdict (T12) | Retain timestamped baseline and post-action windows, traffic counts, observer identity and verdict. Show an unresolved case despite a successful runner receipt. Link any rollback to separate consent and a fresh independent observation. |
+| Restore and reconciliation (T17) | Retain resource samples, backup identity, restored generation, pending dispatch state and reconciled effect count before reopening writes. |

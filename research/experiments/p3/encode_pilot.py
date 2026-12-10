@@ -5,12 +5,15 @@ import hashlib
 import json
 import math
 import os
+import platform
 import stat
 import sys
 from collections.abc import Iterator
 from contextlib import contextmanager
+from importlib.metadata import distributions
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.parse import unquote, urlsplit
 
 REVISION = "c9745ed1d9f207416be6d2e6f8de32d1f16199bf"
 MODEL_FILES = json.loads(
@@ -28,26 +31,85 @@ FIXTURES = {
 }
 
 
-@contextmanager
-def verified_snapshot(snapshot: Path) -> Iterator[Path]:
+def encoder_lock() -> Path:
+    profiles = {
+        ("Darwin", "arm64"): "requirements-macos-arm64.txt",
+        ("Linux", "x86_64"): "requirements-linux-x86_64.txt",
+    }
+    name = profiles.get((platform.system(), platform.machine()))
+    if name is None:
+        raise ValueError("unqualified_encoder_platform")
+    return Path(__file__).with_name("encoder") / name
+
+
+def locked_versions(lock: Path) -> list[tuple[str, str]]:
+    pins = []
+    for line in lock.read_text().splitlines():
+        if not line or line.startswith((" ", "#")):
+            continue
+        spec = line.removesuffix("\\").strip()
+        if " @ " in spec:
+            name, url = spec.split(" @ ")
+            wheel = unquote(Path(urlsplit(url).path).name)
+            package, version, *_ = wheel.split("-")
+            if name != package or not wheel.endswith(".whl"):
+                raise ValueError("invalid_encoder_lock")
+        else:
+            name, version = spec.split("==")
+        pins.append((name, version))
+    return sorted(pins)
+
+
+def verify_runtime() -> None:
+    if (
+        sys.implementation.name != "cpython"
+        or sys.version_info[:2] != (3, 12)
+        or not sys.flags.isolated
+        or sys.prefix == sys.base_prefix
+    ):
+        raise ValueError("unqualified_encoder_runtime")
+    config = (Path(sys.prefix) / "pyvenv.cfg").read_text().lower().splitlines()
+    if "include-system-site-packages = false" not in config:
+        raise ValueError("unqualified_encoder_runtime")
+    installed = []
+    for dist in distributions():
+        location = dist.locate_file("")
+        if not isinstance(location, Path) or not location.resolve().is_relative_to(
+            Path(sys.prefix).resolve()
+        ):
+            raise ValueError("external_encoder_package")
+        installed.append(
+            (dist.metadata["Name"].lower().replace("_", "-"), dist.version)
+        )
+    if sorted(installed) != locked_versions(encoder_lock()):
+        raise ValueError("encoder_packages_changed")
+
+
+def verify_files(snapshot: Path, stage: Path | None = None) -> None:
     if snapshot.name != REVISION:
         raise ValueError("model_integrity")
-    with TemporaryDirectory(prefix="aegis-encoder-") as directory:
-        stage = Path(directory)
-        for name, expected in MODEL_FILES.items():
-            # HF snapshots link to blobs. Hash and stage the same bounded bytes.
-            with os.fdopen(
-                os.open(snapshot / name, os.O_RDONLY | os.O_NONBLOCK), "rb"
-            ) as source:
-                info = os.fstat(source.fileno())
-                if not stat.S_ISREG(info.st_mode) or info.st_size != expected["bytes"]:
-                    raise ValueError("model_integrity")
-                data = source.read(expected["bytes"] + 1)
-            if hashlib.sha256(data).hexdigest() != expected["sha256"]:
+    for name, expected in MODEL_FILES.items():
+        with os.fdopen(
+            os.open(snapshot / name, os.O_RDONLY | os.O_NONBLOCK), "rb"
+        ) as source:
+            info = os.fstat(source.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size != expected["bytes"]:
                 raise ValueError("model_integrity")
+            data = source.read(expected["bytes"] + 1)
+        if hashlib.sha256(data).hexdigest() != expected["sha256"]:
+            raise ValueError("model_integrity")
+        if stage is not None:
+            # Stage exactly the bytes verified above, including HF blob links.
             target = stage / name
             target.parent.mkdir(exist_ok=True)
             target.write_bytes(data)
+
+
+@contextmanager
+def verified_snapshot(snapshot: Path) -> Iterator[Path]:
+    with TemporaryDirectory(prefix="aegis-encoder-") as directory:
+        stage = Path(directory)
+        verify_files(snapshot, stage)
         yield stage
 
 
@@ -57,8 +119,19 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--smoke", action="store_true")
     mode.add_argument("--study-batch", action="store_true")
+    mode.add_argument("--check-inputs", action="store_true")
     args = parser.parse_args()
     output = {"model_sha256": MODEL_FILES["model.safetensors"]["sha256"]}
+    if args.check_inputs or args.study_batch:
+        verify_runtime()
+    if args.check_inputs:
+        verify_files(args.snapshot)
+        print(
+            json.dumps(
+                {"encoder_lock": encoder_lock().name, "model_revision": REVISION}
+            )
+        )
+        return
     if args.smoke:
         texts = ["Local encoder packaging check"]
     elif args.study_batch:
