@@ -33,7 +33,7 @@ Run `python3 research/experiments/feasibility/host_preflight.py .` on the candid
 
 The existing policy, state and test contracts define the implementation boundaries. P4 product code and live trials await the P3 decision. [Security](SECURITY.md) · [State transitions and observer thresholds](APP_FLOW.md) · [Tests](TEST_PLAN.md)
 
-The 10 December inventory found no candidate runtime command or matching local application bundle, and no separate mounted data volume. The approved cache cleanup left 9.688 GiB immediately after the final deletion. A later sample was 9.801 GiB. Neither sample admits the native P3 lab or qualifies a live host. The inventory covers this Mac only. An owner can nominate a machine they control and run the read-only preflight on its intended data volume.
+The 10 December inventory found no candidate runtime command or matching local application bundle, and no separate mounted data volume. The approved cache cleanup left 9.688 GiB immediately after the final deletion. A subsequent 15.46 GiB sample admitted the native P3 lab. P4 still needs a confined runtime, independent observer and measurements under load. The inventory covers this Mac only. An owner can nominate a machine they control and run the read-only preflight on its intended data volume.
 
 For a future qualification, retain the following evidence with the corresponding [threat-model cases](THREAT_MODEL.md). These are test specifications awaiting implementation and observation.
 
