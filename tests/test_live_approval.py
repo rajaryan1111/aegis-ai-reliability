@@ -274,3 +274,12 @@ def test_restore_proof_is_bound_to_original_scope_roles_and_archive(tmp_path):
     path.write_bytes(canonical(evidence))
     with pytest.raises(ValueError, match="proof mismatch"):
         restore_evidence(guest)
+
+
+def test_missing_raw_baseline_blocks_dispatch(rig):
+    g, j = rig.guest, rig.journal
+    data = live.propose(g, j)
+    (g.directory / "evidence" / (data["windows"][0]["sha256"] + ".json")).unlink()
+    with pytest.raises(FileNotFoundError):
+        live.approve(g, j, data, rig.key)
+    assert not j.events("DISPATCH_INTENT") and not g.dispatches

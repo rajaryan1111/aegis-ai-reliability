@@ -1,5 +1,12 @@
 # Research worklog
 
+## 11 December · native guest and P3 merge
+
+P3 merged through PR #4 at `c28c615` after both head checks passed. Main CI passed. The P4 branch incorporates that merge and targets main. The dedicated owner public key was provisioned in a read-only, networkless target. The target identity alone could write the database, the observer could only read it, and the relay had neither permission. An unsigned packet was rejected at generation 1. The stopped-state archive restored on a fresh 32 MiB volume, and its 20,480 bytes matched the source. Scope and role checks passed again after restart. The evidence and backup are retained privately under `host-qualification/recovery-guest-dec11`.
+
+Two capacity runs made 600 requests apiece. Whole-host swap grew by 544.1 MiB and 320.9 MiB respectively. Guest observation intervals reached 820.1 s and 652.5 s. Both runs failed qualification despite sufficient disk. The approval workflow verifies raw capacity evidence, clean restore and the merged P3 commit. Synthetic tests include post-action health, separately signed compensation, declined/expired grants, lost acknowledgements, changed evidence and a spontaneously recovered target. Live grants require local review of an exact digest with the owner's encrypted key.
+
+
 ## 11 December · P3 MVP acceptance
 
 The owner accepted the 48-pair AI-assisted study for MVP engineering and restricted the optional LangGraph comparison to isolated testing. The production worker and all application extras exclude LangGraph, LangSmith and orjson. OSV found no known vulnerabilities across the 44 packages audited outside the test group. Its separate graph-group audit retained all four orjson advisories. Local checks passed 138 application/model tests and 18 profile tests, including both frozen unanswerable queries with nonempty BM25 results and explicit retrieval-only abstention. Ruff and Pyright passed. Two scoped Semgrep rules returned zero findings. Git retains the original study revision and the private frozen CSV digest was verified.
