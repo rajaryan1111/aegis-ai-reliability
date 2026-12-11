@@ -1,5 +1,7 @@
 # Continuation snapshot
 
+**Current handoff.** P4 passed native recovery, persistent failure and separately approved compensation. Preserve the two guest volumes, journals, signed grants and observer evidence. P5 final verification uses the 19-event persistent checkpoint and the existing recoverable walkthrough. P6 has separate gates.
+
 **12 December verified RESOLVED.** The recoverable guest is stopped with its volume and 10-event journal preserved. Continue on the persistent trial in `~/AEGIS-private/host-qualification/persistent-settled-dec12`. The private `Review AEGIS persistent trial.command` drives both reviews and resumes existing intents by observation only. The earlier persistent guest stopped before proposal on a cadence check.
 
 **12 December.** Resume the new recoverable trial in `~/AEGIS-private/host-qualification/recovery-attested-dec12`. Check the committed PostgreSQL journal, target receipt and operator review before any action. Owner launcher: `Review AEGIS attested recovery.command` beside the trial. The previous signed trial is stopped, locked and proved unapplied. Its private forensic report starts with `forensic-164e803a`. Reuse the successful standalone capacity capture. Preserve each trial's scope and evidence.

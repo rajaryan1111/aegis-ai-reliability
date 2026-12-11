@@ -1,5 +1,9 @@
 # Research worklog
 
+## 12 December · persistent case and compensation checkpoint
+
+The final 19-position persistent journal SHA-256 is `621eb511f5e8995be11a37d7ca746cb7e324fb21efa9e926fb4f49196e4120a4`. The final chain hash is `5334a257c8441ee882d00f67c109c887b724ce9eb27597c99edb509a2dcf7583`. Both detached owner signatures verified against their exact outbox packets. The read-only guest returned both committed receipts. Recovery advanced generation 1 to 2. Separately signed compensation bound the parent receipt and restored the original fault setting at generation 3. Each action had four independently signed minutes of 60 failed checkout requests and zero guard failures. Both verdicts were MANUAL at the deadline. The minimum recorded free space was 83,926,233,088 bytes. No actions were replayed. The authenticated keyboard walkthrough passed on all 19 journal positions. Together with the earlier RESOLVED case, uncertain-send reconciliation, restored database and qualification evidence, this closes the local T10–12/17 gates.
+
 ## 12 December · externally retained recovery checkpoint
 
 The recoverable fixture journal contains 10 events ending in RESOLVED. Its exact snapshot SHA-256 is `59021031c4b85857cdb7693de4b68faf6fd78ce0b09ddd1ba4d1ceb207f13b23`. Its last chain hash is `618ce9fca4849596f949a53eea046279d7d478411cc9772b19c33d01589d2260`. The target-local receipt SHA-256 is `25446d53de17e5ddb6b70964a496e21423e3ef5a668383224dc36c56e9a3f637`. The scoped queue contained the exact owner-signed grant. Its signature verified. The read-only target observer reported generation 2 with the fault cleared. The three signed windows each recorded 60 requests and zero checkout or guard failures, with p95 latency of 34, 33 and 34 ms. Chrome passed the authenticated native case-to-verdict walkthrough at this snapshot. This is one owned fixture recovery.
