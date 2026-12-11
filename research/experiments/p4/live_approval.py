@@ -4,6 +4,7 @@ import argparse
 import fcntl
 import json
 import os
+import re
 import stat
 import subprocess
 import tempfile
@@ -24,6 +25,20 @@ from research.experiments.p4.target_store import NAMESPACE, canonical
 SECOND = 10**9
 MINUTE = 60 * SECOND
 ZERO = "0" * 64
+
+
+def check_window_evidence(directory, summary):
+    name = summary.get("sha256")
+    if not isinstance(name, str) or not re.fullmatch("[a-f0-9]{64}", name):
+        raise ValueError("invalid observation digest")
+    raw = private_read(directory / "evidence" / (name + ".json"))
+    if digest(raw) != name:
+        raise ValueError("observation evidence changed")
+    window = json.loads(raw)
+    if canonical({k: v for k, v in window.items() if k != "samples"}) != canonical(
+        {k: v for k, v in summary.items() if k != "sha256"}
+    ):
+        raise ValueError("observation summary changed")
 
 
 class Journal:
@@ -48,6 +63,10 @@ class Journal:
                     or digest(canonical(body)) != row["hash"]
                 ):
                     raise ValueError("audit integrity failure")
+                for window in row["data"].get("windows", []):
+                    check_window_evidence(directory, window)
+                if "window" in row["data"]:
+                    check_window_evidence(directory, row["data"]["window"])
                 previous = row["hash"]
                 self.rows.append(row)
 
@@ -381,6 +400,8 @@ def approve(guest, journal, data, key):
             journal.add("DECLINED", proposal=proposal)
         raise
     verify_signature(raw, signature, signer, guest.directory)
+    if Journal(guest.directory, journal.scope).rows != journal.rows:
+        raise ValueError("audit changed during review")
     if (
         not grant["approved_at"] <= time.time() < grant["expires_epoch"]
         or time.time_ns() - latest["end_ns"] > MINUTE
