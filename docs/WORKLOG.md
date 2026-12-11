@@ -1,9 +1,21 @@
 # Research worklog
 
+## 11 December · qualification after owner restart
+
+At startup macOS reported 8 GiB RAM, 42% system-wide memory free, zero swap used and about 82.9 GiB disk free. Apple Container was stopped. Version 1.7.1 ran the original pinned one-CPU, 256 MiB networkless probe by itself. Both runs registered 300 successful and 300 faulted requests. Timing, confinement and disk evidence are retained privately in `~/AEGIS-private/host-qualification`.
+
+| Capture | Seconds | Samples | Minimum free disk | Peak selected runtime RSS | Host swap before → after |
+|---|---:|---:|---:|---:|---:|
+| `post-restart-58df601` | 601.23 | 120 | 81.84 GiB | 492.08 MiB | 0 → 127.94 MiB |
+| `post-restart-09649c1` | 604.69 | 121 | 81.85 GiB | 432.66 MiB | 127.94 → 468.44 MiB |
+
+The first run required 837 individual RSS lookups in addition to process enumeration. The second used one process-table snapshot per interval with the same process selector and KiB-to-byte conversion. The qualification path also deferred importing the Parquet and investigation code until telemetry replay. Six focused tests passed. The old failed capture still failed on swap with PyArrow absent. Ruff and Pyright passed, the two changed Python implementation files passed 151 Semgrep rules, and staged Gitleaks found no leaks. Each branch passed push and PR CI for the collector change.
+
+Both captures failed the whole-host swap gate. The observer does not attribute swap to individual apps. The recovery guest remained stopped with its original verified volume, and Apple Container was shut down. No recovery or rollback was proposed, signed or dispatched. An owner-private Terminal launcher at `~/AEGIS-private/host-qualification/Check AEGIS capacity.command` runs the same collector and admission validator while Codex is closed. It writes a fresh `terminal-*/capture` and never accesses the signing key. Inspect that capture before any further trial.
+
 ## 11 December · operator integration
 
 The read-only guest view accepts a private, tenant/target/incident-scoped publication of the native P4 journal. The operator cannot issue a guest dispatch from this view. A regression publishes a record from the native journal writer, authenticates to the normal operator route and confirms that a dispatch intent displays without a resolved verdict. Registration changes, historical snapshot rollback, foreign entries and keyboard navigation have separate controls. The stacked local suite passed 203 tests with three MLflow tests skipped in the base interpreter. All 18 explicit investigation and dense profile tests passed. In the dedicated SDK and Chrome run all 19 operator and lifecycle checks passed, including those three MLflow cases. The TypeScript build succeeded and npm reported zero known advisories. Results use synthetic fixtures. The guest case-to-verdict acceptance walkthrough requires signed live outcomes.
-
 
 ## 11 December · native guest and P3 merge
 
