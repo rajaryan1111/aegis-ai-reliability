@@ -10,6 +10,8 @@ The first guest produced two rejected observations. One missed the cadence or cl
 
 A fresh immutable image with the corrected observer passed preparation, signing-key, stopped-copy restore and enrollment checks. The previous guest is stopped. The private `recovery-utc-dec11` trial captured five healthy minutes with p95s of 34, 35, 35, 37 and 35 ms. The sixth minute returned 60 errors from 60 requests, p95 85 ms, and zero downstream guard errors. The unsigned proposal digest was `3acbeb4613e706e167a3ba49c8692ee51b8f6ea4f455a0e06d01b67e54307eb1`. Resumption must check the private journal, grant expiry and durable target receipt. At proposal publication, the source volume remained at generation 1.
 
+The P5 operator published a scoped two-record snapshot of the actual baseline and unsigned proposal. Its SHA-256 was `461b219a5684caebe490f4cf80870b484d40e1d814c401feefda8cff910e4a5e`. The unauthenticated HTTP read was denied. The authenticated detail showed the correct incident, 60 failed requests and the snapshot digest. A real Chrome keyboard walkthrough passed from the incident list to the expanded audit history at mobile width. This covers live pre-signature evidence. The case-to-verdict walkthrough still needs a signed dispatch and fresh outcome.
+
 ## 11 December · qualification after owner restart
 
 At startup macOS reported 8 GiB RAM, 42% system-wide memory free, zero swap used and about 82.9 GiB disk free. Apple Container was stopped. Version 1.7.1 ran the original pinned one-CPU, 256 MiB networkless probe by itself. Both runs registered 300 successful and 300 faulted requests. Timing, confinement and disk evidence are retained privately in `~/AEGIS-private/host-qualification`.
