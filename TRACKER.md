@@ -1,5 +1,9 @@
 # Execution tracker
 
+**Native P5 checkpoint.** Chrome verified the authenticated ten-event case through RESOLVED. A restricted auditor verified its externally signed checkpoint and rejected truncation. Persistent failure and rollback evidence remain open.
+
+**12 December live recovery.** The recoverable target returned a durable generation-2 receipt. Its read-only observer signed RESOLVED after three consecutive minutes of 60 successful requests each and zero guard failures. The authenticated Chrome walkthrough reached the same verdict. The persistent-fault trial, independently observed compensation and final audit comparison are still required. P4 and P5 remain at 50% under the milestone rubric. Weighted MVP remains 67.9%.
+
 **12 December dispatch checkpoint.** The owner signed recovery `fa878405-e71a-4618-b768-e6af3de11e59`. The target rejected it before updating SQLite. A post-expiry read under a database lock found zero receipt rows, generation 1, the original flag and a byte-for-byte match to the enrolled backup. The original journal and volume are retained. The replacement guest has a registered non-login identity for OpenSSH. New trials require transactional consent and a separately keyed observer. T10–12/17 still need live outcomes. P3 is at 100%, P4 and P5 at 50%, and weighted implementation at 67.9%.
 
 **12 December P5 evidence.** Chrome traversed the actual five-event journal ending in signed DISPATCH_INTENT. Publication SHA-256 was `b783eef1ec00339495a14b091fa6233e3ea3c0ed602771b83d6023f7111669c6`. The scoped viewer verifies a trusted starting checkpoint and rejects rollback during a session. The optional auditor-signature check verifies the exact saved journal bytes. The signed intent has no receipt. The P4 outcome, independent audit retention and final case-to-verdict walkthrough remain open. P5 remains at 50%.

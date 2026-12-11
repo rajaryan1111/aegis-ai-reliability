@@ -1,5 +1,7 @@
 # Continuation snapshot
 
+**12 December verified RESOLVED.** The recoverable guest is stopped with its volume and 10-event journal preserved. Continue on the persistent trial in `~/AEGIS-private/host-qualification/persistent-settled-dec12`. The private `Review AEGIS persistent trial.command` drives both reviews and resumes existing intents by observation only. The earlier persistent guest stopped before proposal on a cadence check.
+
 **12 December.** Resume the new recoverable trial in `~/AEGIS-private/host-qualification/recovery-attested-dec12`. Check the committed PostgreSQL journal, target receipt and operator review before any action. Owner launcher: `Review AEGIS attested recovery.command` beside the trial. The previous signed trial is stopped, locked and proved unapplied. Its private forensic report starts with `forensic-164e803a`. Reuse the successful standalone capacity capture. Preserve each trial's scope and evidence.
 
 **12 December P5.** The authenticated viewer has an opt-in Chrome test for an explicitly pinned native trial publication. For the signed-intent predecessor use the five events and digest in the worklog. Future tests should publish the actual native receipt and observer verdict. The console takes a trusted initial digest and can also verify the auditor's detached signature.
