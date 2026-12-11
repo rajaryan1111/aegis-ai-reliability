@@ -6,6 +6,7 @@ import json
 import os
 import subprocess
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from shutil import disk_usage
 from uuid import uuid4
@@ -28,6 +29,21 @@ def runtime_pids():
         )
         or command.endswith("/com.apple.Virtualization.VirtualMachine")
     ]
+
+
+def validate_capture(data, rows, acquired):
+    from research.experiments.p4.qualification_replay import packet
+
+    # Apply the same clock, completeness and request checks as the actual importer.
+    packet(data, acquired)
+    windows = [json.loads(line) for line in data.splitlines()]
+    if [w["errors"] for w in windows] != [0] * 5 + [60] * 5:
+        raise ValueError("unexpected_workload")
+    if any(not 0 < w["memory_peak_bytes"] <= 256 * 2**20 for w in windows):
+        raise ValueError("guest_memory_limit")
+    if rows[-1]["swap_used_bytes"] > rows[0]["swap_used_bytes"]:
+        raise ValueError("host_swap_growth")
+    return windows
 
 
 def qualify(directory):
@@ -111,13 +127,9 @@ def qualify(directory):
                 break
             time.sleep(5)
         data = subprocess.check_output(["container", "logs", name], timeout=10)
-        windows = [json.loads(line) for line in data.splitlines()]
-        if len(windows) != 10 or any(
-            w["minute"] != i or w["requests"] != 60 for i, w in enumerate(windows)
-        ):
-            raise ValueError("incomplete_workload")
         (directory / "observations.jsonl").write_bytes(data)
         (directory / "runtime.json").write_text(json.dumps(config, indent=2))
+        windows = validate_capture(data, rows, datetime.now(UTC))
         print(
             json.dumps(
                 {
