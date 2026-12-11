@@ -5,11 +5,7 @@ import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from aegis.ingestion import ingest_registered
-from aegis.investigation import Investigation
 from aegis.lab import FIXTURE
-from aegis.replay import describe, replay
-from aegis.store import FoundationStore
 
 
 def packet(raw, acquired):
@@ -71,7 +67,11 @@ def packet(raw, acquired):
 
 
 def investigate_probe(roles, partitions: Path, raw: bytes, acquired: datetime) -> dict:
+    from aegis.ingestion import ingest_registered
+    from aegis.investigation import Investigation
     from aegis.offline_graph import investigate
+    from aegis.replay import describe, replay
+    from aegis.store import FoundationStore
 
     store = FoundationStore(roles["a_ingestor"])
     case = ingest_registered(

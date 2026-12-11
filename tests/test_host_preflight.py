@@ -74,3 +74,33 @@ def test_guest_budget_uses_runtime_data_volume(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="insufficient_workspace"):
         qualify_host.qualify(output)
     assert not output.exists()
+
+
+def test_capacity_sampler_takes_one_scoped_process_snapshot(monkeypatch, tmp_path):
+    from research.experiments.p4 import qualify_host
+
+    calls = []
+    listing = (
+        "1 32 /unrelated/process\n"
+        "17 2048 /usr/local/bin/container-apiserver\n"
+        "25 111 /usr/local/libexec/container/runtime\n"
+        "42 4096 /System/Some Path/com.apple.Virtualization.VirtualMachine\n"
+    )
+
+    def read(cmd, **kwargs):
+        calls.append(cmd)
+        return "used = 1.50G" if "vm.swapusage" in cmd else listing
+
+    monkeypatch.setattr(qualify_host.subprocess, "check_output", read)
+    result = qualify_host.runtime_sample(tmp_path)
+    assert result["selected_rss_bytes"] == {
+        "17": 2048 * 1024,
+        "25": 111 * 1024,
+        "42": 4096 * 1024,
+    }
+    assert result["swap_used_bytes"] == int(1.5 * 1024**3)
+    assert result["free_bytes"] > 0
+    assert len(calls) == 2
+    listing = "1 32 /unrelated/process\n"
+    with pytest.raises(RuntimeError, match="runtime_processes_unavailable"):
+        qualify_host.runtime_sample(tmp_path)

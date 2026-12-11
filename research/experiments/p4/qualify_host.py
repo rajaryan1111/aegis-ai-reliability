@@ -17,18 +17,21 @@ from research.experiments.feasibility.host_samples import sample
 IMAGE = "docker.io/library/python@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322"
 
 
-def runtime_pids():
-    rows = subprocess.check_output(["/bin/ps", "-axo", "pid=,comm="], text=True)
-    return [
-        int(pid)
-        for row in rows.splitlines()
-        if row.strip()
-        for pid, command in [row.strip().split(maxsplit=1)]
+def runtime_sample(volume):
+    reading = sample(volume, [])
+    rows = subprocess.check_output(["/bin/ps", "-axo", "pid=,rss=,comm="], text=True)
+    rss = reading["selected_rss_bytes"]
+    for row in rows.splitlines():
+        if not row.strip():
+            continue
+        pid, kib, command = row.strip().split(maxsplit=2)
         if command.startswith(
             ("/usr/local/libexec/container/", "/usr/local/bin/container-apiserver")
-        )
-        or command.endswith("/com.apple.Virtualization.VirtualMachine")
-    ]
+        ) or command.endswith("/com.apple.Virtualization.VirtualMachine"):
+            rss[pid] = int(kib) * 1024
+    if not rss:
+        raise RuntimeError("runtime_processes_unavailable")
+    return reading
 
 
 def validate_capture(data, rows, acquired):
@@ -72,7 +75,7 @@ def qualify(directory):
     name = "aegis-measure-" + uuid4().hex[:12]
     source = Path(__file__).with_name("qualification_guest.py").read_text()
     start = time.monotonic()
-    rows: list[dict] = [dict(elapsed=0.0, **sample(volume, runtime_pids()))]
+    rows: list[dict] = [dict(elapsed=0.0, **runtime_sample(volume))]
     samples = (directory / "samples.jsonl").open("x", buffering=1)
     samples.write(json.dumps(rows[0]) + "\n")
     started = False
@@ -112,11 +115,7 @@ def qualify(directory):
         )
         started = True
         while True:
-            try:
-                reading = sample(volume, runtime_pids())
-            except subprocess.CalledProcessError:
-                # A VM process can exit between listing its PID and measuring it.
-                reading = sample(volume, runtime_pids())
+            reading = runtime_sample(volume)
             rows.append(dict(elapsed=time.monotonic() - start, **reading))
             rows[-1]["free_bytes"] = min(
                 reading["free_bytes"], disk_usage(directory).free
