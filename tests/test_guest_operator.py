@@ -168,3 +168,23 @@ def test_guest_trial_keyboard_with_installed_chrome(tmp_path, serve):
             check=True,
             timeout=45,
         )
+
+
+def test_operator_reads_native_guest_journal(tmp_path):
+    from research.experiments.p4.live_approval import Journal
+
+    scope = {k: str(uuid4()) for k in SCOPE}
+    writer = Journal(tmp_path, scope)
+    writer.add("DISPATCH_INTENT", proposal=str(uuid4()), digest="0" * 64)
+    digest = hashlib.sha256(writer.path.read_bytes()).hexdigest()
+    directory = tmp_path / "publications"
+    publish(directory, writer.path, scope, digest)
+    with TestClient(
+        create_guest_app(directory, "private-test"), base_url="http://localhost"
+    ) as client:
+        response = client.get(
+            f"/targets/{scope['target']}", auth=("viewer", "private-test")
+        )
+        assert response.status_code == 200
+        assert "DISPATCH_INTENT" in response.text
+        assert "RESOLVED" not in response.text
