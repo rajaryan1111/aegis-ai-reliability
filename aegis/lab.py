@@ -67,7 +67,7 @@ def initialize(root: Path) -> None:
         )
     roles = {"admin": password}
     for tenant in ("a", "b"):
-        for group in ("reader", "ingestor", "evaluator"):
+        for group in ("reader", "ingestor", "evaluator", "worker"):
             roles[f"{tenant}_{group}"] = secrets.token_urlsafe(32)
     roles["unmapped"] = secrets.token_urlsafe(32)
     private_file(root / "credentials.json", json.dumps(roles))
@@ -115,6 +115,108 @@ def migrate_incidents(db: psycopg.Connection) -> None:
         db.execute(cast(LiteralString, migration))
 
 
+def migrate_retrieval(db: psycopg.Connection) -> None:
+    migrate_incidents(db)
+    if db.execute("SELECT to_regclass('aegis.passage')").fetchone() == (None,):
+        migration = (ROOT / "migrations" / "003_passage.sql").read_text()
+        db.execute(cast(LiteralString, migration))
+
+
+def migrate_investigation(db: psycopg.Connection) -> None:
+    migrate_retrieval(db)
+    if db.execute("SELECT to_regclass('aegis.investigation')").fetchone() == (None,):
+        migration = (ROOT / "migrations" / "005_investigation.sql").read_text()
+        db.execute(cast(LiteralString, migration))
+
+
+def migrate_reports(db: psycopg.Connection) -> None:
+    migrate_investigation(db)
+    if db.execute("SELECT to_regclass('aegis.offline_report')").fetchone() == (None,):
+        migration = (ROOT / "migrations" / "006_offline_report.sql").read_text()
+        db.execute(cast(LiteralString, migration))
+
+
+def migrate_submission(db: psycopg.Connection) -> None:
+    migrate_reports(db)
+    if db.execute("SELECT to_regclass('aegis.run_request')").fetchone() == (None,):
+        migration = (ROOT / "migrations" / "007_submission.sql").read_text()
+        db.execute(cast(LiteralString, migration))
+
+
+def migrate_registry(db: psycopg.Connection) -> None:
+    migrate_submission(db)
+    if db.execute("SELECT to_regclass('aegis.registry_read')").fetchone() == (None,):
+        migration = (ROOT / "migrations" / "008_registry.sql").read_text()
+        db.execute(cast(LiteralString, migration))
+
+
+def migrate_corpus(db: psycopg.Connection) -> None:
+    migrate_registry(db)
+    if db.execute("SELECT to_regclass('aegis.corpus_registration')").fetchone() == (
+        None,
+    ):
+        migration = (ROOT / "migrations" / "009_corpus_registration.sql").read_text()
+        db.execute(cast(LiteralString, migration))
+
+    if db.execute("SELECT to_regclass('aegis.registered_corpus_scope')").fetchone() == (
+        None,
+    ):
+        migration = (
+            ROOT / "migrations" / "010_registered_corpus_scope.sql"
+        ).read_text()
+        db.execute(cast(LiteralString, migration))
+
+
+def register_runbooks(db: psycopg.Connection, tenant: str) -> bool:
+    from aegis.read_tools import CORPUS_SHA256, reviewed_passages, runbook_ids
+
+    if tenant not in ("a", "b"):
+        raise ValueError("unknown_tenant")
+    with db.transaction():
+        scope = db.execute(
+            """SELECT tenant_id,resource_id,source_id FROM aegis.principal_scope
+            WHERE login_name=%s AND tenant_id=%s FOR SHARE""",
+            (tenant + "_ingestor", UUID(int=1 if tenant == "a" else 2)),
+        ).fetchone()
+        if scope is None:
+            raise ValueError("scope_unavailable")
+        created = (
+            db.execute(
+                """INSERT INTO aegis.corpus_registration(tenant_id,resource_id,source_id,corpus_sha256)
+            VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING registered_at""",
+                (*scope, CORPUS_SHA256),
+            ).fetchone()
+            is not None
+        )
+        for index, passage in enumerate(reviewed_passages()):
+            document, ref = runbook_ids(scope, index, passage[1])
+            existing = db.execute(
+                """SELECT resource_id,source_id,passage_id,document_id,body,revision,
+                offset_start,acquired_at,valid_from,valid_until,revoked_at FROM aegis.passage
+                WHERE tenant_id=%s AND (passage_id=%s OR (resource_id=%s AND source_id=%s AND
+                (body=%s OR (document_id=%s AND revision=%s AND offset_start=0)))) FOR SHARE""",
+                (scope[0], ref, scope[1], scope[2], passage[0], document, passage[1]),
+            ).fetchall()
+            if existing == [(*scope[1:], ref, document, *passage, None)]:
+                continue
+            if existing or not created:
+                raise ValueError("corpus_conflict")
+            db.execute(
+                """INSERT INTO aegis.passage(tenant_id,resource_id,source_id,passage_id,document_id,
+                body,revision,offset_start,acquired_at,valid_from,valid_until) VALUES
+                (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                (*scope, ref, document, *passage),
+            )
+    return created
+
+
+def enable_dense(db: psycopg.Connection) -> None:
+    migrate_retrieval(db)
+    if db.execute("SELECT to_regclass('aegis.passage_vector')").fetchone() == (None,):
+        migration = (ROOT / "migrations" / "004_dense.sql").read_text()
+        db.execute(cast(LiteralString, migration))
+
+
 def provision(root: Path) -> None:
     """Install schema and grants atomically, once, as the cluster administrator."""
     manifest = json.loads((FIXTURE / "manifest.json").read_bytes())
@@ -123,7 +225,7 @@ def provision(root: Path) -> None:
         migration = (ROOT / "migrations" / "001_foundation.sql").read_text()
         # Only the fixed, version-controlled migration is trusted SQL.
         db.execute(cast(LiteralString, migration))
-        migrate_incidents(db)
+        migrate_corpus(db)
         db.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
         for name, password in passwords.items():
             if name == "admin":
@@ -183,11 +285,25 @@ def configure_api(root: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["init", "start", "stop", "migrate"])
-    action = parser.parse_args().action
-    if action == "migrate":
+    parser.add_argument(
+        "action", choices=["init", "start", "stop", "migrate", "dense", "runbooks"]
+    )
+    parser.add_argument("--tenant", choices=("a", "b"))
+    args = parser.parse_args()
+    action = args.action
+    if (action == "runbooks") != (args.tenant is not None):
+        parser.error("--tenant is required for runbooks only")
+    if action == "runbooks":
         with psycopg.connect(connections(STATE)["admin"]) as db:
-            migrate_incidents(db)
+            created = register_runbooks(db, args.tenant)
+        print("registered" if created else "already_registered")
+        return
+    if action in ("migrate", "dense"):
+        with psycopg.connect(connections(STATE)["admin"]) as db:
+            migrate_corpus(db)
+            if action == "dense":
+                enable_dense(db)
+
     elif action == "init":
         initialize(STATE)
         control(STATE, "start")

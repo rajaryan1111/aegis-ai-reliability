@@ -20,6 +20,10 @@ class ScopeDenied(PermissionError):
     """No active grant for the requested P1 operation."""
 
 
+class CapacityExceeded(ValueError):
+    """Tenant admission or principal request budget is exhausted."""
+
+
 class ImportConflict(ValueError):
     """The registered revision already identifies different data."""
 
@@ -39,6 +43,8 @@ class FoundationStore:
         except psycopg.errors.InsufficientPrivilege:
             raise ScopeDenied("scope_denied") from None
         except psycopg.Error as exc:
+            if exc.sqlstate == "AE002":
+                raise CapacityExceeded("run_capacity") from None
             if exc.sqlstate == "AE001":
                 raise ImportConflict("revision_conflict") from None
             raise
@@ -183,8 +189,52 @@ class FoundationStore:
         with self._connection() as db:
             self._identity(db)
             return db.execute(
-                """SELECT incident_id,case_id,revision,state,detector,created_at,
-                          cutoff,service,latency_ms,sample_count FROM aegis.incident
-                   WHERE incident_id=%s""",
+                """SELECT i.incident_id,i.case_id,i.revision AS detection_revision,
+                          i.revision + CASE WHEN p.run_id IS NOT NULL THEN 2
+                              WHEN r.reads>0 OR r.state='expired' THEN 1 ELSE 0 END AS revision,
+                          CASE WHEN p.run_id IS NOT NULL THEN 'reported'
+                               WHEN r.state IN ('expired','budget_exhausted') THEN 'manual'
+                               WHEN r.reads>0 THEN 'investigating' ELSE i.state END AS state,
+                          i.detector,i.created_at,i.cutoff,i.service,i.latency_ms,i.sample_count
+                   FROM aegis.incident i LEFT JOIN aegis.investigation r
+                     ON r.tenant_id=i.tenant_id AND r.incident_id=i.incident_id AND r.incident_revision=i.revision
+                   LEFT JOIN aegis.offline_report p ON p.tenant_id=r.tenant_id AND p.run_id=r.run_id
+                   WHERE i.incident_id=%s""",
                 (incident_id,),
             ).fetchone()
+
+    def passages(
+        self,
+        incident_id: UUID,
+        passage_id: UUID | None = None,
+        *,
+        corpus_sha256: str | None = None,
+    ) -> list[DictRow]:
+        with self._connection() as db:
+            self._identity(db)
+            if corpus_sha256 is None:
+                rows = db.execute(
+                    "SELECT * FROM aegis.visible_passages(%s,%s)",
+                    (incident_id, passage_id),
+                ).fetchall()
+            else:
+                rows = db.execute(
+                    """SELECT p.*,c.tenant_id,c.resource_id,c.source_id
+                    FROM aegis.visible_passages(%s,%s) p CROSS JOIN aegis.registered_corpus_scope c
+                    WHERE c.corpus_sha256=%s""",
+                    (incident_id, passage_id, corpus_sha256),
+                ).fetchall()
+            if len(rows) > 500:
+                raise ValueError("corpus_capacity")
+            return rows
+
+    def nearest_passages(self, incident_id: UUID, query_vector: str) -> list[UUID]:
+        with self._connection() as db:
+            self._identity(db)
+            return [
+                row["passage_id"]
+                for row in db.execute(
+                    "SELECT passage_id FROM aegis.nearest_passages(%s,%s) ORDER BY distance,passage_id",
+                    (incident_id, query_vector),
+                )
+            ]

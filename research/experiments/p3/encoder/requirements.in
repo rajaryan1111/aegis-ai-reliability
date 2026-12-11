@@ -1,0 +1,4 @@
+# Native CPU encoder, CPython 3.12 on Apple Silicon.
+sentence-transformers==6.1.0
+transformers==5.19.0
+torch==2.14.1

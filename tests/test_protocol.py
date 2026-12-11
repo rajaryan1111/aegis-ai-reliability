@@ -38,7 +38,9 @@ def test_t04_rebuild_development_manifest_features_and_check_selection():
     assert json.loads(manifest) == report["manifest"]
     assert hashlib.sha256(manifest.encode()).hexdigest() == report["manifest_sha256"]
     assert (
-        hashlib.sha256((root / "uv.lock").read_bytes()).hexdigest()
+        hashlib.sha256(
+            (root / "research/experiments/p2/development.uv.lock").read_bytes()
+        ).hexdigest()
         == report["lock_sha256"]
     )
     assert 0 < report["peak_process_rss_bytes"] <= 2 * 1024**3

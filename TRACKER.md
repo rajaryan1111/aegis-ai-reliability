@@ -1,19 +1,69 @@
 # Execution tracker
 
-**P1 native foundation passed local acceptance.** Research PR #1 merged at 4743f11. The original research branch is preserved at 18dc90a. Implementation branch: codex/native-foundation.
+**Core MVP implementation is estimated at 67.9% across the implementation branches.** P3 passed its amended local MVP gate. P4 and P5 each have tested partial implementations. Independent human grading remains a research milestone. [Frozen AI study](docs/P3_AI_MVP.md) · [Reviewer packet](research/experiments/p3/GRADING_INSTRUCTIONS.md)
+
+**11 December checkpoint.** A fresh base environment loaded the worker with LangGraph, LangSmith and orjson absent. The full production extras export also excludes them. The test-only dependency group retains four known advisories. The scoped search returned candidates and explicitly abstained on both unanswerable queries. The unchanged 48-pair automated study covers eight queries. During the P4 host repeat, 119 samples over 613 seconds recorded 80.74 GiB minimum free disk and 600 guest requests. Signed recovery and rollback remain pending.
+
+**10 December checkpoint.** P4 at `31ba211` binds consent, execution receipts and restored audit history. P5 at `e6ba8b2` adds the [offline walkthrough](https://github.com/rajaryan1111/aegis-ai-reliability/blob/e6ba8b2/research/experiments/p5/README.md). The signed Apple container 1.7.1 installer passed local inspection and awaits macOS administrator authentication. Installation, guest admission and T17 qualification need separate evidence. The private AEGIS evaluator remains pinned to `d5d9044`. Preserve the 48 blank pairs until an independent reviewer returns genuine labels. SciFact is external evidence only. Lower entries record earlier checkpoints.
+
+### Phase progress across implementation branches
+
+These are coarse milestone estimates as of 11 December 2026. The same rubric credits 0% before a phase delivers a tested implementation, 50% for a tested partial phase with open exit evidence, and 100% for its recorded local gate. P0 uses its separately reviewed research gate. Percentages describe the bounded phase scopes. Product-wide security, scientific generalization, merge and release each require their own evidence.
+
+| Phase | Estimate | Gate evidence and remaining decision |
+|---|---:|---|
+| P0 · research | 100% | Conditional research gate reviewed and merged. Ten originals preserved. Source coverage and dataset admission limits remain recorded. [Research tracker](research/RESEARCH_TRACKER.md) |
+| P1 · foundation | 100% | Local registered import, replay, audit and restricted two-tenant fixtures passed. Owner-approved PR #2 merged at `7d6bdec`. [Native lab](docs/LOCAL_FOUNDATION.md) |
+| P2 · models | 100% | Local T03–T05 gate passed, including 38 archived configurations and 12 sealed prediction sets. PR #3 includes the tied-score correction. Owner-approved PR #3 merged at `f341135`. [P2 evidence](docs/P2_DEVELOPMENT.md) |
+| P3 · retrieval and investigation | 100% | Owner accepted the automated methodology and isolated test dependency disposition. 138 application and model checks plus 18 profile tests passed. The original independent human study remains open. [MVP evidence](docs/P3_AI_MVP.md) |
+| P4 · incident loop | 50% | Tested partial phase on the approved offline branch. Twenty database simulation tests cover consent, dispatch, observation, rollback and restore. Live T10–12/17, qualified isolation and owner acceptance remain pending. [P4 draft PR](https://github.com/rajaryan1111/aegis-ai-reliability/pull/5) |
+| P5 · operator and lifecycle | 50% | The approved synthetic viewer passed scoped database and HTTP tests, a declined rollback case and a keyboard walkthrough in Chrome. P4 acceptance, full operator and lifecycle work, external audit anchoring and restore acceptance remain open. [P5 draft PR](https://github.com/rajaryan1111/aegis-ai-reliability/pull/6) [Acceptance](docs/TEST_PLAN.md) |
+| P6 · evaluation and release | 0% | Depends on P1–P5. Seven-arm evaluation, independent review and release evidence remain open. [Evaluation plan](docs/EVALUATION_PLAN.md) |
+| P7 · optional extensions | 0% | Depends on reviewed P6. No optional study has passed its product gate. [Roadmap](docs/PHASES.md) |
+
+The P1–P6 roadmap midpoint weights are 40, 50, 50, 50, 40 and 42.5 hours. The local implementation estimate is (40 + 50 + 50 + 25 + 20) / 272.5 = **67.9%**. P0 and optional P7 sit outside the denominator.
+
+### Review and research status · 10 December
+
+All three implementation PRs received a code and integration review against their own bases. The review covered contracts, authorization, failure handling, migrations, dependency locks and regression coverage. P1 and P2 have separate owner approvals. P3 awaits independent study evidence and its owner decision.
+
+| PR and base | Engineering disposition | Owner or scientific decision |
+|---|---|---|
+| [#2](https://github.com/rajaryan1111/aegis-ai-reliability/pull/2) into main | Approved head `f5367a9`. Merge commit `7d6bdec` contained the reviewed tree. [Main CI](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48370327330) passed. | Local P1 scope accepted. Production identity, external audit and retention remain later gates. |
+| [#3](https://github.com/rajaryan1111/aegis-ai-reliability/pull/3) into main | Head `d0f9e42` retained the reviewed P2 diff after retargeting. Fresh [PR CI](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48370464157) passed 52 tests. Merge commit `f341135` retained the same tree and passed [main CI](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48370981039). | Owner approved this exact P2 head. Held-out comparative effectiveness remains unvalidated. |
+| [#4](https://github.com/rajaryan1111/aegis-ai-reliability/pull/4) against main | Reviewed offline graph, retrieval, evidence release and private scoring. Run submission rechecks the bearer after upload. Scoring requires the scoped registration and its deterministic document and passage IDs. | P3 acceptance remains open. Grade coverage is 0/48 independent judgments, covering 0/8 completed queries. Compare the three arms after eligibility and freezing, then record the owner's disposition. |
+
+The earlier review covered PRs #2–4. PRs #5 and #6 are drafts. Two phases received formal owner acceptance. The earlier 42.2% estimate preceded the P4 offline implementation. The 38 archived P2 configurations and 12 sealed prediction sets are separate from independent research validation. Later-phase eligibility and the zero-cost host alternatives are recorded in the [host assessment](docs/DEPLOYMENT.md#p4-host-assessment--9-december-2026).
+
+### Verified milestones
+
+**P3 gate review after `0ecbb10`.** The private handoff has 48 ungraded pairs and the original private manifest remains intact. The evaluator now propagates its selected temporary directory and the encoder checks the reserve on its actual staging volume before copying model bytes. Local verification passed 128 application/model, 13 graph and three pgvector tests. The manual diagnostic examples use separate output names. Use the [revision-specific intake directory](research/experiments/p3/README.md#prepare-the-owned-fixture-on-the-evaluation-mac) for the current checkout. Human grading, measured comparison and the owner decision remain open. P4 has its scenario and evidence specifications; live qualification is pending.
+
+**Current checkpoint.** Main includes both approved merges. The P1 and P2 branches were retained. PR #4 targets the P2 merge on main. From a clean reviewed checkout on a qualified evaluation host, prepare the registered study inputs before collecting grades. The private workflow handles validated freeze, receipt binding, three-arm scoring and report publication after the evaluator confirms reviewer independence. The [host preflight and P4 scenarios](docs/DEPLOYMENT.md#read-only-preflight-and-post-gate-implementation-sequence) carry no phase credit.
+
+The M3 passed the offline encoder package and model-file checks. After the approved cleanup, free space subsequently rose above 10.25 GiB. The socket-only lab was initialized and the six registered passages independently read through its scoped reader. Two preparations returned the same incident and manifest. At `9816b14`, 121 local core tests, 13 graph tests and three pgvector tests passed. Both [push CI](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48492781669) and [PR CI](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48492789671) passed. Preserve the lab and the analysis revision in the owner-only study manifest. Use the [scoring commands](research/experiments/p3/README.md#prepare-the-owned-fixture-on-the-evaluation-mac) after genuine intake. The weighted estimate remains 115/272.5 (42.2%).
+
+The blank two-file reviewer ZIP was verified against the `445b575` source files and copied to durable owner-only storage outside Git. The reviewer has yet to be arranged. The [private handoff instructions](research/experiments/p3/README.md#evaluator-handoff) cover recording evaluation inputs before receiving grades. No implementation or scientific credit accrues from packaging or merge preparation.
 
 | Milestone | Status | Evidence |
 |---|---|---|
 | R0–D2 | Reviewed and merged | [Research tracker](research/RESEARCH_TRACKER.md) |
 | P1 R01/R02 | Owned telemetry, strict schema, immutable Parquet, replay/conflict and snapshot verified | [Native foundation](docs/LOCAL_FOUNDATION.md) |
 | P1 R09/R14/R18 | Bidirectional restricted-role and API isolation, transactional audit, label and canary checks passed in local scope | [Traceability](docs/REQUIREMENTS_TRACEABILITY.md) |
-| P2 | T04 synthetic development comparison measured. T03 durable replay and API passed. T05 six-candidate sealed controls passed locally. Check Linux reconstruction before advancing. | [Evaluation](docs/EVALUATION_PLAN.md) |
-| P3–P7 | Pending eligibility. External mutations, paid inference, deployment and publication disabled. | [Roadmap](docs/PHASES.md) |
+| P2 | T04 synthetic development comparison measured. T03 durable replay and API passed. T05 six-candidate sealed controls passed locally. Linux push and PR checks passed at 2a91187. | [Evaluation](docs/EVALUATION_PLAN.md) |
+| P3 | R06 scoped lexical and exact dense pilot verified. T07 durable trigger read and restart verified. R08 observation and citation guards verified. Bounded LangGraph and terminal abstained report verified. Local HTTP submission, retry and admission through reporting passed. Three internal closed reads passed scoped PostgreSQL, causal-time, provenance and 16 KiB tests. V2 durable dispatch, timeout and upgrade from populated v1 passed. Operator corpus registration and cross-tenant/revocation checks passed. The blank retrieval template is pinned. The completed grades and private intake receipt are pending. The separate macOS ARM64 encoder environment passed a clean hash-locked install and offline inference. The private grading intake checks exact pairs and freezes the submitted bytes. Scoped BM25 evaluation passed synthetic metric and revocation checks. Linux CPU packaging and the offline 384-dimensional smoke passed on Ubuntu 24.04. T08 labelled event-time-only replay and operational exclusion passed locally. The offline three-arm scorer passed the real CPU encoder path, scope recheck and synthetic ranking controls. Causal replay coverage controls verified quiet, inconclusive and breach outcomes. Final incident/run reads, unanchored observations and terminal replay passed in-flight scope-change controls. A native pgvector parity control and a zero-model offline egress control passed. Scoped passage search and evidence reads now discard an encoded response if its reviewed inputs changed before release. Both graph profiles preserve deadline-induced terminal observation abstention on run GET and replay. The verifier skips partition work for unpublished observations already past deadline and suppresses support if the deadline passes during the read. Run polling preserves pre-observation progress or returns the final read count with a published report. Grade intake and evaluator reads reject packet locations in ordinary and linked Git worktrees. At claim release, withdrawal of a cited passage suppresses both reference validity and observation support. The eight study queries await independent human grades. | [Retrieval evidence](research/experiments/p3/README.md) |
+| P4–P7 | Offline P4 and a scoped synthetic P5 viewer authorized. P6 and P7 await their dependencies. External mutations, paid inference, deployment and publication disabled. | [Roadmap](docs/PHASES.md) |
 
-Latest verified merged foundation: 4743f1198d47d7df0fb13b31bae2061fd5be8753. The first implementation branch checkpoint contains the P1 evidence.
+Latest verified merged implementation: f34113560dfda701c1723edf34a4c89008fd42f8. The first implementation branch checkpoint contains the P1 evidence.
 
-P1 verified at c3b1928. P2 [protocol and results](docs/P2_DEVELOPMENT.md) on codex/p2-causal-baselines. No final cohort evaluated.
+P1 originally verified at c3b1928. P2 [protocol and results](docs/P2_DEVELOPMENT.md) on codex/p2-causal-baselines. No final cohort evaluated.
 
-PR #2 review corrected request scope and upload authorization, retryable storage failures, and directory durability. The CI checkout action now uses its pinned Node 24 runtime. Owner integration review remains open.
+PR #2 review corrected request scope and upload authorization, retryable storage failures, and directory durability. The CI checkout action now uses its pinned Node 24 runtime. Owner integration review passed.
 
-PR #3 review brought the all-positive threshold, coverage and archival replay guards, and incident response authorization to the P2 branch. Keep the archived development measurements. Owner approval of the stacked local software gates remains pending.
+PR #3 review brought the all-positive threshold, coverage and archival replay guards, and incident response authorization to the P2 branch. Keep the archived development measurements. Both scoped software gates received owner approval.
+
+**Active human handoff.** The prepared private study and its evaluator are pinned to `d5d9044`. Later documentation updates do not supersede this analysis revision. The packet contains 48 blank rows, and intake awaits the independent return. The [reviewer alternatives](research/experiments/p3/README.md#if-a-reviewer-is-hard-to-find) are proposals only. Phase credit remains P3 50%, P4 0%, weighted core 42.2%.
+
+At 6cdfec8 the [SciFact study and offline P4 amendment](docs/P3_PUBLIC_BENCHMARK_AND_P4_AMENDMENT.md) were proposed for one owner decision. Neither public rankings nor offline P4 implementation have begun under the proposal. The current phase gates and 42.2% core estimate continue to apply until the owner acts.
+
+**Owner approved A and B as written at ec6701d.** The [external SciFact study](research/experiments/scifact/README.md) completed at ce0ea58 with all three arms. The local AEGIS qrels and final P3 decision are pending. Offline P4 software is now eligible on its own branch. Original live admission, P3/P4 phase acceptance, installations and merges retain their gates.

@@ -1,5 +1,29 @@
 # Research worklog
 
+## 11 December · P3 MVP acceptance
+
+The owner accepted the 48-pair AI-assisted study for MVP engineering and restricted the optional LangGraph comparison to isolated testing. The production worker and all application extras exclude LangGraph, LangSmith and orjson. OSV found no known vulnerabilities across the 44 packages audited outside the test group. Its separate graph-group audit retained all four orjson advisories. Local checks passed 138 application/model tests and 18 profile tests, including both frozen unanswerable queries with nonempty BM25 results and explicit retrieval-only abstention. Ruff and Pyright passed. Two scoped Semgrep rules returned zero findings. Git retains the original study revision and the private frozen CSV digest was verified.
+
+## 11 December · cross-branch verification
+
+P4 commit 631bca2 added signed restore verification, captured workload telemetry replay and the scoped SQLite target. Commit db2475a recorded measured resource limits and health-probe tests. An isolated ten-minute HTTP run made 600 requests. The repeat lost the 10 GiB reserve at 277.60 s and was stopped. Live actions were never admitted. The temporary project probe guests, image references and redundant installer download were removed, and the runtime was stopped.
+
+P5 commit 9310070 added the separate loopback approval surface, React/TypeScript evidence filters and a local MLflow rehearsal. Seven operator tests passed together with Chrome, including keyboard filters and confirmation. A separate eighth test passed without a compiled UI. MLflow 3.18.0 passed eight tests on the disposable SDK, including version 1 → 2 → 1 with exact replay. npm build and audit passed. Code and tests use synthetic inputs and disposable credentials. P4 and P5 keep 50% milestone credit pending the live gates.
+
+## 11 December · automated MVP evaluation and retention
+
+The preregistered AI comparison at f1216db reproduced the same report twice. The original human receipt path was unused. The 137-case native application, model, graph, dense and retention run passed. Ruff and Pyright passed. The local socket-only retention drill exercised 30-day synthetic passage expiry, pgvector removal, a 14-day logical snapshot policy and restore tombstones. Full deployment retention and encrypted backups require separate evidence.
+
+The locked base profile excluding the graph extra passed OSV. The full lock returned four known orjson 3.13.0 advisories, PYSEC-2026-4403 through 4406, with no listed fixed release. The graph extra pulls it through langgraph-sdk and langsmith. In a separate offline reachability check, all 13 graph tests passed with both orjson serialization functions blocked and zero observed calls. This is bounded test coverage. The issue remains open for an owner security decision or an upstream fix.
+
+## 10 December 2026 · cross-branch checkpoint
+
+The P4 implementation at `31ba211` passed 20 native loop tests covering the consent and receipt checks, independent observation within the simulation, recovery and restored audit integrity. Two host tests and a one-reading smoke check cover sampler plumbing. The verified Apple container installer needs local administrator authentication. Guest sizing, confinement, measured recovery and the ten-minute host trial remain open.
+
+The owner approved the bounded P5 exception. [Draft PR #6](https://github.com/rajaryan1111/aegis-ai-reliability/pull/6) at `e6ba8b2` adds a loopback-only server-rendered viewer backed by the disposable P4 database. A populated audit history exposed horizontal overflow on a 390 px viewport. After correcting wrapping, 152 application, graph and model tests passed together including Chrome and the pinned offline encoder. A subsequent declined-rollback case passed. All three viewer tests and both host tests passed together on the combined branch. Ruff, Pyright using the existing interpreter, a targeted Semgrep rule and staged redacted Gitleaks passed. The full operator frontend, lifecycle and P5 gate remain open.
+
+Weighted milestone credit is 160/272.5 (58.7%). The original AEGIS judgments are pending. The synthetic UI and public SciFact benchmark supply no AEGIS grading or live qualification evidence.
+
 | Checkpoint | Work and evidence |
 |---|---|
 | 924fe8a | Confirmed private origin and base main at 5195297. Preserved ten supplied originals byte-for-byte, with sizes and SHA-256. Sampled PDF cover, table and colophon. [Manifest](../research/MANIFEST.md) |
@@ -30,8 +54,208 @@ Added migration 002, operator replay and scoped incident detail with an integrit
 
 Ran the sealed acceptance protocol from 79be00f on a temporary native cluster. All 12 rankings were serialized before evaluator reads. The renamed and original deviation ranks agreed at top one on all 12. See the [report and limitations](P2_DEVELOPMENT.md). PR #3 Linux checks failed on the raw alpha feature digest. Pinned the original synthetic input values after independently reproducing both original feature hashes on the M3. Preserved exact feature checks and added a drift failure test. Local core and optional model suites passed 40 tests in 6.27 s.
 
-## 9 December · PR #2 engineering review
+## P3 · R06 / T06 native retrieval
 
-Reviewed the foundation against main. Case and job reads bind the request grant to the SQL projection. Case submission refreshes authorization after the upload. Storage failures are retryable, and partition publication syncs the containing directories. The Ubuntu workflow uses a commit-pinned Node 24 checkout action. The local PostgreSQL preflight requires 10 GiB plus lab headroom. Use the push and PR workflow results for native verification when this Mac falls below that reserve.
+P2 PR #3 passed Linux push and pull request checks at 2a91187. Started codex/p3-scoped-retrieval from that head. Added forced RLS, incident-bound time and resource filters, revocation checks, BM25, exact pgvector cosine and reciprocal rank fusion. The local suite passed 44 tests in 6.45 s. The first optional profile passed isolation and failed semantic top one. A heading-aware revision passed both checks. Retained the [negative result and reproduction steps](../research/experiments/p3/README.md). Retrieval quality requires independent grading. Bounded investigation and citation checks remain open.
 
-PR #3 review brought the all-positive threshold, coverage and archival replay guards, and incident response authorization to the P2 branch. Keep the archived development measurements. Owner approval of the stacked local software gates remains pending.
+## P3 · R07 / T07 restartable offline trigger read
+
+PR #4 at df57ac6 passed both Linux workflows. Migration 005 gives only the dedicated worker group lease authority. A child process exited after reserving a read. One of four concurrent deliveries acquired the retry after lease expiry. Wrong-owner, expired and stale completions were rejected. A cross-resource test exposed undercounting through RLS. Introduced two tenant-wide admission slots with no direct runtime privileges. Audit failure rolled back the observation and slot release. Four restricted CLI invocations verified replay and scoped reads across processes. Local core and model suites passed 48 tests in 8.52 s. Test-process peak RSS was 362,217,472 bytes with zero reported swaps. This covered one registered read. Graph persistence, provider reservations and terminal incident reporting remain open.
+
+## P3 · R08 / T08 deterministic evidence checks
+
+Added a closed latency claim and versioned passage citation format. The verifier reconstructs the causal trigger from the immutable partition, compares it to the committed observation and independently resolves any quote by exact UTF-8 bytes, revision, digest, ACL and cutoff. A valid queue runbook citation left the causal claim unsupported. A revoked or malformed citation abstained. The real run status endpoint withheld an observation after partition corruption and denied another tenant. Core and model suites passed 50 tests in 8.56 s. This measured software semantics on synthetic fixtures. General semantic entailment, judge calibration and REPORTED transitions remain open.
+
+## P3 · R07/R08 offline graph and terminal report
+
+Locked the LangGraph 1.2.25 extra in the native Python environment. The original P2 lock was archived after its SHA-256 matched the experiment. The deterministic graph resumes from scoped PostgreSQL records and verifies observations before reporting. Concurrent duplicate deliveries produced one final audit event. Report rollback, current evidence corruption, tenant denial, and abstention after deadline passed. The core/model run passed 50 tests. The explicit graph invocation passed three in 2.08 s, 2.81 s wall time including startup, 144,113,664 bytes peak test-process RSS and zero reported swaps. Updated CI to invoke the graph file separately after confirming pytest elided it when combined with the parent directory. Live model routing and general agent budgets were outside this profile.
+
+## 8 December 2026 · P3 R07/T07 authenticated run submission
+
+Migration 007 atomically records the accepted HTTP receipt and retains the tenant slot through terminal publication. Three concurrent same-key submissions returned the same receipt. A changed revision conflicted, revoked access failed closed and an identical retry succeeded after completion. The quota regression exposed a missing Retry-After header. Corrected the common response and verified retryability. A native HTTP-to-graph test produced one REPORTED incident, supported the measured observation and abstained on cause. Local core/model suites passed 51 tests in 10.37 seconds, with 382,369,792 bytes maximum test-process RSS and zero reported swaps. Four explicit graph tests passed in 2.39 seconds. Independent scientific evaluation and the wider tool registry remain open.
+
+## 8 December 2026 · P3 R06/R07/R18 closed read resolver
+
+Added strict local window, passage search and evidence lookup against the scoped incident. Native tests exercised foreign access, late and future observations, an unreviewed canary, revoked content, a changed revision, corrupt Parquet and actual multi-byte JSON length. Review exposed that text equality alone would accept a copied passage with altered metadata. The regression failed before binding the revision, offset and validity metadata to the pinned fixture. The core/model suites passed 55 tests in 9.32 seconds, 390,529,024 bytes peak test-process RSS and zero reported swaps. These results cover synthetic software behavior. The original graph still has a two-attempt budget. Durable registry dispatch and independent retrieval grading are separate gates.
+
+## 8 December 2026 · P3 R06–08/R18 durable offline evidence graph
+
+Migration 008 adds ordered, fenced reservations to an opt-in five-attempt profile. Native HTTP, graph and database tests cover both profiles, an actual migration from a populated 007 receipt/report, repeated delivery, read-role and cross-tenant denial, out-of-order requests and stale completion. Independent review identified two deadline issues. A whole-run expiry initially left an unfinished audit row. A synchronous read could also outlive its lease. The corrected graph records the terminal outcome and bounds the resolver process. A test observed a PostgreSQL lock wait before the parent's timeout interrupted the child.
+
+Core/model tests passed 55 in 9.20 seconds and the explicit graph suite passed ten in 8.64 seconds. The graph test command took 9.22 seconds wall time, 154,959,872 bytes peak process RSS and zero reported swaps. RSS excludes aggregate PostgreSQL and child memory. The prior resolver checkpoint 6aec12f passed both Linux workflow runs. The v2 graph has zero model requests, uses lexical search and preserves causal abstention.
+
+## 8 December 2026 · P3 R06/R18 corpus registration and grading handoff
+
+Migration 009 records the fixed corpus digest, lab scope, operator and actual registration time. Two concurrent imports produced one registration. The CLI replay checked existing rows. The two lab tenants received distinct handles. Revocation under either a canonical or legacy ID blocked reimport, and a last-passage conflict rolled back the earlier inserts and receipt. The graph followed the first latency search result from the operator-loaded corpus. Both GitHub workflows passed at graph checkpoint 9f643d5.
+
+The local core/model suites passed 57 tests in 9.40 seconds and the graph suite passed ten in 9.08 seconds. The core/model command used 386,580,480 bytes peak process RSS and zero reported swaps. The [grading packet](../research/experiments/p3/retrieval_grading.csv) contains 48 unscored pairs, eight new queries and six frozen synthetic passages. No rankings or human grades have been generated for these queries.
+
+## 8 December 2026 · P3 R06 isolated encoder packaging
+
+Kept the MiniLM environment separate from the backend and archived P2 lock. Verified all ten required model files against the upstream revision, then staged only their verified bytes. A regression check rejected a same-size changed tokenizer and confirmed that changing the original cache after staging could not alter the staged bytes. A new CPython 3.12.4 environment installed 45 hash-locked wheels, passed dependency checks and encoded one unrelated packaging string. OSV returned zero advisories for these 45 exact versions at lookup. The initial offline resolver lacked PyPI metadata. A public-index resolution supplied the lock. The initial smoke returned a valid result but its timing wrapper could not read host counters. The measured repeat exited successfully in 4.56 seconds with peak process RSS of 477,528,064 bytes. No development ranking or frozen query was run.
+
+## 8 December 2026 · P3 T06 independent-grade intake
+
+Added a private evaluator command that checks the pinned blank template and compares every supplied query, passage and grade. The original blank study packet was rejected. Tests on two invented pairs exercised missing, duplicate and extra rows, altered text, invalid grades, column count, byte-preserving reordered input, directory permissions, concurrent identical submissions and a changed existing freeze. No grades or rankings for the actual study were generated. Next freeze the independently completed packet and retain its digest before evaluating retrieval.
+
+## 8 December 2026 · P3 R06/T06 scoped lexical evaluator
+
+Connected the frozen-grade receipt to the incident-scoped BM25 baseline. The evaluator verifies all six reviewed passage digests, ranks from the blank template, rechecks the authorized rows and reports raw per-query counts. Hand-calculated examples covered multiple levels of relevance, a complete miss, both outcomes on all-zero queries and undefined denominators. The native entry point passed with two invented queries. Changed frozen bytes, a writable freeze, an ingestion principal, another tenant and revocation during ranking all failed closed. The 48 actual study grades remain blank. Core/model tests passed 62 in 9.38 seconds, with peak process RSS 395,821,056 bytes and zero reported swaps. The explicit graph suite passed ten in 8.70 seconds.
+
+## 8 December 2026 · P3 R06 Linux CPU encoder package
+
+Resolved the separate CPython 3.12 manylinux 2.28 x86-64 wheel lock against the native version constraints. The Linux lock has the same 45 package names with the explicit PyTorch 2.14.1+cpu wheel. The official wheel hash is `5a6363570c753812540a05eb82380e329469cbe668643e88111414c12627711f`. OSV returned zero advisories for the 45 base package versions at lookup. Added a change-scoped smoke step to the existing Ubuntu push job. It uses the existing pinned model manifest and one unrelated packaging input. Cross-resolution, workflow lint and shell syntax checks passed locally. Linux inference requires an observed runner result.
+
+The first Ubuntu run at e115575 passed the application tests and stopped at the encoder preflight before installing wheels. The initial check required 2 GiB of headroom above the reserve and ran after the application environment had been installed. Moved the isolated smoke before application setup, disabled the installer cache, serialized wheel downloads and applied the documented 1 GiB pilot allowance above the 10 GiB reserve. The runner now prints free space and rechecks space for both copies of the snapshot.
+
+Ubuntu 24.04 at [7752316](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48042166053) passed clean dependency installation, CPU build checks, one offline 384-dimensional smoke and the existing 58 core and ten graph checks. The timed inference used 8.96 seconds, peak process RSS of 587,404 KiB and zero reported swaps. Total environment and cache measured 1,267,992 KiB at completion. The 10 GiB reserve held at all three sampled checkpoints. Increased the packaging preflight to 1.5 GiB above the reserve to account for the observed combination of installed environment and scratch, and separated both in the output. Human retrieval grades remain outstanding.
+
+The [Linux push check at f96bb08](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48093942137) verified the revised preflight. The 384-dimensional CPU smoke took 8.13 seconds, used 628,184 KiB peak process RSS and reported zero swaps. The installed environment used 1,178,360 KiB and remaining files used 89,636 KiB at the final sample. Free space after inference was 14,570,960 KiB.
+
+## 8 December 2026 · P3 R08/T08 archival replay clock
+
+A regression on a synthetic registered archive showed the operational replay returned a quiet result when every arrival timestamp was absent. The operational entry point now signals that archival replay is required. The explicit reader-only command projects event-time windows, labels the output, rechecks access and leaves incident and incident-audit counts at zero. Five fixture windows yielded ten observed service windows and one archival crossing at 75 seconds. An operational insert for the same archive failed the existing database clock guard. Tests also denied a foreign reader and rejected measured/simulated arrivals on the archival path. Local core/model suites passed 64 tests in 11.23 seconds, with 382,517,248 bytes peak process RSS and zero reported swaps. Ten explicit graph tests passed in 9.46 seconds. These fixture results do not estimate online detection latency.
+
+## 8 December 2026 · P3 R06/T06 three-arm evaluator
+
+The evaluator can score scoped BM25, exhaustive cosine and native reciprocal rank fusion against one frozen grade packet. The opt-in comparison sends only reviewed passage bodies and query texts to the offline encoder. The operational graph continues to use BM25. The exact cosine calculation runs in the evaluator. The pgvector pilot retains its separate measurements.
+
+Local verification passed 70 core/model tests in 16.09 seconds, including the installed Apple Silicon encoder, and ten separate graph tests in 9.46 seconds. The timed core/model run reported 492,584,960 bytes maximum RSS and zero swaps. On an invented query with zero relevant passages, the real encoder path returned zero BM25, six dense and five fused results. Synthetic vector controls covered cosine order, UUID ties and a lexical miss. The evaluator rejected a missing receipt, a foreign corpus, a changed corpus at publication and invalid encoder responses. Both new study arms await independent grades for the eight registered queries.
+
+## 8 December 2026 · P3 T08 causal replay coverage
+
+Three failing CLI controls reproduced a false quiet verdict when every latency sample arrived late, one service had no usable latency, or the case ended before its first decision cut. The detector still opens an incident on an observed breach. With no breach, operational replay now rechecks the case and requires a latency observation for every registered service at each cut before reporting quiet.
+
+Six synthetic CLI controls passed. Coverage of 0/10, 5/10, 9/10 and 0/0 returned status 2 and wrote zero incidents or incident-open audit events. Full coverage at the 70 ms threshold returned quiet. A breach in one service with a gap in the other created one incident and one matching audit event. Counts refer to overlapping service windows, not independent trials. The core/model suite passed 75 tests in 13.37 seconds, with the optional CPU encoder test skipped. Maximum reported process RSS was 356,450,304 bytes with zero swaps. The separate graph profile passed ten tests in 9.19 seconds.
+
+## 8 December 2026 · progress audit at 24dd73b
+
+Verified the private branch and PR stack against GitHub, matched the research manifest, checked archived study denominators, and ran 76 core/model and ten graph tests. The [audit](PROGRESS_AUDIT.md) records phase gates, the final-read authorization concern and a confirmed threshold-selection edge case that cannot affect the two archived validation splits. Corrected stale lab status and recorded the [continuation prompt](CONTINUATION_PROMPT.md). No application code, model fits or independent grading inputs changed.
+
+## 9 December 2026 · P3 evidence release, P2 threshold and reviewer handoff
+
+Resumed PR #4 at c1d35fb. Sixteen failing native regressions reproduced disclosure after a grant change in owned fixtures. Incident GET returned 200 or 304, run GET returned 200 with prior metadata, the unanchored verifier returned support and terminal replay returned its report. The tests commit the grant change after a read and before return. Incident and run GET now reload the bearer and original scope and read the scoped object again. The verifier rechecks the checkpoint and grant before releasing support. Graph delivery rechecks the terminal report after historical observation verification. The 16 regressions and two additional tests for bearer removal/rebinding passed. Coverage includes both tenant fixtures, both graph profiles, authorized 200/304, corrupt partitions and terminal replay. [Access contract](API_CONTRACTS.md) · [Tests](../tests/test_api.py)
+
+Both tied-score controls initially missed the all-positive operating point. The corrected P2 selector passed for binary32 and binary64 scores with 1/1 event hit and zero false alarms. The earlier study remains archived. [P2 protocol](P2_DEVELOPMENT.md)
+
+Local verification on Python 3.12 passed 94 core/model tests in 25.25 seconds (including the qualified CPU encoder on invented inputs), 13 explicit graph tests in 12.89 seconds and three explicit pgvector tests in 1.81 seconds. The parity control compared complete dense and top-five fused orders against the evaluator on two invented queries over six documents. The offline v2 CLI and its three resolver children completed with tracing requested, a synthetic credential, and a Python audit hook watching DNS, Internet socket connects and datagram sends. The hook recorded zero such attempts and the captured output excluded the canary. This check covers the exercised Python paths. Provider egress, general corpus admission, retention and deployment retain their separate gates.
+
+The native cluster required host shared memory. The flat PostgreSQL copy could not load pgvector. Verification used the previously qualified prefix-layout build with the existing revision-2 vectors. Ruff lint and formatting, Pyright and the targeted local Semgrep rule (21 files, zero findings) passed. Semgrep required host trust anchors. The repo has no configured pre-commit hook.
+
+The owner confirmed independent grades are unavailable. The byte-pinned [blank CSV](../research/experiments/p3/retrieval_grading.csv) has eight queries, six passages and 48 empty grades. The [reviewer instructions](../research/experiments/p3/GRADING_INSTRUCTIONS.md) cover grading and private handoff. P3 remains open for independent review, grade freeze, scoring and owner review of the fallback. Causal-judge calibration separately awaits blinded human inputs. BM25 and deterministic cause abstention remain operational. P4 remains gated.
+
+## 9 December 2026 · conditional incident revision
+
+Starting at 9ad2ba0, a native regression reserved a worker read after incident evidence resolution. The authorized client's open-revision ETag incorrectly received 304 after the final scoped lookup already saw revision 2. The endpoint now takes state and revision from that lookup before hashing the response bytes. The regression received 200 with the investigating state, revision 2 and a new ETag. A fresh GET returned identical bytes and a subsequent conditional GET returned 304.
+
+Sixteen targeted conditional and authorization checks passed. The full core/model suite passed 94 with one opt-in encoder test skipped, and the graph suite passed 13. Ruff, Pyright and the targeted Semgrep rule passed. This endpoint change used the existing immutable partition read. Retrieval and detector studies remain at their previous checkpoints. Independent grades and owner gate review are pending.
+
+## 9 December 2026 · passage withdrawal during tool response encoding
+
+At 748b0e6, two native controls withdrew a reviewed passage after the resolver had encoded its response. The caller retained incident access. Both search and direct evidence lookup returned the stale response. The resolver now re-reads the reviewed search pool or the single cited passage after serialization and the final incident check. A changed input discards the response through the existing unavailable-tool path. An already withdrawn passage remains absent from subsequent reads.
+
+All eight scoped read-tool tests passed. The full core/model run passed 97 tests in 23.13 seconds, including the offline encoder on invented inputs. Both graph profiles passed across 13 tests in 12.56 seconds. Ruff, formatting, Pyright and the targeted Semgrep scan passed. The blank grading packet still matched its pinned digest. Independent grading, retrieval scoring and P3 gate review remain pending.
+
+## 9 December 2026 · terminal deadline abstention on run GET
+
+At 8194cd7, a native regression for each offline graph profile published a terminal report after HTTP evidence verification and before report lookup. The verified trigger still had valid partition bytes. PostgreSQL recorded the observation as abstained at its deadline, but HTTP returned supported. Run GET now preserves the terminal observation decision, including on subsequent polling. Historical positive observations continue to require fresh verification.
+
+Both regressions failed before the fix. Twenty focused HTTP/graph checks passed afterward. The full core/model suite passed 98 tests with one optional CPU encoder test skipped (14.35 seconds). The explicit graph suite passed 13 tests (12.60 seconds). Ruff lint and formatting, Pyright and the targeted local Semgrep rule passed. Independent retrieval grades and judge calibration remain pending.
+
+## 9 December 2026 · verification deadline before publication
+
+At 1ef45fa, two native controls failed on observed runs with no published report. Expiry before verification still entered the partition reader once, and expiry during a valid read still returned support with a sample count. The verifier now reads the database clock, run and any terminal observation together under the restricted identity, both at entry and before releasing support. A read already in progress can finish, but its positive result is discarded on expiry. A supported report published on time remains eligible for fresh historical verification.
+
+All three deadline/replay controls passed, including corruption after historical publication. Twenty-seven focused verifier, HTTP and graph checks passed. The full core/model suite passed 101 tests in 26.86 seconds with the optional CPU encoder test skipped. The explicit graph suite passed 13 tests in 16.93 seconds. Ruff, formatting, Pyright and the targeted local Semgrep rule passed. There was no model study or phase transition. Independent grades and owner review remain pending.
+
+## 9 December 2026 · run progress and concurrent report publication
+
+At 7c5cb8d two native PostgreSQL interleavings produced inconsistent HTTP responses. A v1 worker completed the trigger while the client polled, pairing ready state and zero reads with a terminal report. A v2 worker completed one additional registry attempt during a poll, returning a report with one read when two were recorded. Run GET now omits the report when its starting checkpoint has no evidence. When a report is returned, the response uses the read count from the final scoped run lookup. Both regressions check the next poll as well.
+
+The native HTTP suite passed all 26 cases. The full core/model suite passed 103 tests in 25.96 seconds with the optional CPU encoder test skipped. The explicit graph suite passed 13 tests in 32.81 seconds. Ruff, formatting, Pyright and the targeted local Semgrep rule passed. Independent grades and owner gate review remain pending.
+
+## 9 December 2026 · private grading intake locations
+
+At 59c1d7a the intake accepted an owner-only destination inside a directory carrying either form of Git worktree marker. Two regression cases failed before the fix. Intake now checks the physical ancestry of the directory descriptors it uses to open the submitted CSV and publish frozen bytes. The evaluator applies the destination check when loading a frozen packet. The two controls cover an ordinary checkout marker, a linked-worktree marker, a symlinked parent, refusal before a frozen file is created and refusal to consume a misplaced frozen packet. They use a single invented query and passage. The evaluator remains responsible for the destination of redirected stdout, including receipts and reports.
+
+All four intake tests passed. The full core/model suite passed 106 tests in 37.12 seconds including the qualified encoder on invented queries. The explicit graph suite passed 13 tests in 16.93 seconds. Ruff, formatting, Pyright and the targeted Semgrep scan passed. The blank study template matched its pinned SHA-256. Independent grading and P3 gate review are pending.
+
+## 9 December 2026 · citation validity at claim release
+
+At 8a5fdab, two native controls withdrew a synthetic quote before the final verification checkpoint. The anchored latency claim still returned support with four samples, and the causal claim still marked the reference valid. The verifier now loads the scoped checkpoint, database deadline, terminal decision, current identity scope and optional visible passage in one SQL statement at release. The existing byte-offset, revision and digest checks use the passage from that statement. A withdrawn citation produces citation_unavailable with no valid reference or sample count.
+
+The first query attempted to read restricted scope columns and failed native checks. The corrected query uses the existing identity_scope() function and existing grants. All eight verifier tests passed. The core/model suite passed 107 tests in 16.04 seconds with the optional CPU encoder test skipped. All 13 graph tests passed in 11.45 seconds. Ruff, formatting, Pyright and the targeted local Semgrep rule passed. Independent grades and P3 gate review remain pending.
+
+## 9 December 2026 · P3 audit and reviewer handoff
+
+Resumed PR #4 from `e65ba0c`. Compared the 157-file inventory, research records, roadmap, acceptance matrix, CI definition and all open PRs. Corrected outdated test and deployment status text. The tracker retains the 42% core milestone estimate and now records the denominator, phase credits and outstanding gates. P4 still requires reviewed P3 and separate host and action evidence.
+
+Before the retrieval change, an invented two-read control returned replacement text under an ID ranked for its prior revision. Native search now checks the final authorized row against the original ranking input. The regression also preserves an unchanged match. A second control initially failed because the private evaluator report omitted the digest order used to resolve UUID ties. The report now includes that order and its result hash covers it. Operational BM25 and the grading rubric are unchanged.
+
+Verified all 48 blank grades, eight distinct queries, all six registered bodies for every query and every passage digest. The intake tests use invented submissions for blank, missing, duplicate, extra, altered and invalid values, private storage, concurrent freeze and replay. The reviewer receives exactly the two files in the handoff. The separate evaluator instructions cover independence, pre-grading input provenance, private receipts and report retention. No reviewer has been assigned. There are no independent labels, study rankings or acceptance results.
+
+Local verification passed 110 core/model tests including the real offline encoder on non-study queries, 13 explicit graph tests and three native pgvector tests on development and invented inputs. Ruff lint and format passed on 39 files. Both configured and supplemental Pyright checks passed. The offline project lock resolved, the local Semgrep rule reported zero findings across 30 Python targets, and redacted Gitleaks scanned 41 commits without a finding. All ten research originals matched their manifest and all 18 requirement/test mappings checked. The repository has no configured pre-commit hook. Push and pull-request workflows are attached to the commit on PR #4.
+
+## 9 December · engineering review of stacked PRs #2–4
+
+Reviewed main → #2, #2 → #3 and #3 → #4 separately. PR #2 corrected scope binding and storage failure handling. PR #3 backported replay and threshold controls and checks authorization after rendering incident responses. PR #4 rechecks authorization before submitting a run or replaying its receipt. Migration 010 exposes the reader's scoped corpus registration. Both pre-ranking and release-time checks require the registered identifiers. The scorer regressions use invented judgments. The reviewer packet still contains 48 blank labels.
+
+At the lower branch heads both Ubuntu workflows passed. Their PR jobs had zero annotations after the checkout action moved to an upstream verified Node 24 commit. OSV returned no matches for 71 distinct PyPI name/version pairs across the three application locks. That lookup excludes the separately locked encoder, which has its own dated audit. P1 passed 16 local ingestion tests. P2 passed nine local model/detection tests. P3 passed 35 local non-database checks, Ruff, Pyright and the targeted local Semgrep rule. The Mac fell below the disk reserve. Native database and graph checks on the new head run in Ubuntu CI. The optional pgvector and real-encoder profiles retain their prior evidence until a host meets their preflight again.
+
+See the tracker for owner decisions, the private handoff for reviewer recruitment, and the deployment notes for the read-only Mac assessment. Continued offline P3 engineering and prerequisites review are eligible. P4–P6 implementation and scientific promotion remain gated.
+
+## 9 December · owner merge and private reviewer handoff
+
+Verified the live main → #2 → #3 → #4 stack against the reviewed heads. All three PRs were open, mergeable and green with zero submitted reviews. GitHub allows merge commits and automatic head-branch deletion is off. The branch endpoint reports main unprotected with required checks off. The private-repository rules endpoint returned HTTP 403 on this plan. Enforce the owner and CI gates at execution. With main at `4743f11`, the reviewed P1 and P2 source trees are respectively `6582a5b68a254ccbedf1aad091c5e0444b2d1492` and `962224fc7f7ba8104d130ee3981bf26b6c0aaac4`. Use these to compare merge results if the bases stay unchanged. Verify each dependent PR against its new base and obtain fresh integration CI. The [P3 push](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48367236197) and [PR check](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48367247978) cover the last code change.
+
+The temporary reviewer ZIP still contained exactly the instructions and blank CSV. Verified the persistent private copy byte-for-byte, both directory modes 0700 and file mode 0600. ZIP SHA-256 was `c3a9bc376612a9ad1373e2d9509198ddd7100fe9f0e6c2a45758fe9e1e08244a`. The CSV retained its pinned digest and all 48 grades were blank. No files were sent to a reviewer. Available disk measured 7.5 GiB, below the 10 GiB reserve. Further native host runs and live admission remain pending.
+
+## 10 December · approved integrations and P3 evaluator workflow
+
+Merged PR #2 by approved head at 7d6bdec. Confirmed its retained branch and tree. Retargeted PR #3 to main and synchronized it as d0f9e42. The reviewed P2 tree remained 962224fc7f7ba8104d130ee3981bf26b6c0aaac4. The prior and new P2-only diffs matched. Push and PR checks passed, including 52 tests against the new base. After separate explicit owner approval, merged PR #3 at f341135. Verified both parents, retained branches, unchanged P2 tree and passing main CI. Retargeted PR #4 to main and synchronized its history without changing its previous implementation tree.
+
+Added private two-step evaluation with pinned inputs before grading and a human independence gate at scoring. A frozen submission is bound to the study manifest before any ranking. Each successful run writes a reproducible quality report and separate batch timings. The native regression uses invented queries and labels and covers missing or changed inputs, receipt conflicts and identical retries. The original study CSV remains blank. The workflow does not certify reviewer independence or choose the qualified encoder environment.
+
+For P4 prerequisites, added a read-only capacity and runtime inventory command and mapped the policy, runner, observer, rollback and restore interfaces to T10–12/17. On the Mac preflight the volume had 9,133,301,760 free bytes against a 10,737,418,240-byte reserve. No runtime command was found. Live isolation and health remain unverified. The local non-database suite passed 35 tests, lint and formatting passed on 41 files, and the type checks passed. Use PR #4 CI for the integrated core, private-workflow and graph suites.
+
+## 10 December · offline inputs and approved cache cleanup
+
+Resumed from `c1913f3`. Checked open files, package-manager activity and installed-tool symlinks before the owner-approved cleanup. The active uv tool process used its separate global cache. Free GiB measured 7.475 initially, 7.504 after the temporary uv cache, 8.557 after Homebrew downloads and 9.688 after npm's content cache. A later sample was 9.801. The native lab requires 10.25 GiB to initialize. No further cache removal was authorized. The existing application and encoder passed offline dependency checks (67 and 45 distributions); uv verified the application lock (72 resolved packages).
+
+The encoder now checks the selected isolated interpreter against its platform's package names and pinned versions before processing a study batch. Its grade-free input check also validated all ten cached model files (91,567,913 bytes) against the registered size and SHA-256. The operator preparation entry point uses the owned fixture, corpus registry, restricted reader and immutable private manifest. Verified the durable ZIP against both reviewer files, all 48 labels blank. Prepared an owner-only intake directory outside Git. No local study incident, grade freeze, ranking or acceptance result was produced.
+
+Thirteen local targeted tests passed. Ruff, Pyright, the targeted Semgrep rule, documentation links and traceability checks passed. Native integration is assigned to the existing Ubuntu CI workflow while this Mac lacks disk reserve. The deployment guide maps each planned P4 acceptance scenario to evidence to retain. No isolated runtime or separate mounted volume was detected on this Mac. The protocol holds P4 implementation until P3 review.
+
+### Later native verification at `9816b14`
+
+Without additional deletions, free disk subsequently measured 15.46 GiB. Initialized the private native lab with PostgreSQL 16.16. Registered the corpus, replayed the owned fixture and verified six authorized passage identities. Two operator preparations on the actual lab produced the same incident and private manifest. The local application suite passed 121 tests in 23.55 seconds, including the real pinned encoder on invented queries. The graph suite passed 13 in 12.79 seconds and the existing pgvector profile passed three in 1.72 seconds. After verification the volume reported 16,557,551,616 bytes free. Both GitHub runs passed, including the clean Linux encoder qualification on push. The [tracker](../TRACKER.md) links both runs. Pin the final clean revision before intake. The next scientific input is the independent human CSV and disclosure.
+
+## 10 December · review of the pinned P3 study and P4 gate
+
+At 0ecbb10 the private input manifest matched its previous SHA-256, the distributed blank ZIP matched both reviewer files, and the private intake contained no human CSV or disclosure. The available capacity sample was 16,265,015,296 bytes with no isolated runtime command on PATH. The existing P4 consent, confinement, observer and rollback scenarios remain prerequisites for an authorized live trial.
+
+The final engineering review found that the encoder child could choose a different temporary volume from the one inspected by the scoring parent. The child now receives the selected directory and checks actual staging capacity before copying any model file, including through the standalone encoder. The fallback, ranking code and grading criteria are unchanged. Manual diagnostic examples now protect existing results against shell redirection collisions. Keep the original manifest and prepare a separate revision-named directory before intake.
+
+On the Mac the application/model suite passed 128 tests, the graph suite passed 13 and the explicit pgvector suite passed three. The real CPU encoder integration used invented queries. Ruff, Pyright, the local Semgrep rule, offline lock and dependency checks, and the documentation and traceability checks passed. The open research questions include independent retrieval quality and causal-judge calibration. External provider controls and backup expiry remain unverified. No P4 product or live acceptance credit was awarded.
+
+## 10 December · reviewer availability and host qualification
+
+Verified the two archived handoff files byte-for-byte against the repository, all 48 blank rows, the owner-only private intake, its pinned analysis commit d5d9044 and the stopped lab. No completed CSV or reviewer disclosure was present in either study directory. Reviewed published TREC assessment provenance and documented options for splitting work among independent humans or evaluating a separate human-judged benchmark. Neither alternative was adopted or run.
+
+The Mac has hardware virtualization and the system Virtualization framework. The supported runtime and state-location checks found no guest candidate. Available disk measured 14.11 GiB. P4 still requires reviewed P3, confinement, capacity under load, explicit consent, separate observation and rollback evidence. No live trial ran.
+
+For genuine intake, use the existing private directory p3-study-d5d9044 and the pinned d5d9044 evaluator. If the implementation branch has moved, run from a clean checkout of that revision with the existing application environment and the reader DSN of the original native lab. Preserve the original lab, immutable inputs and evaluator directory. The owner only needs to identify the private return files and participate in the required independence and acceptance decisions.
+
+Prepared a detached evaluator checkout under the owner's Codex worktrees at aegis-study-d5d9044/aegis-ai-reliability. Using the existing application interpreter and only the scoped reader connection in the evaluator subprocess, reproduced study-inputs.json byte-for-byte from the original lab. Stopped PostgreSQL after the check. This gives the evaluator a working checkout even after the documentation branch advances, with no additional database, model or Python environment.
+
+## 10 December · prospective public study and offline P4 exception
+
+Compared SciFact, Cranfield and TREC-COVID. Selected original SciFact development annotations for a proposed external reference study. Verified upstream archive metadata by HEAD and cross-checked its length against the published SHA-256 record. No archive contents, judgments or scores were used to select parameters. The proposal fixes the corpus, evidence mapping, three arms, cutoff, scoring denominators and stop rules. It separately specifies offline P4 scope, software tests and unchanged live admission gates. Checked macOS 26.1 and available disk; Apple container and Lima VZ are candidates for future qualification. No runtime was installed. Owner decisions A/B are pending.
+
+The owner approved A and B as written on 10 December. Frozen analysis ce0ea58 verified the original upstream archive checksum, ranked every development claim and scored the pinned runs twice. Fusion nDCG@5 was 0.8020, BM25 0.7812 and cosine 0.7590 on 188 positive claims. All 112 other claims received candidates in every arm. The separate AEGIS manifest matched before and after. The external report contains complete paired results, environment and timing evidence. Offline P4 development proceeds on codex/p4-offline-loop.
+
+## 10 December · implemented offline P4 on a dedicated branch
+
+Draft PR #5 at 0277a6b stacks on PR #4. The simulator provisions a fresh socket-only PostgreSQL fixture, presents an exact, scoped review decision and executes a single synthetic flag transition. Separate observer samples drive the verdict. The unhealthy route requires a newly reviewed restore operation bound to the prior receipt and a fresh verdict. The terminal demonstration exercised healthy and unresolved cases. Simulated choices are software inputs only.
+
+All 15 P4 cases passed, including concurrent first decisions and dispatches, revoked/expired grants, transactional audit failure, a real dump/restore after target commit, mismatched receipts and separate rollback. Before adding the final concurrency case, the combined application/model suite passed 143 tests and the graph suite passed 13. Ruff, Pyright, the targeted Semgrep rule on the P4 Python files and redacted staged Gitleaks passed. The existing phase rubric credits 50% for tested partial P4, bringing the weighted implementation estimate across branches to 51.4%. The original 48-pair scientific study has no independent grades. No live adapter, guest installation or target trial was authorized.

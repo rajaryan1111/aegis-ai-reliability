@@ -1,0 +1,27 @@
+{
+  "revision": 2,
+  "publisher": "AEGIS",
+  "rights": "owner-authored-internal",
+  "purpose": "synthetic retrieval development",
+  "redistribution": "disabled",
+  "reviewer": "automated-contract-check",
+  "acquired_at": "2026-11-30T00:00:00Z",
+  "valid_from": "2026-11-30T00:00:00Z",
+  "valid_until": "2026-12-31T00:00:00Z",
+  "passages": [
+    "Database connection limits\nDBQ-417 indicates checkout contention. Compare waiting clients against the maximum database connection count.",
+    "Message queue backlog and worker throughput\nA rising queue depth means jobs are arriving faster than workers can finish them. Check consumer throughput.",
+    "TLS trust and expiry\nInspect the certificate expiration date and issuer chain when TLS negotiation fails.",
+    "Cache misses\nCompare cache hit ratio with reads to the backing database before attributing latency to a cold cache.",
+    "Memory pressure\nInspect allocation growth and resident memory before classifying a restart as resource exhaustion.",
+    "CPU limits\nCompare request rate and CPU throttling on the busiest replica with the other replicas."
+  ],
+  "queries": [
+    "DBQ-417",
+    "Unprocessed messages accumulate because tasks exceed processing capacity"
+  ],
+  "expected_top": [
+    0,
+    1
+  ]
+}

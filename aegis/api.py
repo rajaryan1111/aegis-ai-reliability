@@ -8,7 +8,7 @@ import os
 import stat
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 import psycopg
@@ -32,8 +32,10 @@ from aegis.ingestion import (
     ingest_registered,
     parse_manifest,
 )
+from aegis.investigation import Investigation
 from aegis.replay import describe
-from aegis.store import FoundationStore, ImportConflict, ScopeDenied
+from aegis.store import CapacityExceeded, ImportConflict, ScopeDenied
+from aegis.verification import Decision, verify_checkpoint
 
 
 class Registration(ClosedModel):
@@ -63,11 +65,16 @@ class CaseRequest(ClosedModel):
     expected_sha256: Digest
 
 
+class RunRequest(ClosedModel):
+    profile: Literal["offline-trigger-v1", "offline-evidence-v2"]
+    expected_revision: Annotated[int, Field(ge=1, le=2**31 - 1)]
+
+
 @dataclass(frozen=True)
 class Session:
     config: Config
     actor: Principal
-    store: FoundationStore
+    store: Investigation
     scope: tuple[UUID, UUID, UUID]
 
 
@@ -77,7 +84,7 @@ def error(status: int, code: str) -> JSONResponse:
             "error": {
                 "code": code,
                 "request_id": str(uuid4()),
-                "retryable": status == 503,
+                "retryable": status in (429, 503),
             }
         },
         status_code=status,
@@ -148,12 +155,27 @@ def authorize(request: Request) -> Session:
         raise HTTPException(503) from None
     for actor in config.principals:
         if hmac.compare_digest(actor.token_sha256, digest):
-            store = FoundationStore(actor.dsn)
+            store = Investigation(actor.dsn)
             scope = store.registration()
             if scope[0] != actor.tenant_id:
                 raise HTTPException(403)
             return Session(config, actor, store, scope)
     raise HTTPException(401)
+
+
+def release_session(request: Request, session: Session) -> Session:
+    current = authorize(request)
+    if (
+        current.scope != session.scope
+        or current.actor.dsn != session.actor.dsn
+        or current.config.store_root != session.config.store_root
+    ):
+        raise HTTPException(404)
+    return current
+
+
+def release_store(request: Request, session: Session) -> Investigation:
+    return release_session(request, session).store
 
 
 def publish(session: Session, body: CaseRequest) -> dict:
@@ -204,6 +226,31 @@ def finite(value: str) -> float:
     return number
 
 
+async def read_body[T: ClosedModel](request: Request, model: type[T]) -> T:
+    if (
+        request.headers.get("content-type", "").split(";")[0].strip().lower()
+        != "application/json"
+    ):
+        raise HTTPException(415)
+    raw = bytearray()
+    async for chunk in request.stream():
+        if len(raw) + len(chunk) > 32768:
+            raise HTTPException(413)
+        raw.extend(chunk)
+    try:
+        json.loads(
+            raw.decode(),
+            object_pairs_hook=_unique_object,
+            parse_constant=finite,
+            parse_float=finite,
+        )
+        return model.model_validate_json(raw)
+    except ValidationError:
+        raise HTTPException(422) from None
+    except (ValueError, RecursionError):
+        raise HTTPException(400) from None
+
+
 def create_app() -> FastAPI:
     app = FastAPI(
         docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False
@@ -233,6 +280,10 @@ def create_app() -> FastAPI:
     async def boundary(request: Request, call_next):
         try:
             response = await call_next(request)
+        except CapacityExceeded:
+            response = error(429, "capacity_exhausted")
+            response.headers["Retry-After"] = "60"
+            return response
         except ImportConflict:
             return error(409, "revision_conflict")
         except ScopeDenied:
@@ -248,31 +299,8 @@ def create_app() -> FastAPI:
     async def submit(request: Request, session: Annotated[Session, Depends(authorize)]):
         if "idempotency-key" in request.headers:
             raise HTTPException(400)
-        if (
-            request.headers.get("content-type", "").split(";")[0].strip().lower()
-            != "application/json"
-        ):
-            raise HTTPException(415)
-        raw = bytearray()
-        async for chunk in request.stream():
-            if len(raw) + len(chunk) > 32768:
-                raise HTTPException(413)
-            raw.extend(chunk)
-        try:
-            json.loads(
-                raw.decode(),
-                object_pairs_hook=_unique_object,
-                parse_constant=finite,
-                parse_float=finite,
-            )
-            body = CaseRequest.model_validate_json(raw)
-        except ValidationError:
-            raise HTTPException(422) from None
-        except (ValueError, RecursionError):
-            raise HTTPException(400) from None
-        current = await run_in_threadpool(authorize, request)
-        if current.scope != session.scope or current.actor.dsn != session.actor.dsn:
-            raise HTTPException(404)
+        body = await read_body(request, CaseRequest)
+        current = await run_in_threadpool(release_session, request, session)
         return await run_in_threadpool(publish, current, body)
 
     @app.get("/v1/cases/{case_id}")
@@ -300,6 +328,10 @@ def create_app() -> FastAPI:
             raise HTTPException(404)
         try:
             view = describe(session.store, incident, session.config.store_root)
+            current = release_store(request, session).get_incident(incident_id)
+            if current is None or current["case_id"] != incident["case_id"]:
+                raise HTTPException(404)
+            view.update(state=current["state"], revision=current["revision"])
             response = JSONResponse(jsonable_encoder(view))
         except ValueError:
             raise HTTPException(503) from None
@@ -308,17 +340,73 @@ def create_app() -> FastAPI:
             item.strip().removeprefix("W/")
             for item in request.headers.get("if-none-match", "").split(",")
         ]
-        current = authorize(request)
-        if (
-            current.scope != session.scope
-            or current.actor.dsn != session.actor.dsn
-            or current.config.store_root != session.config.store_root
-            or current.store.get_incident(incident_id) != incident
-        ):
+        final = release_store(request, session).get_incident(incident_id)
+        if final is None or final["case_id"] != current["case_id"]:
             raise HTTPException(404)
+        if final["revision"] != current["revision"]:
+            raise HTTPException(503)
         if etag in tags or "*" in tags:
             return Response(status_code=304, headers={"ETag": etag})
         response.headers["ETag"] = etag
         return response
+
+    @app.post("/v1/incidents/{incident_id}/runs", status_code=202)
+    async def start_run(
+        incident_id: UUID,
+        request: Request,
+        session: Annotated[Session, Depends(authorize)],
+    ):
+        keys = request.headers.getlist("idempotency-key")
+        if (
+            len(keys) != 1
+            or not 1 <= len(keys[0]) <= 128
+            or not all(33 <= ord(c) <= 126 for c in keys[0])
+        ):
+            raise HTTPException(400)
+        body = await read_body(request, RunRequest)
+        key_digest = hashlib.sha256(keys[0].encode("ascii")).hexdigest()
+
+        def submit_current():
+            return release_store(request, session).submit(
+                incident_id, body.expected_revision, body.profile, key_digest
+            )
+
+        receipt = await run_in_threadpool(submit_current)
+        if receipt is None:
+            raise HTTPException(404)
+        return receipt
+
+    @app.get("/v1/runs/{run_id}")
+    def get_run(
+        run_id: UUID, request: Request, session: Annotated[Session, Depends(authorize)]
+    ):
+        row = session.store.status(run_id)
+        if row is None:
+            raise HTTPException(404)
+        evidence = row.pop("evidence")
+        decision = verify_checkpoint(
+            session.store, run_id, evidence, session.config.store_root
+        )
+        report = session.store.report(run_id) if evidence is not None else None
+        current = release_store(request, session).status(run_id)
+        if current is None or current["incident_id"] != row["incident_id"]:
+            raise HTTPException(404)
+        if report is not None:
+            # Publication closes the read budget, so this count is final.
+            row["reads"] = current["reads"]
+            if (
+                report["observation"] == "abstained"
+                and decision.decision == "supported"
+            ):
+                decision = Decision("abstained", "terminal_observation_abstained")
+        return {
+            **row,
+            "verification": decision,
+            "report": {k: v for k, v in report.items() if k != "observation"}
+            if report
+            else None,
+            "observation": evidence if decision.decision == "supported" else None,
+            "permitted_actions": [],
+        }
 
     return app

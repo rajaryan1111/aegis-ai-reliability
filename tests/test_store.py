@@ -363,7 +363,7 @@ def test_causal_replay_verdict_requires_observed_latency(
         ).fetchone() == (count,)
 
 
-def test_archival_case_requires_explicit_read_only_replay(
+def test_t08_archive_requires_explicit_read_only_replay(
     db_roles, tmp_path, monkeypatch, capsys
 ):
     import sys

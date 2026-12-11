@@ -1,6 +1,6 @@
 # Product verification
 
-Run unit and property fixtures for normalization, hashing, metrics and routing. Run contract tests against documented HTTP responses and real database roles. Integration tests exercise durable state against the pinned database and gateway. Browser tests drive the operator story with two isolated principals. Live security/performance tests require an authorized isolated host. All tests below are planned.
+The table defines acceptance for T01–T18. The [traceability matrix](REQUIREMENTS_TRACEABILITY.md) identifies which checks have passed and which surfaces remain open. Unit and property fixtures cover normalization, hashing, metrics and routing. Contract and integration tests exercise HTTP responses, real database roles and durable state. The planned browser tests use two isolated principals. Live security and performance tests require an authorized isolated host.
 
 | ID | Requirement | Acceptance test and observable result |
 |---|---|---|

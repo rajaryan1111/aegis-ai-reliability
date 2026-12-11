@@ -47,7 +47,7 @@ def environment(tmp_path, monkeypatch, db_roles):
     alternate_registration.write_bytes(alternate_bytes)
     tokens = {
         name: secrets.token_urlsafe(32)
-        for name in ("a_ingestor", "a_reader", "b_ingestor")
+        for name in ("a_ingestor", "a_reader", "b_ingestor", "b_reader")
     }
     config = {
         "store_root": str(tmp_path / "partitions"),
@@ -100,7 +100,7 @@ def assert_error(response, status):
     error = response.json()["error"]
     assert set(error) == {"code", "request_id", "retryable"}
     assert UUID(error["request_id"]).version == 4
-    assert error["retryable"] is (status == 503)
+    assert error["retryable"] is (status in {429, 503})
     return error["code"]
 
 
@@ -361,6 +361,409 @@ async def test_t03_conditional_incident_read_is_scoped(environment, db_roles):
         partition = next(Path(config["store_root"]).glob("*/*.parquet"))
         partition.write_bytes(b"corrupt")
         assert_error(await client.get(url, headers=headers), 503)
+
+
+async def test_run_read_revalidates_bytes_before_claim(environment, db_roles):
+    from aegis.investigation import Investigation
+    from aegis.replay import replay
+
+    app, tokens, payload, _, config, _ = environment
+    root = Path(config["store_root"])
+    writer, worker = (
+        Investigation(db_roles["a_ingestor"]),
+        Investigation(db_roles["a_worker"]),
+    )
+    async with client_for(app) as client:
+        response = await client.post(
+            "/v1/cases", headers=bearer(tokens["a_ingestor"]), json=payload
+        )
+        incident = replay(writer, UUID(response.json()["case_id"]), root)
+        assert incident is not None
+        key = writer.start(incident, 1)
+        url = f"/v1/runs/{key}"
+        headers = bearer(tokens["a_reader"])
+        initial = await client.get(url, headers=headers)
+        assert (
+            initial.status_code == 200
+            and initial.json()["verification"]["decision"] == "abstained"
+        )
+        fence = worker.reserve(key)
+        assert fence and worker.complete_read(key, fence)
+        ready = await client.get(url, headers=headers)
+        assert ready.json()["verification"]["decision"] == "supported"
+        assert ready.json()["observation"]["service"] == "svc-02"
+        assert ready.json()["permitted_actions"] == []
+        assert (
+            await client.get(url, headers=bearer(tokens["b_ingestor"]))
+        ).status_code == 404
+        assert (await client.get(url)).status_code == 401
+        next(root.glob("*/*.parquet")).write_bytes(b"changed")
+        changed = await client.get(url, headers=headers)
+        assert (
+            changed.json()["verification"]["decision"] == "abstained"
+            and changed.json()["observation"] is None
+        )
+
+
+async def test_idempotent_run_submission(environment, db_roles):
+    import asyncio
+
+    from aegis.investigation import Investigation
+    from aegis.replay import replay
+
+    app, tokens, payload, _, config, _ = environment
+    async with client_for(app) as client:
+        owner = bearer(tokens["a_ingestor"])
+        case = (await client.post("/v1/cases", headers=owner, json=payload)).json()
+        incident = replay(
+            Investigation(db_roles["a_ingestor"]),
+            UUID(case["case_id"]),
+            Path(config["store_root"]),
+        )
+        url = f"/v1/incidents/{incident}/runs"
+        key = {"Idempotency-Key": str(uuid4())}
+        body = {"profile": "offline-trigger-v1", "expected_revision": 1}
+
+        async def submit():
+            return await client.post(url, headers=owner | key, json=body)
+
+        replies = await asyncio.gather(submit(), submit(), submit())
+        assert all(r.status_code == 202 for r in replies)
+        receipt = replies[0].json()
+        assert all(r.json() == receipt for r in replies)
+        assert (
+            receipt["budget"]["model_requests"] == 0
+            and receipt["budget"]["read_attempts"] == 2
+        )
+        assert (
+            await client.get(receipt["status_url"], headers=owner)
+        ).status_code == 200
+        assert (
+            await client.post(
+                url, headers=owner | key, json=body | {"expected_revision": 2}
+            )
+        ).status_code == 409
+        assert (
+            await client.post(url, headers=bearer(tokens["a_reader"]) | key, json=body)
+        ).status_code == 403
+        assert (
+            await client.post(
+                url, headers=bearer(tokens["b_ingestor"]) | key, json=body
+            )
+        ).status_code == 404
+        assert (await client.post(url, headers=owner, json=body)).status_code == 400
+        assert (
+            await client.post(url, headers=owner | key, json=body | {"shell": "x"})
+        ).status_code == 422
+        assert (
+            await client.post(url, headers=owner | key, json=body | {"profile": "live"})
+        ).status_code == 422
+        for _ in range(4):
+            assert (
+                await client.post(
+                    url, headers=owner | {"Idempotency-Key": str(uuid4())}, json=body
+                )
+            ).status_code == 202
+        limited = await client.post(
+            url, headers=owner | {"Idempotency-Key": str(uuid4())}, json=body
+        )
+        assert assert_error(limited, 429) == "capacity_exhausted"
+        assert int(limited.headers["Retry-After"]) > 0
+        worker = Investigation(db_roles["a_worker"])
+        run_id = UUID(receipt["run_id"])
+        fence = worker.reserve(run_id)
+        assert fence and worker.complete_read(run_id, fence)
+        worker.close_report(run_id, "abstained")
+        assert (await submit()).json() == receipt
+        assert (
+            await client.post(
+                url, headers=owner | {"Idempotency-Key": str(uuid4())}, json=body
+            )
+        ).status_code == 409
+        import psycopg
+
+        with psycopg.connect(db_roles["admin"]) as db:
+            stored = db.execute(
+                "SELECT receipt FROM aegis.run_request WHERE key_sha256=%s",
+                (digest(key["Idempotency-Key"].encode()),),
+            ).fetchone()
+            assert stored == (receipt,)
+            db.execute(
+                "DELETE FROM aegis.principal_scope WHERE login_name='a_ingestor'"
+            )
+        assert (await submit()).status_code == 403
+
+
+@pytest.mark.parametrize("tenant", ["a", "b"])
+@pytest.mark.parametrize("surface", ["detail", "conditional", "run"])
+@pytest.mark.parametrize(("change", "status"), [("revoke", 403), ("reassign", 404)])
+async def test_evidence_release_requires_current_scope(
+    environment, db_roles, change_scope_after, tenant, surface, change, status
+):
+    from test_retrieval import seed_incident
+
+    from aegis import api
+    from aegis.investigation import Investigation
+
+    app, tokens, _, _, config, _ = environment
+    incident = seed_incident(db_roles, tenant, Path(config["store_root"]))
+    login = tenant + "_reader"
+    headers = bearer(tokens[login])
+    url = f"/v1/incidents/{incident}"
+    async with client_for(app) as client:
+        if surface == "run":
+            run = Investigation(db_roles[tenant + "_ingestor"]).start(incident, 1)
+            worker = Investigation(db_roles[tenant + "_worker"])
+            fence = worker.reserve(run)
+            assert fence and worker.complete_read(run, fence)
+            worker.close_report(run, "supported")
+            url = f"/v1/runs/{run}"
+            change_scope_after(Investigation, "report", login, change)
+        else:
+            if surface == "conditional":
+                headers["If-None-Match"] = (
+                    await client.get(url, headers=headers)
+                ).headers["etag"]
+            change_scope_after(api, "describe", login, change)
+        response = await client.get(url, headers=headers)
+        assert_error(response, status)
+        assert response.headers["cache-control"] == "no-store"
+        assert "etag" not in response.headers
+
+
+@pytest.mark.parametrize(
+    ("surface", "rebind", "status"), [("conditional", False, 401), ("run", True, 404)]
+)
+async def test_evidence_release_rereads_bearer_registry(
+    environment, db_roles, monkeypatch, surface, rebind, status
+):
+    from test_retrieval import seed_incident
+
+    from aegis import api
+    from aegis.investigation import Investigation
+
+    app, tokens, _, _, config, path = environment
+    incident = seed_incident(db_roles, "a", Path(config["store_root"]))
+    headers = bearer(tokens["a_reader"])
+    url = f"/v1/incidents/{incident}"
+    if surface == "conditional":
+        module, name = api, "describe"
+        headers["If-None-Match"] = "*"
+    else:
+        run = Investigation(db_roles["a_ingestor"]).start(incident, 1)
+        url = f"/v1/runs/{run}"
+        module, name = api, "verify_checkpoint"
+    read = getattr(module, name)
+
+    def update_registry(*args):
+        result = read(*args)
+        principal = next(
+            p for p in config["principals"] if p["dsn"] == db_roles["a_reader"]
+        )
+        if rebind:
+            principal.update(tenant_id=str(UUID(int=2)), dsn=db_roles["b_reader"])
+        else:
+            config["principals"].remove(principal)
+        path.write_text(json.dumps(config))
+        return result
+
+    monkeypatch.setattr(module, name, update_registry)
+    async with client_for(app) as client:
+        response = await client.get(url, headers=headers)
+        assert_error(response, status)
+        assert "etag" not in response.headers
+
+
+async def test_conditional_read_tracks_revision_during_evidence_resolution(
+    environment, db_roles, monkeypatch
+):
+    from test_retrieval import seed_incident
+
+    from aegis import api
+    from aegis.investigation import Investigation
+
+    app, tokens, _, _, config, _ = environment
+    incident = seed_incident(db_roles, "a", Path(config["store_root"]))
+    run = Investigation(db_roles["a_ingestor"]).start(incident, 1)
+    worker = Investigation(db_roles["a_worker"])
+    describe = api.describe
+
+    def reserve_after_read(*args):
+        view = describe(*args)
+        assert worker.reserve(run) == 1
+        return view
+
+    url = f"/v1/incidents/{incident}"
+    headers = bearer(tokens["a_reader"])
+    async with client_for(app) as client:
+        initial = await client.get(url, headers=headers)
+        assert initial.json()["state"] == "open"
+        with monkeypatch.context() as patch:
+            patch.setattr(api, "describe", reserve_after_read)
+            changed = await client.get(
+                url, headers=headers | {"If-None-Match": initial.headers["etag"]}
+            )
+        assert changed.status_code == 200
+        assert (changed.json()["state"], changed.json()["revision"]) == (
+            "investigating",
+            2,
+        )
+        assert changed.headers["etag"] != initial.headers["etag"]
+        current = await client.get(url, headers=headers)
+        assert (changed.content, changed.headers["etag"]) == (
+            current.content,
+            current.headers["etag"],
+        )
+        cached = await client.get(
+            url, headers=headers | {"If-None-Match": changed.headers["etag"]}
+        )
+        assert cached.status_code == 304
+
+
+@pytest.mark.parametrize("profile", ["offline-trigger-v1", "offline-evidence-v2"])
+async def test_run_http_preserves_terminal_deadline_abstention(
+    environment, db_roles, monkeypatch, profile
+):
+    import psycopg
+    from test_retrieval import seed_incident
+
+    from aegis import api
+    from aegis.investigation import Investigation
+
+    app, tokens, _, _, config, _ = environment
+    incident = seed_incident(db_roles, "a", Path(config["store_root"]))
+    writer = Investigation(db_roles["a_ingestor"])
+    receipt = writer.submit(incident, 1, profile, "a" * 64)
+    assert receipt
+    run = UUID(receipt["run_id"])
+    worker = Investigation(db_roles["a_worker"])
+    fence = worker.reserve(run)
+    assert fence and worker.complete_read(run, fence)
+    headers = bearer(tokens["a_reader"])
+    url = receipt["status_url"]
+    verify = api.verify_checkpoint
+
+    def publish_at_deadline(*args):
+        decision = verify(*args)
+        assert decision.decision == "supported"
+        with psycopg.connect(db_roles["admin"]) as db:
+            db.execute(
+                "UPDATE aegis.investigation SET deadline=clock_timestamp() WHERE run_id=%s",
+                (run,),
+            )
+        worker.close_report(run, "supported")
+        report = worker.report(run)
+        assert report and report["observation"] == "abstained"
+        return decision
+
+    async with client_for(app) as client:
+        with monkeypatch.context() as patch:
+            patch.setattr(api, "verify_checkpoint", publish_at_deadline)
+            first = await client.get(url, headers=headers)
+        replay = await client.get(url, headers=headers)
+        for response in (first, replay):
+            assert response.status_code == 200
+            view = response.json()
+            assert view["report"]["decision"] == "abstained"
+            assert view["verification"]["decision"] == "abstained"
+            assert view["verification"]["sample_count"] is None
+            assert view["observation"] is None
+
+
+@pytest.mark.parametrize("profile", ["offline-trigger-v1", "offline-evidence-v2"])
+async def test_run_poll_is_consistent_with_concurrent_report(
+    environment, db_roles, monkeypatch, profile
+):
+    from test_retrieval import seed_incident
+
+    from aegis import api
+    from aegis.investigation import Investigation
+
+    app, tokens, _, _, config, _ = environment
+    incident = seed_incident(db_roles, "a", Path(config["store_root"]))
+    receipt = Investigation(db_roles["a_ingestor"]).submit(
+        incident, 1, profile, "a" * 64
+    )
+    assert receipt
+    run = UUID(receipt["run_id"])
+    worker = Investigation(db_roles["a_worker"])
+    observed = profile == "offline-evidence-v2"
+    if observed:
+        assert worker.reserve(run) == 1 and worker.complete_read(run, 1)
+    verify = api.verify_checkpoint
+
+    def finish_during_poll(*args):
+        decision = verify(*args)
+        if observed:
+            reservation = worker.registry_step(run, "read_window")
+            result = worker.registry_step(
+                run, "read_window", fence=UUID(reservation["fence"])
+            )
+            assert result["state"] == "unavailable"
+        else:
+            assert worker.reserve(run) == 1 and worker.complete_read(run, 1)
+        worker.close_report(run, "supported")
+        return decision
+
+    async with client_for(app) as client:
+        headers = bearer(tokens["a_reader"])
+        with monkeypatch.context() as patch:
+            patch.setattr(api, "verify_checkpoint", finish_during_poll)
+            first = await client.get(receipt["status_url"], headers=headers)
+        later = await client.get(receipt["status_url"], headers=headers)
+    assert first.status_code == later.status_code == 200
+    poll, terminal = first.json(), later.json()
+    assert terminal["state"] == "observed" and terminal["report"]
+    assert terminal["reads"] == (2 if observed else 1)
+    assert (
+        terminal["verification"]["decision"] == "supported" and terminal["observation"]
+    )
+    if observed:
+        assert poll == terminal
+    else:
+        assert (poll["state"], poll["reads"], poll["report"], poll["observation"]) == (
+            "ready",
+            0,
+            None,
+            None,
+        )
+    assert "evidence" not in poll and "evidence" not in terminal
+
+
+@pytest.mark.parametrize("retry", [False, True])
+async def test_run_submission_rechecks_bearer_after_body(environment, db_roles, retry):
+    import psycopg
+    from test_retrieval import seed_incident
+
+    app, tokens, _, _, config, registry = environment
+    incident = seed_incident(db_roles, "a", Path(config["store_root"]))
+    url = f"/v1/incidents/{incident}/runs"
+    headers = bearer(tokens["a_ingestor"]) | {
+        "Idempotency-Key": str(uuid4()),
+        "Content-Type": "application/json",
+    }
+    body = {"profile": "offline-trigger-v1", "expected_revision": 1}
+
+    async def revoke_while_streaming():
+        config["principals"] = [
+            p for p in config["principals"] if p["dsn"] != db_roles["a_ingestor"]
+        ]
+        registry.write_text(json.dumps(config))
+        yield json.dumps(body).encode()
+
+    async with client_for(app) as client:
+        if retry:
+            assert (
+                await client.post(url, headers=headers, json=body)
+            ).status_code == 202
+        assert_error(
+            await client.post(url, headers=headers, content=revoke_while_streaming()),
+            401,
+        )
+    with psycopg.connect(db_roles["admin"]) as db:
+        assert db.execute("SELECT count(*) FROM aegis.run_request").fetchone() == (
+            int(retry),
+        )
 
 
 @pytest.mark.parametrize("conditional", [False, True])
