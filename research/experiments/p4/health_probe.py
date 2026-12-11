@@ -57,6 +57,16 @@ def windows(
         raise ValueError("use 1 to 30 windows")
     start = monotonic()
     epoch = wall()
+
+    def wait_for_slot(offset):
+        due = start + offset
+        sleep(max(0, due - monotonic()) / SECOND)
+        utc_wait = epoch + offset - wall()
+        if utc_wait > SECOND // 10:
+            raise ValueError("observer cadence or clock discontinuity")
+        if utc_wait > 0:
+            sleep(utc_wait / SECOND)
+
     scope = None
     for minute in range(count):
         pairs = []
@@ -64,7 +74,7 @@ def windows(
         for second in range(60):
             slot = (minute * 60 + second) * SECOND
             due = start + slot
-            sleep(max(0, due - monotonic()) / SECOND)
+            wait_for_slot(slot)
             if (
                 not 0 <= monotonic() - due < SECOND // 4
                 or abs(wall() - epoch - (monotonic() - start)) > SECOND // 10
@@ -109,7 +119,7 @@ def windows(
                 raise ValueError("out-of-order measurements")
             pairs.append(pair)
         end = (minute + 1) * 60 * SECOND
-        sleep(max(0, start + end - monotonic()) / SECOND)
+        wait_for_slot(end)
         if (
             not 0 <= monotonic() - start - end < SECOND // 4
             or abs(wall() - epoch - end) >= SECOND // 4

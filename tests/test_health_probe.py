@@ -64,12 +64,14 @@ def test_readonly_http_with_disposable_target(tmp_path, monkeypatch):
     assert target_store.observe()["generation"] == 1
 
 
-def capture(clock, *, glitch=None):
+def capture(clock, *, glitch=None, wall=None):
+    if wall is None:
+        wall = clock.read
     scope = {key: str(uuid4()) for key in ("target", "tenant", "incident", "boot")}
 
     def read(path):
         second = int(clock.now / SECOND)
-        sent = clock.now
+        sent = wall()
         clock.sleep(0.025 if path == "/checkout" else 0.005)
         row = dict(
             scope,
@@ -77,16 +79,16 @@ def capture(clock, *, glitch=None):
             status=503 if path == "/guard" and second == 13 else 200,
             generation=1,
             sent_ns=sent,
-            received_ns=clock.now,
-            source_ns=clock.now,
-            latency_ns=clock.now - sent,
+            received_ns=wall(),
+            source_ns=wall(),
+            latency_ns=wall() - sent,
         )
         if glitch and second == 12 and path == "/checkout":
             glitch(row)
         return row
 
     return probe.windows(
-        2, read=read, monotonic=clock.read, wall=clock.read, sleep=clock.sleep
+        2, read=read, monotonic=clock.read, wall=wall, sleep=clock.sleep
     )
 
 
@@ -121,3 +123,21 @@ def test_observer_stall_cannot_backfill_window():
     clock.sleep(2)
     with pytest.raises(ValueError, match="cadence"):
         next(stream)
+
+
+@pytest.mark.parametrize("step_ms", [3, 110])
+def test_observer_waits_for_utc_slot_and_rejects_large_clock_step(step_ms):
+    clock = Clock()
+    step_at = clock.now + 5 * SECOND
+
+    def wall():
+        return clock.now - (step_ms * 1_000_000 if clock.now >= step_at else 0)
+
+    stream = capture(clock, wall=wall)
+    if step_ms > 100:
+        with pytest.raises(ValueError, match="cadence or clock discontinuity"):
+            next(stream)
+    else:
+        first = next(stream)
+        for i, pair in enumerate(first["samples"]):
+            assert pair["checkout"]["sent_ns"] >= first["start_ns"] + i * SECOND
