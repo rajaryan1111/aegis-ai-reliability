@@ -13,6 +13,7 @@ from psycopg import sql
 from aegis.investigation import local_socket_dsn
 
 DUTIES = {
+    "viewer": ("visible_fixtures", "case_history"),
     "investigator": ("propose",),
     "approver": ("review", "decide"),
     "runner": ("dispatch",),
@@ -23,7 +24,9 @@ DUTIES = {
 
 def provision(db, target: UUID, tenant: UUID, incident: UUID, members: dict[str, str]):
     """Operator bootstrap in a dedicated empty scratch database with existing logins."""
-    if set(members) != set(DUTIES) or len(set(members.values())) != len(DUTIES):
+    if set(members) not in (set(DUTIES), set(DUTIES) - {"viewer"}) or len(
+        set(members.values())
+    ) != len(members):
         raise ValueError("distinct scoped identities required")
     with db.transaction():
         if db.execute(
@@ -33,6 +36,9 @@ def provision(db, target: UUID, tenant: UUID, incident: UUID, members: dict[str,
         db.execute(
             cast(LiteralString, Path(__file__).with_name("fixture.sql").read_text())
         )
+        if "viewer" in members:
+            view_sql = Path(__file__).parent.parent / "p5" / "view.sql"
+            db.execute(cast(LiteralString, view_sql.read_text()))
         db.execute(
             "INSERT INTO p4.target(id,tenant,incident) VALUES(%s,%s,%s)",
             (target, tenant, incident),

@@ -29,6 +29,11 @@ jobs:
             research/experiments/p3/encoder research/experiments/p3/encode_pilot.py; then
             bash research/experiments/p3/encoder/check_linux.sh
           fi
+      - name: Build the local operator interface
+        working-directory: research/experiments/p5/ui
+        run: |
+          npm ci --ignore-scripts --no-fund
+          npm run build
       - run: uv sync --locked
       - name: Verify production dependency isolation
         run: uv run --no-sync python -c 'from importlib.util import find_spec; assert all(find_spec(p) is None for p in ("langgraph", "langsmith", "orjson"))'

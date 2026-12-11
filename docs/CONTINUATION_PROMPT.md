@@ -1,5 +1,7 @@
 # Continuation prompt for a new Codex chat
 
+**12 December local MVP gate.** P3–P5 passed their local gates. The worklog records both native checkpoints, separately authorized compensation, operator walkthroughs and model rollback. Preserve the private evidence. Weighted P1–P6 implementation is 84.4%. P6 remains unstarted.
+
 **Current handoff.** P4 passed native recovery, persistent failure and separately approved compensation. Preserve the two guest volumes, journals, signed grants and observer evidence. P5 final verification uses the 19-event persistent checkpoint and the existing recoverable walkthrough. P6 has separate gates.
 
 **Current handoff.** The recoverable guest reached a verified signed RESOLVED verdict. The 10-event journal checkpoint is in the worklog. Inspect the persistent trial and its journal before any action. Use its dedicated owner launcher for distinct recovery and rollback decisions.

@@ -1,8 +1,18 @@
 # Research worklog
 
+## 12 December · local P5 exit
+
+PR #5 merged into main at `09018af69c6839e4a4a91316a22a1081fbe99d23`. The authenticated Chrome keyboard test passed against the 19-event persistent and compensation journal through the final MANUAL. The separate healthy case walkthrough reached RESOLVED. The restricted auditor verified the SHA-256 of all 19 ordered positions against GitHub's signed checkpoint `06028e906b223601a96063de83a57e02ff60c7ef` and rejected a truncated copy. Audit proof SHA-256 is `056f2a444e1c679026e657d462f3d3bf2b1bebda80867a998db810c987929040`.
+
+Both verified publications produced owner-private local OTLP/JSON traces, with 10 and 19 spans respectively. The canary test checked that untrusted payload data, signature fields and scope identifiers are excluded. Measurement spans retain observed request, failure, guard and latency values. Audit-outage denial and restart reconstruction passed on the same native control implementation. T15 reuses the verified MLflow 3.18.0 fixed-case digest replay through versions 1 → 2 → 1. The implementation and model artifacts for that test did not change. T13–15 are accepted for the local MVP. Independent scientific validation, production deployment and P6 remain outside this gate.
+
 ## 12 December · persistent case and compensation checkpoint
 
 The final 19-position persistent journal SHA-256 is `621eb511f5e8995be11a37d7ca746cb7e324fb21efa9e926fb4f49196e4120a4`. The final chain hash is `5334a257c8441ee882d00f67c109c887b724ce9eb27597c99edb509a2dcf7583`. Both detached owner signatures verified against their exact outbox packets. The read-only guest returned both committed receipts. Recovery advanced generation 1 to 2. Separately signed compensation bound the parent receipt and restored the original fault setting at generation 3. Each action had four independently signed minutes of 60 failed checkout requests and zero guard failures. Both verdicts were MANUAL at the deadline. The minimum recorded free space was 83,926,233,088 bytes. No actions were replayed. The authenticated keyboard walkthrough passed on all 19 journal positions. Together with the earlier RESOLVED case, uncertain-send reconciliation, restored database and qualification evidence, this closes the local T10–12/17 gates.
+
+## 12 December · native audit verification
+
+The recoverable journal digest and final hash are retained in externally signed commit `ebd0a5d939d34d8d7aa9a25607d3702b8a1d671f`. GitHub reports a valid signature. An independently authenticated PostgreSQL auditor could read only the scoped checkpoint view and held zero direct read or insert privileges on the audit and dispatch tables. Its 10-position digest agreed with the publisher's full verified chain and the external checkpoint. A truncated publication failed verification. The owner-private verification receipt has SHA-256 `603ec41f1e08fcfc8e6f525b258189618125a997dfbe31b695abc9957cd371a9`. The verifier used the public repository's unauthenticated read interface. Grant material, observation samples and signatures from the trial remain private.
 
 ## 12 December · externally retained recovery checkpoint
 
@@ -20,6 +30,12 @@ Canonical review identified two native gaps. The previous host recorded consent 
 
 The P4 checkout passed 208 application and model tests, with the optional pinned CPU encoder skipped. The graph profile and observer controls passed 18 checks combined. Ruff and Linux-targeted Pyright passed. Redacted staged secret scanning is part of the commit checks. Semgrep p/python flagged two existing guest permissions. The Unix socket admits connections across the three isolated identities, then checks Linux SO_PEERCRED before reading any bytes. On the replacement guest, UID 10002 received dispatch_denied before sending a packet and generation stayed at 1. The state directory grants group 10004 read/traverse for the designated observer. The target owns writes and the relay has no database access. Both scanner findings remain visible.
 
+## 12 December · authenticated native journal inspection
+
+**12 December P5 evidence.** Chrome traversed the actual five-event journal ending in signed DISPATCH_INTENT. Publication SHA-256 was `b783eef1ec00339495a14b091fa6233e3ea3c0ed602771b83d6023f7111669c6`. The scoped viewer verifies a trusted starting checkpoint and rejects rollback during a session. The optional auditor-signature check verifies the exact saved journal bytes. The signed intent has no receipt. The P4 outcome, independent audit retention and final case-to-verdict walkthrough remain open. P5 remains at 50%.
+
+The operator, browser and offline lifecycle selection passed 21 checks with three optional MLflow SDK cases skipped in the base environment. The actual signed-intent walkthrough checked keyboard navigation, mobile layout, scope and digest binding. A generated test auditor key verified a synthetic checkpoint and rejected substitution of a later snapshot. The latest native trial still needs an independently retained auditor checkpoint for final T14 acceptance.
+
 ## 11 December · standalone capacity admission
 
 With Codex closed, the owner ran the existing Apple Container 1.7.1 qualification launcher. The admission validator subsequently accepted the private `terminal-73KxAli0/capture` files and verified the image, guest command, confinement, reserve, timing and swap criteria. Independent recomputation matched the reported 600 requests, 604.197 seconds, 121 samples, 88,113,803,264 bytes minimum free disk, 578,748,416 bytes peak selected-process RSS and −16,777,216 bytes swap delta. The observations SHA-256 is `2f7ab2ecc4503100b1ec991e919b202cc644b6f36ad39a9fe694c12d38dbea30`.
@@ -29,6 +45,8 @@ On restart the registered recoverable guest matched its approved public-key fing
 The first guest produced two rejected observations. One missed the cadence or clock guard and the other failed the source-time guard. Neither issued a proposal. A clock-only diagnostic measured a 74.2 ms backward UTC adjustment relative to the monotonic clock. A regression reproduced an early request after a 3 ms adjustment. Commit `d239954` waits for the UTC slot as well as the monotonic deadline before sending the actual requests. The original rejection limits remain active, including rejection of a 110 ms step. All 18 focused health and approval tests passed. Ruff, Pyright, staged Gitleaks and 151 Semgrep rules passed.
 
 A fresh immutable image with the corrected observer passed preparation, signing-key, stopped-copy restore and enrollment checks. The previous guest is stopped. The private `recovery-utc-dec11` trial captured five healthy minutes with p95s of 34, 35, 35, 37 and 35 ms. The sixth minute returned 60 errors from 60 requests, p95 85 ms, and zero downstream guard errors. The unsigned proposal digest was `3acbeb4613e706e167a3ba49c8692ee51b8f6ea4f455a0e06d01b67e54307eb1`. Resumption must check the private journal, grant expiry and durable target receipt. At proposal publication, the source volume remained at generation 1.
+
+The P5 operator published a scoped two-record snapshot of the actual baseline and unsigned proposal. Its SHA-256 was `461b219a5684caebe490f4cf80870b484d40e1d814c401feefda8cff910e4a5e`. The unauthenticated HTTP read was denied. The authenticated detail showed the correct incident, 60 failed requests and the snapshot digest. A real Chrome keyboard walkthrough passed from the incident list to the expanded audit history at mobile width. This covers live pre-signature evidence. The case-to-verdict walkthrough still needs a signed dispatch and fresh outcome.
 
 ## 11 December · qualification after owner restart
 
@@ -42,6 +60,12 @@ At startup macOS reported 8 GiB RAM, 42% system-wide memory free, zero swap used
 The first run required 837 individual RSS lookups in addition to process enumeration. The second used one process-table snapshot per interval with the same process selector and KiB-to-byte conversion. The qualification path also deferred importing the Parquet and investigation code until telemetry replay. Six focused tests passed. The old failed capture still failed on swap with PyArrow absent. Ruff and Pyright passed, the two changed Python implementation files passed 151 Semgrep rules, and staged Gitleaks found no leaks. Each branch passed push and PR CI for the collector change.
 
 Both captures failed the whole-host swap gate. The observer does not attribute swap to individual apps. The recovery guest remained stopped with its original verified volume, and Apple Container was shut down. No recovery or rollback was proposed, signed or dispatched. An owner-private Terminal launcher at `~/AEGIS-private/host-qualification/Check AEGIS capacity.command` runs the same collector and admission validator while Codex is closed. It writes a fresh `terminal-*/capture` and never accesses the signing key. Inspect that capture before any further trial.
+
+After the post-restart sampler change, the stacked P4/P5 regression run passed 66 tests, including both Chrome keyboard walkthroughs. Three MLflow SDK tests skipped because the temporary SDK environment was unavailable after restart. Those three passed on the earlier dedicated SDK run. The current browser fixtures exercise synthetic and native-journal contracts. A signed live verdict remains required for final acceptance.
+
+## 11 December · operator integration
+
+The read-only guest view accepts a private, tenant/target/incident-scoped publication of the native P4 journal. The operator cannot issue a guest dispatch from this view. A regression publishes a record from the native journal writer, authenticates to the normal operator route and confirms that a dispatch intent displays without a resolved verdict. Registration changes, historical snapshot rollback, foreign entries and keyboard navigation have separate controls. The stacked local suite passed 203 tests with three MLflow tests skipped in the base interpreter. All 18 explicit investigation and dense profile tests passed. In the dedicated SDK and Chrome run all 19 operator and lifecycle checks passed, including those three MLflow cases. The TypeScript build succeeded and npm reported zero known advisories. Results use synthetic fixtures. The guest case-to-verdict acceptance walkthrough requires signed live outcomes.
 
 ## 11 December · native guest and P3 merge
 

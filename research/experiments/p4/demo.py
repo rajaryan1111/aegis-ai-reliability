@@ -75,14 +75,14 @@ def minute(s, m, healthy=True, traffic=100):
     )
 
 
-def run(s, unresolved):
+def run(s, unresolved, reviewer=review):
     t, d, _, _ = s
     for m in range(6):
         minute(s, m, m < 5)
     parent = None
     for start in (5, 10):
         k = call(d, "investigator", "propose", t, parent)[0]
-        if review(d["approver"], k) != "QUEUED":
+        if reviewer(d["approver"], k) != "QUEUED":
             print("Simulation ended before dispatch.")
             return
         call(d, "runner", "dispatch", k)

@@ -9,7 +9,7 @@ CREATE TABLE p4.target (
 -- One scoped identity per duty. Only the fixture administrator advances the simulation clock.
 CREATE TABLE p4.member (
  login name NOT NULL, target uuid REFERENCES p4.target,
- duty text NOT NULL CHECK(duty IN ('investigator','approver','runner','observer','officer')),
+ duty text NOT NULL CHECK(duty IN ('investigator','approver','runner','observer','officer','viewer')),
  PRIMARY KEY(login,target), UNIQUE(target,duty)
 );
 CREATE TABLE p4.sample (
