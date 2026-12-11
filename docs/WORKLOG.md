@@ -1,5 +1,11 @@
 # Research worklog
 
+## 12 December · externally retained recovery checkpoint
+
+The recoverable fixture journal contains 10 events ending in RESOLVED. Its exact snapshot SHA-256 is `59021031c4b85857cdb7693de4b68faf6fd78ce0b09ddd1ba4d1ceb207f13b23`. Its last chain hash is `618ce9fca4849596f949a53eea046279d7d478411cc9772b19c33d01589d2260`. The target-local receipt SHA-256 is `25446d53de17e5ddb6b70964a496e21423e3ef5a668383224dc36c56e9a3f637`. The scoped queue contained the exact owner-signed grant. Its signature verified. The read-only target observer reported generation 2 with the fault cleared. The three signed windows each recorded 60 requests and zero checkout or guard failures, with p95 latency of 34, 33 and 34 ms. Chrome passed the authenticated native case-to-verdict walkthrough at this snapshot. This is one owned fixture recovery.
+
+The first persistent trial stopped on a guest clock/cadence check before issuing a proposal. Its volume and evidence were preserved. A fresh persistent fixture reuses the admitted host capture and original clock limits. The owner launcher requests distinct local signatures for recovery and any eligible parent-bound rollback.
+
 ## 12 December · signed dispatch investigation
 
 The signed grant SHA-256 was `fbee9a19e3f4c6c165a6a29741700016b082fcb5649793ec1e03e4a2785f868f`. Its host signature, scope, intent and journal chain verified. An independent observer held the SQLite reservation-byte fence on the registered database after expiry. The proposal and nonce matched zero receipts, total receipts were zero, and the database matched the enrolled backup at `7900182e6c02ca2f0b7c7f761cbd48798fd65cd97fbdddbf384f5c85b2bcd868`. The original grant had no committed effect. The resource lock remains in place. Private forensic report SHA-256 is `164e803a50d6366e2371e57aecd695520410f3497afe09f793f369e0998a6b49`.

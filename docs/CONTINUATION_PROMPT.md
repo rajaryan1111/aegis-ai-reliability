@@ -1,5 +1,7 @@
 # Continuation prompt for a new Codex chat
 
+**Current handoff.** The recoverable guest reached a verified signed RESOLVED verdict. The 10-event journal checkpoint is in the worklog. Inspect the persistent trial and its journal before any action. Use its dedicated owner launcher for distinct recovery and rollback decisions.
+
 **12 December recovery handoff.** Read the current top tracker and worklog entries first. The `recovery-utc-dec11` trial is retired with its intent lock and evidence preserved. Its valid signature was rejected by guest OpenSSH. Use the separately enrolled `recovery-attested-dec12` trial and its scoped PostgreSQL control queue. Inspect its journal and receipt before review. Each recovery or eligible rollback needs the owner's exact local signature. P3 stays accepted under the MVP amendment.
 
 **Current handoff.** Standalone M3 capture `terminal-73KxAli0/capture` passed qualification. The first recoverable guest is stopped after two clock-related rejections. Its enrolled successor is `~/AEGIS-private/host-qualification/recovery-utc-dec11`. The host recorded an unsigned proposal after six valid minutes. Inspect this trial for subsequent signatures and outcomes. Verify its private audit journal and durable guest receipt before resuming. Use exact, fresh local signatures for recovery and any eligible rollback. The historical failed runs below remain part of the record.
