@@ -1,5 +1,11 @@
 # Research worklog
 
+## 11 December · automated MVP evaluation and retention
+
+The preregistered AI comparison at f1216db reproduced the same report twice. The original human receipt path was unused. The 137-case native application, model, graph, dense and retention run passed. Ruff and Pyright passed. The local socket-only retention drill exercised 30-day synthetic passage expiry, pgvector removal, a 14-day logical snapshot policy and restore tombstones. Full deployment retention and encrypted backups require separate evidence.
+
+The locked base profile excluding the graph extra passed OSV. The full lock returned four known orjson 3.13.0 advisories, PYSEC-2026-4403 through 4406, with no listed fixed release. The graph extra pulls it through langgraph-sdk and langsmith. In a separate offline reachability check, all 13 graph tests passed with both orjson serialization functions blocked and zero observed calls. This is bounded test coverage. The issue remains open for an owner security decision or an upstream fix.
+
 ## 10 December 2026 · cross-branch checkpoint
 
 The P4 implementation at `31ba211` passed 20 native loop tests covering the consent and receipt checks, independent observation within the simulation, recovery and restored audit integrity. Two host tests and a one-reading smoke check cover sampler plumbing. The verified Apple container installer needs local administrator authentication. Guest sizing, confinement, measured recovery and the ten-minute host trial remain open.
@@ -251,3 +257,7 @@ At 8773fb8 three regression cases showed that a changed receipt prior value coul
 The host preflight now detects Apple's CLI and tests a supplied physical allocation budget independently of host admission. The owner approved verified installation of Apple's signed 1.7.1 package only, and separately approved the synthetic read-only P5 operator view. No guest, service startup, security exception, or live action was authorized.
 
 The host sampler passed its named-process/unit test and a one-reading macOS smoke check. Both host preflight tests passed. A ten-minute guest trial remains pending. The official installer matched the published digest, Apple signature, notarization, platform, 50 destination checks and disk budget. The privileged installer requested local administrator authentication. No service or guest was started.
+
+## 11 December · isolated workload and recovery boundaries
+
+The digest-pinned ARM64 workload served 600 requests over ten minutes. A second run failed the 10 GiB disk gate after 277.60 seconds. Replay through the existing incident and investigation path, 21 native loop tests and six target store tests passed together (28 total). Eight health-probe tests passed, including stale timestamps, changed generation and incomplete windows. An Ed25519-signed restore checkpoint rejected truncated history, and a failed target-commit audit insert rolled back both the flag and its receipt. The live recovery and rollback gate remains open.

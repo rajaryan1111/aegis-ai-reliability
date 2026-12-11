@@ -1,0 +1,11 @@
+{
+  "image_sha256": "sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322",
+  "observations_sha256": "5cccc90d6642732df15f5dec3a16d5367cc4c8f34b9ed010f435ff96a5053880",
+  "acquired_at": "2026-12-11T02:29:04.229308+00:00",
+  "host_samples": 109,
+  "sample_duration_seconds": 540.0357395419851,
+  "minimum_free_bytes": 12407894016,
+  "peak_selected_rss_bytes": 79429632,
+  "swap_delta_bytes": -383191614,
+  "host_samples_sha256": "7267a1202ef878b4a31a4126986cd62f6e203ea27c6dc7011eeae8c4f8f1c370"
+}

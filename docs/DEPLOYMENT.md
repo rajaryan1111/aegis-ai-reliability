@@ -69,3 +69,19 @@ For the approved future load window, run `python -m research.experiments.feasibi
 ### Verified installer staging
 
 The M3 on macOS 26.1 accepted the official ARM64-compatible 1.7.1 installer. Its 169,630,704 bytes matched the release SHA-256 above. Apple notarization, Gatekeeper and the Apple Inc. – Containerization installer certificate (UPBK2H6LZM) passed. The archive contained only PackageInfo, Payload and Bom. Its 50 entries target /usr/local, with 477,686 KiB of declared installation space. Only the existing root-owned mode-0755 directories /usr/local and /usr/local/bin overlapped. Their recorded ownership and modes matched. At inspection the projected margin above the 10 GiB reserve exceeded 3 GiB. This budget covers the installer payload only. Administrative authentication is required to install. Verify the package receipt and CLI version after installation before seeking authorization for a pinned guest and stopped-state restore drill.
+
+### 11 December · measured Apple Container trials
+
+Apple Container 1.7.1 (a15b460) passed the installed receipt, codesign and server checks on the M3. The initial Alpine VM cold start took 11.81 s. Its runtime had one CPU, 256 MiB, UID/GID 65534, a read-only root, zero capabilities, no published ports or host mounts, and only loopback. A route lookup failed as expected. The guest exposed a shell to its host administrator, so this capacity probe cannot certify a restricted production runner.
+
+The initial ten-minute capacity sample contained 121 readings. Minimum free space was 11.25 GiB. A separate ten-minute Python checkout probe sent 60 real requests per minute. The first 300 succeeded. The programmed fault returned 503 on the next 300. The concurrent host sampler captured nine minutes of that run with 11.56 GiB minimum free and 75.75 MiB peak RSS across selected host processes. The guest cgroup peaked at 37.10 MiB. Mapped/shared VM memory and all other host processes are outside that RSS total. [Measured windows](../research/experiments/p4/qualification_observations.jsonl) · [Capture metadata](../research/experiments/p4/qualification_capture.json)
+
+A full-duration repeat stopped after 277.60 seconds and 55 host readings when free space fell to 9.81 GiB. The runner removed its project guest. The previous two stopped probes and their downloaded image references were subsequently removed. Host admission **failed** the sustained reserve check. The first run still supplies genuine workload observations. Replaying its bytes through registered ingestion, native detection, candidate ranking and bounded investigation supported the checkout latency observation and abstained on cause. Its action set was empty.
+
+After sufficient space becomes available on the runtime data volume, run the following from the P4 checkout using the project interpreter and a new private output directory. The command preserves measurements and removes its named guest. Guest initialization may need a trusted image download. Stop on the first failed reserve or confinement check.
+
+```sh
+python -m research.experiments.p4.qualify_host "$HOME/AEGIS-private/host-qualification/new-trial"
+```
+
+The target store accepts only the two registered operations with an unexpired, scope-bound signed grant. The independent probe reads fixed checkout and guard paths. Native tests cover durable receipts, interrupted writes, role rejection, fresh rollback, health timing, signed restore checkpoints and audit failure. A qualified live target still needs a provisioned trust root, an authenticated grant for its displayed envelope, a separately permissioned observer and verified restore/reconciliation. The offline approver cannot issue a guest grant. The measured workload had no remediation endpoint.
