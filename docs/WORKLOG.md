@@ -1,5 +1,11 @@
 # Research worklog
 
+## 11 December · standalone capacity admission
+
+With Codex closed, the owner ran the existing Apple Container 1.7.1 qualification launcher. The admission validator subsequently accepted the private `terminal-73KxAli0/capture` files and verified the image, guest command, confinement, reserve, timing and swap criteria. Independent recomputation matched the reported 600 requests, 604.197 seconds, 121 samples, 88,113,803,264 bytes minimum free disk, 578,748,416 bytes peak selected-process RSS and −16,777,216 bytes swap delta. The observations SHA-256 is `2f7ab2ecc4503100b1ec991e919b202cc644b6f36ad39a9fe694c12d38dbea30`.
+
+On restart the registered recoverable guest matched its approved public-key fingerprint, scope and generation 1. Its three identities and unsigned-request rejection were checked again against the retained restore evidence. The host enrolled the exact capacity capture and P3 merge before starting the independent pre-action observation. Qualification carries no recovery or phase-acceptance credit by itself.
+
 ## 11 December · qualification after owner restart
 
 At startup macOS reported 8 GiB RAM, 42% system-wide memory free, zero swap used and about 82.9 GiB disk free. Apple Container was stopped. Version 1.7.1 ran the original pinned one-CPU, 256 MiB networkless probe by itself. Both runs registered 300 successful and 300 faulted requests. Timing, confinement and disk evidence are retained privately in `~/AEGIS-private/host-qualification`.
