@@ -30,3 +30,9 @@ For an exact replay use clean f1216db with the registered socket lab and private
   "$HOME/AEGIS-private/p3-study-d5d9044/study-inputs.json" \
   "$encoder_python" "$snapshot"
 ```
+
+## Downstream decision and MVP disposition
+
+The application returns BM25 passage references. Each passage search records an explicit abstention in the hashed provenance because the search cannot verify an answer. The regression runs frozen Q07 and Q08 against the six registered passages through the scoped resolver. Both return candidates and both abstain. This checks the evidence boundary only. Ranking abstention remains 0/2 in each arm.
+
+The owner accepted the automated methodology for MVP engineering and limited the optional LangGraph dependency to isolated testing. The production worker retains its checkpoint and report contracts using bounded deterministic transitions. Independent human validation, generalization beyond the eight queries, and deployment readiness remain open.

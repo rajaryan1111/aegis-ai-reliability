@@ -12,6 +12,7 @@ dependencies = [
 ]
 
 [dependency-groups]
+graph-test = ["langgraph==1.2.25"]
 dev = ["httpx>=0.28,<0.30", "pytest>=8,<10"]
 
 [tool.uv]
@@ -29,7 +30,6 @@ venv = ".venv"
 pythonVersion = "3.12"
 
 [project.optional-dependencies]
-graph = ["langgraph==1.2.25"]
 models = ["numpy>=2.2,<3", "scikit-learn>=1.6,<2", "torch>=2.6,<3"]
 
 [[tool.uv.index]]
