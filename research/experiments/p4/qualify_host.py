@@ -32,13 +32,31 @@ def runtime_pids():
 
 def qualify(directory):
     # Budget image unpacking and transient VM data in addition to the reserve.
-    if disk_usage(directory.parent).free < RESERVE_BYTES + 512 * 2**20:
+    info = subprocess.check_output(
+        ["container", "system", "status"], text=True, timeout=10
+    )
+    roots = [
+        line.split(None, 1)[1]
+        for line in info.splitlines()
+        if line.split()[:1] == ["paths.appRoot"]
+    ]
+    if (
+        len(roots) != 1
+        or not Path(roots[0]).is_absolute()
+        or not Path(roots[0]).is_dir()
+    ):
+        raise ValueError("runtime_data_volume_unknown")
+    volume = Path(roots[0])
+    if (
+        min(disk_usage(directory.parent).free, disk_usage(volume).free)
+        < RESERVE_BYTES + 512 * 2**20
+    ):
         raise ValueError("insufficient_workspace")
     directory.mkdir(mode=0o700)
     name = "aegis-measure-" + uuid4().hex[:12]
     source = Path(__file__).with_name("qualification_guest.py").read_text()
     start = time.monotonic()
-    rows: list[dict] = [dict(elapsed=0.0, **sample(directory, runtime_pids()))]
+    rows: list[dict] = [dict(elapsed=0.0, **sample(volume, runtime_pids()))]
     started = False
     try:
         subprocess.run(
@@ -77,12 +95,12 @@ def qualify(directory):
         started = True
         while True:
             try:
-                reading = sample(directory, runtime_pids())
+                reading = sample(volume, runtime_pids())
             except subprocess.CalledProcessError:
                 # A VM process can exit between listing its PID and measuring it.
-                reading = sample(directory, runtime_pids())
+                reading = sample(volume, runtime_pids())
             rows.append(dict(elapsed=time.monotonic() - start, **reading))
-            if reading["free_bytes"] < RESERVE_BYTES:
+            if min(reading["free_bytes"], disk_usage(directory).free) < RESERVE_BYTES:
                 raise RuntimeError("reserve_breached")
             if rows[-1]["elapsed"] > 660:
                 raise TimeoutError("workload_deadline")

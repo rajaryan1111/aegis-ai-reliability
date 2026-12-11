@@ -50,3 +50,27 @@ def test_capacity_sampler_uses_only_named_processes_and_explicit_units(
     assert measured["swap_used_bytes"] == int(1.5 * 1024**3)
     assert measured["selected_rss_bytes"] == {"123": 102400}
     assert seen[-1] == ["/bin/ps", "-p", "123", "-o", "rss="]
+
+
+def test_guest_budget_uses_runtime_data_volume(tmp_path, monkeypatch):
+    from collections import namedtuple
+
+    from research.experiments.p4 import qualify_host
+
+    volume = tmp_path / "vm data"
+    volume.mkdir()
+    output = tmp_path / "report"
+    monkeypatch.setattr(
+        qualify_host.subprocess,
+        "check_output",
+        lambda *a, **kw: f"paths.appRoot   {volume}\n",
+    )
+    usage = namedtuple("Usage", ["free"])
+    monkeypatch.setattr(
+        qualify_host, "disk_usage", lambda p: usage((9 if p == volume else 100) * 2**30)
+    )
+    import pytest
+
+    with pytest.raises(ValueError, match="insufficient_workspace"):
+        qualify_host.qualify(output)
+    assert not output.exists()
