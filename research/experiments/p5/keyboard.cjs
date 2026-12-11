@@ -22,6 +22,48 @@ async function main() {
     assert.match(await page.locator(':focus').innerText(), /^Incident /);
     await page.keyboard.press('Enter');
     await page.waitForURL('**/targets/*');
+    assert.equal(await page.getByRole('heading', {name:'Investigation'}).count(), 1);
+    assert.equal(await page.getByRole('heading', {name:'Incident timeline'}).count(), 1);
+    assert.equal(await page.getByRole('table', {name:'Synthetic minute samples'}).count(), 1);
+    assert.equal(await page.locator('form').count(), 0);
+    const review = process.argv[3];
+    if (review) {
+      assert.ok(await page.getByText(/AWAITING_APPROVAL/).isVisible());
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+      assert.match(await page.locator(':focus').innerText(), /minute 5, generation 1/);
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator(':focus').getAttribute('id'), 'minute-1-5');
+      const password = process.env.AEGIS_TEST_REVIEW_PASSWORD;
+      const approver = await browser.newPage({
+        httpCredentials: {username:'approver', password, origin:review},
+        viewport: {width:390, height:844},
+      });
+      await approver.route('**/*', route => new URL(route.request().url()).origin === review
+        ? route.continue() : route.abort());
+      await approver.goto(review);
+      assert.ok(await approver.getByRole('heading', {name:'Review proposal'}).isVisible());
+      assert.ok(await approver.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+      await approver.keyboard.press('Tab');
+      await approver.keyboard.press('Tab');
+      assert.ok(await approver.getByLabel('Confirm your approver password').evaluate(el=>el===document.activeElement));
+      await approver.keyboard.type(password);
+      await approver.keyboard.press('Tab');
+      assert.equal(await approver.locator(':focus').innerText(),'Decline');
+      await approver.keyboard.press('Tab');
+      assert.equal(await approver.locator(':focus').innerText(),'Approve');
+      const response = approver.waitForResponse(r=>r.request().method()==='POST', {timeout:5000});
+      await approver.keyboard.press('Enter');
+      const posted = await response;
+      assert.equal(posted.status(),200,posted.ok() ? undefined : await posted.text());
+      await approver.getByRole('heading', {name:'Decision recorded'}).waitFor({timeout:5000});
+      assert.equal(await approver.getByRole('status').innerText(),'QUEUED');
+      await page.reload();
+      assert.ok(await page.getByRole('heading', {name:/QUEUED/}).isVisible());
+      return;
+    }
+    assert.ok(await page.getByRole('heading',{name:/RESOLVED/}).isVisible());
     const audit = page.locator('details').filter({has: page.getByText('Audit history', {exact:true})});
     for (let i=0; i<10 && await page.evaluate(()=>document.activeElement?.textContent)!=='Audit history'; i++) {
       await page.keyboard.press('Tab');
@@ -33,6 +75,17 @@ async function main() {
     assert.ok(await page.getByRole('table', {name:'Recorded transitions'}).isVisible());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
     assert.ok(await audit.getByText('TARGET_COMMIT', {exact:true}).isVisible());
+    if (process.env.AEGIS_TEST_REACT) {
+      const filter = page.getByRole('searchbox', {name:'Filter audit history'});
+      await filter.focus();
+      await page.keyboard.type('TARGET_COMMIT');
+      const rows = audit.locator('tbody tr:visible');
+      assert.equal(await rows.count(), 1);
+      assert.match(await rows.first().innerText(), /TARGET_COMMIT/);
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Enter');
+      assert.ok(await rows.count() > 1);
+    }
     await page.goBack();
     assert.ok(await page.getByRole('heading',{name:'Incidents',exact:true}).isVisible());
   } finally { await browser.close(); }
