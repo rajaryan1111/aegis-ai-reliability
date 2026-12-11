@@ -16,3 +16,11 @@ The owner authorized implementation on 7 December 2026 after reviewing P0. Advan
 P1–P6 total 195–350 hours or roughly 16–30 weeks at 12 h/week, before scheduling delays. The supplied 14-week gates, 17-week slice, 16–24-week planning range and 9–15-month broad scope use different inclusions. None is measured velocity. Keep optional experiments off the critical path until P4 works. [Research corrections](../research/verification/ERRATA.md) · [Current milestone](../TRACKER.md)
 
 The [approved amendment for an external SciFact study and offline P4 engineering](P3_PUBLIC_BENCHMARK_AND_P4_AMENDMENT.md) permits offline P4 engineering before P3 acceptance. The original live and phase acceptance dependencies above remain active.
+
+The owner subsequently authorized an additional offline P5 exception: a read-only operator view of scoped synthetic incident evidence, decisions, independent simulated observer verdicts and audit history, including isolation and keyboard tests. Use a separate implementation branch with offline labeling. P5 acceptance, lifecycle promotion, P6/P7 product implementation, deployment and live adjudication retain their original dependencies.
+
+### Proposed further exception · awaiting owner decision
+
+Allow only offline P6 report validation against invented fixtures on a separate branch. Check that a report rejects missing arms, inconsistent denominators, duplicate cases, unbound artifact hashes and omitted failures. Mark every input and output as synthetic. Keep held-out cases, private grades, rankings and measured study artifacts outside this workstream. Stop if a test would require reading them or revising a frozen criterion. This permits testing the reporting code before real results are accessible, reducing pressure to revise checks after seeing outcomes.
+
+This proposal grants no study runs, scientific credit, distribution or promotion. Retain the P1–P5 acceptance dependencies for real P6 work and the reviewed P6 baseline for optional P7 comparisons.
