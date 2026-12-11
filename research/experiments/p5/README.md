@@ -18,9 +18,23 @@ Publish a copy of the P4 host journal from the trusted host account. Use the tri
 python -m research.experiments.p5.guest_view \
   --directory "$viewer_directory" --journal "$trial_directory/audit.jsonl" \
   --sha256 "$host_snapshot_sha256" --tenant "$tenant" --target "$target" --incident "$incident"
-python -m research.experiments.p5.operator --guest-trial "$viewer_directory"
+python -m research.experiments.p5.operator --guest-trial "$viewer_directory" \
+  --guest-checkpoint "$host_snapshot_sha256"
 ```
 
 Open the loopback address, sign in as `viewer` and select the incident. The latest recorded event and expandable audit history identify the host snapshot and its digest. Receipt, recovery, rollback and observed health fields appear when the journal contains them. The host records observer measurements. This view verifies file integrity and registered scope. Independent observation and trial acceptance require their P4 evidence.
 
+Keep the latest trusted digest separately from the export and supply it when restarting the viewer. A session accepts only extensions of its last verified history. The audit table supports keyboard filtering when the existing React bundle is built.
+
 Republish the same trial after a transition using the new trusted digest. Refresh the page to see the extended history. To revoke access, move `viewer.json` out of the viewer directory and stop the listener. Provision a new registration and new password for a subsequent session. The web service only reads the export.
+
+
+For the local Chrome verification, set `AEGIS_PLAYWRIGHT` and `AEGIS_TEST_CHROME` to the installed Playwright module and Chrome executable. Set `AEGIS_TEST_REACT=1` to include the built filter. Run against an explicitly checked snapshot. The comma-separated event names must be the complete expected sequence from that checkpoint.
+
+```sh
+AEGIS_TEST_GUEST_PUBLICATION="$viewer_directory" AEGIS_TEST_GUEST_SHA256="$host_snapshot_sha256" \
+  AEGIS_TEST_GUEST_EVENTS="$expected_event_sequence" \
+  python -m pytest -q tests/test_guest_operator.py::test_published_native_history_in_chrome
+```
+
+For a signed audit checkpoint, the auditor independently verifies the registered history and retains the exact journal bytes, their digest and detached OpenSSH signature outside the publisher. Use the signing namespace `aegis-native-audit-v1` and the principal `aegis-auditor` in the auditor's trusted public signer list. Add `--auditor-signers "$trusted_signers" --checkpoint-signature "$signature"` to the pinned guest viewer command. The viewer verifies the retained checkpoint before rendering. A later snapshot must extend those same bytes. Acceptance requires evidence of independent retention and verification for the actual trial.

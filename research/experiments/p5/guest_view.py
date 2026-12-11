@@ -7,6 +7,7 @@ import json
 import os
 import re
 import stat
+import subprocess
 import tempfile
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -143,9 +144,40 @@ def snapshot(directory, bound):
         raise ValueError("viewer registration changed")
     raw = read_file(directory / current["sha256"], CAP, private=True)
     rows = journal(raw, {k: current[k] for k in SCOPE}, current["sha256"])
+    if bound["sha256"] != current["sha256"]:
+        pin = digest(bound["sha256"])
+        prefix = read_file(directory / pin, CAP, private=True)
+        if hashlib.sha256(prefix).hexdigest() != pin or not raw.startswith(prefix):
+            raise ValueError("journal does not extend trusted checkpoint")
     if registration(directory) != current:
         raise ValueError("viewer registration changed")
     return current["sha256"], rows
+
+
+def verify_signed_checkpoint(directory, expected, signers, signature):
+    """Verify an auditor's detached signature of the exact retained native journal."""
+    scope = registration(directory)
+    raw = read_file(directory / digest(expected), CAP, private=True)
+    journal(raw, {k: scope[k] for k in SCOPE}, expected)
+    subprocess.run(
+        [
+            "/usr/bin/ssh-keygen",
+            "-Y",
+            "verify",
+            "-f",
+            str(signers),
+            "-I",
+            "aegis-auditor",
+            "-n",
+            "aegis-native-audit-v1",
+            "-s",
+            str(signature),
+        ],
+        input=raw,
+        stdout=subprocess.DEVNULL,
+        check=True,
+        timeout=5,
+    )
 
 
 def main():

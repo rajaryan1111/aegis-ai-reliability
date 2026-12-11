@@ -1,5 +1,7 @@
 # Execution tracker
 
+**12 December P5 evidence.** Chrome traversed the actual five-event journal ending in signed DISPATCH_INTENT. Publication SHA-256 was `b783eef1ec00339495a14b091fa6233e3ea3c0ed602771b83d6023f7111669c6`. The scoped viewer verifies a trusted starting checkpoint and rejects rollback during a session. The optional auditor-signature check verifies the exact saved journal bytes. The signed intent has no receipt. The P4 outcome, independent audit retention and final case-to-verdict walkthrough remain open. P5 remains at 50%.
+
 **Core MVP implementation is estimated at 67.9% across the implementation branches.** P3 passed its amended local MVP gate. P4 and P5 each have tested partial implementations. Independent human grading remains a research milestone. [Frozen AI study](docs/P3_AI_MVP.md) · [Reviewer packet](research/experiments/p3/GRADING_INSTRUCTIONS.md)
 
 **Current P4 checkpoint.** The standalone M3 capacity capture passed the repository admission validator. It contains 600 requests across 604.197 seconds, 121 host samples, 88,113,803,264 bytes minimum free disk, 578,748,416 bytes peak selected RSS and a 16 MiB decrease in swap. The enrolled recovery guest passed restart, scope, generation, role and signing-key checks against the verified restore. The fresh recoverable trial recorded 300 healthy checkout requests followed by 60 failures and zero guard errors. An unsigned generation-1 proposal was issued. Live acceptance still requires signed actions and observed outcomes. The milestone estimate remains 67.9%.

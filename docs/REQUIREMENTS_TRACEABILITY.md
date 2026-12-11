@@ -16,9 +16,9 @@ Status reflects the latest tested surface. See [native P1 evidence](LOCAL_FOUNDA
 | R10 | Policy and approval API | proposal, approval, outbox | P4 | T10 | Exact human grant | denial count, effect count | Specified, unimplemented |
 | R11 | Sandbox runner | dispatch, receipt | P4 | T11 | Least privilege | duplicate effects, latency | Specified, unimplemented |
 | R12 | Observer | health_window, verdict | P4 | T12 | Independent observer | false recovery, coverage | Specified, unimplemented |
-| R13 | Operator UI | incident detail, evidence, proposal | P5 | T13 | Inert rendering | task completion | Specified, unimplemented |
-| R14 | Audit/observability | audit_event, run_usage | P1/P5 | T14 | Audit isolation/redaction | gaps, billed tokens | P1 DB chain and rollback passed. External anchor and tracing pending |
-| R15 | Model registry | model_run, model_release | P5 | T15 | Artifact verification | reproducibility | Specified, unimplemented |
+| R13 | Operator UI | incident detail, evidence, proposal | P5 | T13 | Inert rendering | task completion | Scoped keyboard and Chrome tests cover the native signed intent and simulated outcomes. Native case-to-verdict walkthrough pending. |
+| R14 | Audit/observability | audit_event, run_usage | P1/P5 | T14 | Audit isolation/redaction | gaps, billed tokens | P1 DB chain and rollback passed. Native checkpoint pin, monotonic reads and detached audit signature tested. Independently retained native checkpoint and tracing acceptance open |
+| R15 | Model registry | model_run, model_release | P5 | T15 | Artifact verification | reproducibility | Digest rollback and fixed-case replay rehearsed against local MLflow. Live promotion and independent release review gated. |
 | R16 | Evaluation and release | evaluation report, replay bundle | P6 | T16 | Release gate | paired differences | Specified, unimplemented |
 | R17 | SRE profile | deployment manifest, restore log | P4/P6 | T17 | Sandbox and backups | RSS, disk, RTO | Specified, unimplemented |
 | R18 | Ingestion and egress broker | corpus policy, model request | P1/P3 | T18 | Data minimization | zero canary escapes | P1 schema, quarantine and canary passed. Local tool responses exclude unreviewed text and respect the 16 KiB wire cap. The offline graph passed a Python socket tripwire through CLI and child reads with tracing requested. T18 disposable passage purge, indexed-vector removal, scoped snapshot expiry and restore tombstones verified. Provider, encrypted backup and production retention pending |

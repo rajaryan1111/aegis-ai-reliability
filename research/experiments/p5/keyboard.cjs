@@ -30,8 +30,26 @@ async function main() {
       }
       assert.ok(await summary.evaluate(el => el===document.activeElement));
       await page.keyboard.press('Space');
-      assert.ok(await page.getByText('Grant digest', {exact:true}).count() === 0);
-      assert.ok(await page.locator('details').getByText('PROPOSED', {exact:true}).isVisible());
+      const events = JSON.parse(process.argv[4]);
+      const journal = page.getByRole('table', {name:'Journal transitions'});
+      assert.ok(await journal.isVisible());
+      const entries = journal.locator('tbody tr');
+      assert.deepEqual(await entries.locator('td:nth-child(2)').allTextContents(), events);
+      assert.equal(await page.getByRole('heading', {name:'Latest recorded event'}).locator('..').locator('p').first().innerText(), events.at(-1));
+      const sha = process.argv[5];
+      assert.ok(await page.getByText(sha, {exact:true}).isVisible());
+      assert.equal(await page.locator('form').count(), 0);
+      if (process.env.AEGIS_TEST_REACT) {
+        const filter = page.getByRole('searchbox', {name:'Filter audit history'});
+        await page.keyboard.press('Tab');
+        assert.ok(await filter.evaluate(el => el===document.activeElement));
+        const lastEvent = events.at(-1);
+        await page.keyboard.type(lastEvent);
+        assert.equal(await journal.locator('tbody tr:visible').count(), events.filter(e=>e===lastEvent).length);
+        await page.keyboard.press('Tab');
+        await page.keyboard.press('Enter');
+        assert.equal(await journal.locator('tbody tr:visible').count(), events.length);
+      }
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
       return;
     }

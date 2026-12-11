@@ -1,6 +1,7 @@
 """Synthetic contract tests for publishing a guest journal to a scoped viewer."""
 
 import hashlib
+import json
 from uuid import uuid4
 
 import pytest
@@ -18,8 +19,6 @@ from research.experiments.p5.operator import create_guest_app
 
 
 def append(raw, scope, event, data):
-    import json
-
     lines = raw.splitlines()
     previous = json.loads(lines[-1])["hash"] if lines else "0" * 64
     body = {
@@ -148,7 +147,7 @@ def test_rejects_foreign_entries_broken_chain_and_insecure_files(tmp_path):
         publish(directory, source, scope, hashlib.sha256(raw).hexdigest())
 
 
-def test_guest_trial_keyboard_with_installed_chrome(tmp_path, serve):
+def keyboard_walkthrough(directory, sha, events, serve):
     import os
     import secrets
     import subprocess
@@ -156,18 +155,47 @@ def test_guest_trial_keyboard_with_installed_chrome(tmp_path, serve):
 
     if not all(os.getenv(k) for k in ("AEGIS_PLAYWRIGHT", "AEGIS_TEST_CHROME")):
         pytest.skip("optional installed Chrome and Playwright profile")
-    _, directory, _, _, _ = setup_trial(tmp_path)
     password = secrets.token_urlsafe()
     script = (
         Path(__file__).resolve().parents[1] / "research/experiments/p5/keyboard.cjs"
     )
-    with serve(lambda _: create_guest_app(directory, password)) as origin:
+    with serve(
+        lambda _: create_guest_app(directory, password, checkpoint=sha)
+    ) as origin:
         subprocess.run(
-            ["node", str(script), origin, "guest"],
+            ["node", str(script), origin, "guest", json.dumps(events), sha],
             env={**os.environ, "AEGIS_TEST_VIEW_PASSWORD": password},
             check=True,
             timeout=45,
         )
+
+
+def test_guest_trial_keyboard_with_installed_chrome(tmp_path, serve):
+    scope, directory, _, raw, register = setup_trial(tmp_path)
+    proposal = json.loads(raw)["data"]["grant"]["proposal"]
+    raw = append(
+        raw, scope, "DISPATCH_INTENT", {"proposal": proposal, "digest": "0" * 64}
+    )
+    register(raw)
+    keyboard_walkthrough(
+        directory,
+        hashlib.sha256(raw).hexdigest(),
+        ["PROPOSED", "DISPATCH_INTENT"],
+        serve,
+    )
+
+
+def test_published_native_history_in_chrome(serve):
+    """Opt-in read-only verification of an explicitly identified local publication."""
+    import os
+    from pathlib import Path
+
+    path = os.environ.get("AEGIS_TEST_GUEST_PUBLICATION")
+    if not path:
+        pytest.skip("requires a published native trial and trusted checkpoint")
+    sha = os.environ["AEGIS_TEST_GUEST_SHA256"]
+    events = os.environ["AEGIS_TEST_GUEST_EVENTS"].split(",")
+    keyboard_walkthrough(Path(path), sha, events, serve)
 
 
 def test_operator_reads_native_guest_journal(tmp_path):
@@ -175,7 +203,7 @@ def test_operator_reads_native_guest_journal(tmp_path):
 
     scope = {k: str(uuid4()) for k in SCOPE}
     writer = Journal(tmp_path, scope)
-    writer.add("DISPATCH_INTENT", proposal=str(uuid4()), digest="0" * 64)
+    writer.add("DECLINED", proposal=str(uuid4()))
     digest = hashlib.sha256(writer.path.read_bytes()).hexdigest()
     directory = tmp_path / "publications"
     publish(directory, writer.path, scope, digest)
@@ -186,5 +214,77 @@ def test_operator_reads_native_guest_journal(tmp_path):
             f"/targets/{scope['target']}", auth=("viewer", "private-test")
         )
         assert response.status_code == 200
-        assert "DISPATCH_INTENT" in response.text
+        assert "DECLINED" in response.text
         assert "RESOLVED" not in response.text
+
+
+def test_registration_revoked_during_render(tmp_path, monkeypatch):
+    from research.experiments.p5 import operator
+
+    scope, directory, _, _, _ = setup_trial(tmp_path)
+    render = operator.guest_detail
+
+    def revoke(*args):
+        response = render(*args)
+        (directory / HEAD).unlink()
+        return response
+
+    monkeypatch.setattr(operator, "guest_detail", revoke)
+    with TestClient(
+        create_guest_app(directory, "test-session"), base_url="http://localhost"
+    ) as client:
+        response = client.get(
+            f"/targets/{scope['target']}", auth=("viewer", "test-session")
+        )
+        assert response.status_code == 404
+        assert scope["incident"] not in response.text
+
+
+def test_genuine_older_registration_cannot_replace_observed_history(tmp_path):
+    scope, directory, _, raw, register = setup_trial(tmp_path)
+    old = (directory / HEAD).read_bytes()
+    old_hash = hashlib.sha256(raw).hexdigest()
+    more = append(raw, scope, "DISPATCH_INTENT", {"proposal": str(uuid4())})
+    register(more)
+    current = hashlib.sha256(more).hexdigest()
+    path = f"/targets/{scope['target']}"
+    auth = ("viewer", "session")
+    with TestClient(
+        create_guest_app(directory, "session", checkpoint=old_hash),
+        base_url="http://localhost",
+    ) as client:
+        assert current in client.get(path, auth=auth).text
+        (directory / HEAD).write_bytes(old)
+        assert client.get(path, auth=auth).status_code == 404
+    with pytest.raises(ValueError, match="trusted checkpoint"):
+        create_guest_app(directory, "session", checkpoint=current)
+
+
+def test_auditor_signature_is_specific_to_one_snapshot(tmp_path):
+    import subprocess
+
+    from research.experiments.p5.guest_view import verify_signed_checkpoint
+
+    scope, directory, _, raw, register = setup_trial(tmp_path)
+    key = tmp_path / "test-auditor"
+    subprocess.run(
+        ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True
+    )
+    signers = tmp_path / "public-signers"
+    signers.write_text("aegis-auditor " + key.with_suffix(".pub").read_text())
+    signature = tmp_path / "checkpoint.sig"
+    signature.write_bytes(
+        subprocess.check_output(
+            ["ssh-keygen", "-Y", "sign", "-f", str(key), "-n", "aegis-native-audit-v1"],
+            input=raw,
+        )
+    )
+    verify_signed_checkpoint(
+        directory, hashlib.sha256(raw).hexdigest(), signers, signature
+    )
+    newer = append(raw, scope, "DECLINED", {"proposal": str(uuid4())})
+    register(newer)
+    with pytest.raises(subprocess.CalledProcessError):
+        verify_signed_checkpoint(
+            directory, hashlib.sha256(newer).hexdigest(), signers, signature
+        )

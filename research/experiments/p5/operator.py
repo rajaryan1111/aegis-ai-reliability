@@ -9,6 +9,7 @@ from getpass import getpass
 from html import escape
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Lock
 from typing import Annotated
 from uuid import UUID
 
@@ -221,8 +222,7 @@ def protected_app(password, principal, integrity=None):
     return app, authenticated, denied
 
 
-def create_app(dsn, password):
-    dsn = local_socket_dsn(dsn)
+def viewer_app(password):
     asset = Path(__file__).with_name("ui") / "dist" / "explorer.js"
     bundle = asset.read_bytes() if asset.is_file() else None
     integrity = (
@@ -239,6 +239,13 @@ def create_app(dsn, password):
         if not bundle:
             return PlainTextResponse("Unavailable", 404)
         return Response(bundle, media_type="application/javascript")
+
+    return app, authenticated, denied, integrity
+
+
+def create_app(dsn, password):
+    dsn = local_socket_dsn(dsn)
+    app, authenticated, denied, integrity = viewer_app(password)
 
     @app.get("/")
     def index(ok: Annotated[bool, Depends(authenticated)]):
@@ -272,9 +279,10 @@ def create_app(dsn, password):
     return app
 
 
-def guest_detail(scope, sha, rows):
+def guest_detail(scope, sha, rows, integrity=None):
     """Project only the display fields. Grants and signatures stay off the HTTP surface."""
     history = []
+    transitions = []
     for row in rows:
         data = row["data"]
         receipt = data.get("receipt", {})
@@ -287,6 +295,9 @@ def guest_detail(scope, sha, rows):
             "Parent proposal": action.get("parent"),
             "Generation": action.get("generation"),
             "Grant digest": data.get("digest", action.get("digest")),
+            "Prior setting": action.get("prior", action.get("current")),
+            "Requested setting": action.get("desired"),
+            "Receipt time (Unix seconds)": action.get("applied_at"),
             "Applied setting": receipt.get("applied")
             if isinstance(receipt, dict)
             else None,
@@ -326,25 +337,52 @@ def guest_detail(scope, sha, rows):
                         )
                         + "</dd>"
                     )
+        transitions.append({**row, "proposal": values["Proposal"]})
         history.append(
             f"<li><strong>{text(row['event'])}</strong><dl>{fields}</dl></li>"
         )
-    recorded = datetime.fromtimestamp(rows[-1]["at_ns"] // 10**9, tz=UTC)
+    latest = rows[-1]
+    interpretation = {
+        "DISPATCH_INTENT": "Dispatch was requested. The outcome awaits a verified target receipt.",
+        "RECEIPT": "The target recorded the action. Recovery awaits an independent health verdict.",
+        "HEALTH_WINDOW": "The observer recorded a health window. The final verdict is pending.",
+    }.get(latest["event"])
+    status = f"<p>{interpretation}</p>" if interpretation else ""
+    recorded = datetime.fromtimestamp(latest["at_ns"] // 10**9, tz=UTC)
+    index = table(
+        "Journal transitions",
+        [
+            ("seq", "Position"),
+            ("event", "Event"),
+            ("proposal", "Proposal"),
+            ("hash", "Entry SHA-256"),
+        ],
+        transitions,
+    )
+    script = (
+        f'<script defer src="/assets/explorer.js" integrity="{integrity}"></script>'
+        if integrity
+        else ""
+    )
     return page(
         "Guest trial",
         f'<a href="/">Incidents</a><h1>Guest trial</h1><p>Incident {text(scope["incident"])} · Target {text(scope["target"])} · Tenant {text(scope["tenant"])}</p>'
-        f"<section><h2>Latest recorded event</h2><p>{text(rows[-1]['event'])}</p>"
+        f"<section><h2>Latest recorded event</h2><p>{text(latest['event'])}</p>{status}"
         f"<p>Host snapshot recorded {text(recorded.isoformat(timespec='seconds'))}. Refresh after the owner publishes new evidence.</p></section>"
-        f"<details><summary>Audit history and observer measurements</summary><p>Event names and verdicts come from the host journal. Observer measurements are recorded by the host.</p><ol>{''.join(history)}</ol><p>Snapshot SHA-256 <code>{text(sha)}</code></p></details>",
+        f"<details><summary>Audit history and observer measurements</summary><p>Event names and verdicts come from the host journal. Observer measurements are recorded by the host.</p>{index}<h3>Event details</h3><ol>{''.join(history)}</ol><p>Snapshot SHA-256 <code>{text(sha)}</code></p></details>{script}",
         mode="Guest trial snapshot",
     )
 
 
-def create_guest_app(directory, password):
+def create_guest_app(directory, password, *, checkpoint=None):
     from research.experiments.p5.guest_view import registration, snapshot
 
     bound = registration(directory)
-    app, authenticated, denied = protected_app(password, "viewer")
+    if checkpoint is not None:
+        bound["sha256"] = checkpoint
+    bound["sha256"], _ = snapshot(directory, bound)
+    read_lock = Lock()
+    app, authenticated, denied, integrity = viewer_app(password)
 
     def render(ok, target=None):
         if not ok:
@@ -352,16 +390,22 @@ def create_guest_app(directory, password):
         if target is not None and str(target) != bound["target"]:
             return PlainTextResponse("Unavailable", 404)
         try:
-            sha, rows = snapshot(directory, bound)
+            with read_lock:
+                sha, rows = snapshot(directory, bound)
+                if target is not None:
+                    response = guest_detail(bound, sha, rows, integrity)
+                else:
+                    response = page(
+                        "Incidents",
+                        f'<h1>Incidents</h1><ul><li><a href="/targets/{text(bound["target"])}">Guest incident {text(bound["incident"])}</a></li></ul>',
+                        mode="Guest trial snapshot",
+                    )
+                if registration(directory) != {**bound, "sha256": sha}:
+                    raise ValueError("registration changed during rendering")
+                bound["sha256"] = sha
+                return response
         except (OSError, ValueError, TypeError, KeyError, RecursionError):
             return PlainTextResponse("Unavailable", 404)
-        if target is not None:
-            return guest_detail(bound, sha, rows)
-        return page(
-            "Incidents",
-            f'<h1>Incidents</h1><ul><li><a href="/targets/{text(bound["target"])}">Guest incident {text(bound["incident"])}</a></li></ul>',
-            mode="Guest trial snapshot",
-        )
 
     @app.get("/")
     def index(ok: Annotated[bool, Depends(authenticated)]):
@@ -381,14 +425,44 @@ def main():
     parser.add_argument(
         "--guest-trial", type=Path, help="read an owner-registered P4 trial snapshot"
     )
+    parser.add_argument(
+        "--guest-checkpoint",
+        help="latest trusted journal SHA-256 retained outside the viewer",
+    )
+    parser.add_argument(
+        "--auditor-signers", type=Path, help="auditor-managed public signer list"
+    )
+    parser.add_argument(
+        "--checkpoint-signature",
+        type=Path,
+        help="detached auditor signature of the checkpoint bytes",
+    )
     args = parser.parse_args()
+    if bool(args.auditor_signers) != bool(args.checkpoint_signature) or (
+        args.auditor_signers and not args.guest_trial
+    ):
+        parser.error("supply both auditor files with a guest trial")
+
+    if bool(args.guest_trial) != bool(args.guest_checkpoint):
+        parser.error("--guest-trial and --guest-checkpoint must be supplied together")
     if args.guest_trial and (args.unresolved or args.browser_review):
         parser.error("guest trial viewing requires its own session")
     password = getpass("Choose a password for this temporary viewer session: ")
     if not password or not password.isascii() or not password.isprintable():
         raise ValueError("use a nonempty printable ASCII password")
     if args.guest_trial:
-        app = create_guest_app(args.guest_trial, password)
+        if args.auditor_signers:
+            from research.experiments.p5.guest_view import verify_signed_checkpoint
+
+            verify_signed_checkpoint(
+                args.guest_trial,
+                args.guest_checkpoint,
+                args.auditor_signers,
+                args.checkpoint_signature,
+            )
+        app = create_guest_app(
+            args.guest_trial, password, checkpoint=args.guest_checkpoint
+        )
         print("Open http://127.0.0.1:8765 using viewer and your session password.")
         uvicorn.run(
             app, host="127.0.0.1", port=8765, access_log=False, proxy_headers=False

@@ -1,5 +1,11 @@
 # Research worklog
 
+## 12 December · authenticated native journal inspection
+
+**12 December P5 evidence.** Chrome traversed the actual five-event journal ending in signed DISPATCH_INTENT. Publication SHA-256 was `b783eef1ec00339495a14b091fa6233e3ea3c0ed602771b83d6023f7111669c6`. The scoped viewer verifies a trusted starting checkpoint and rejects rollback during a session. The optional auditor-signature check verifies the exact saved journal bytes. The signed intent has no receipt. The P4 outcome, independent audit retention and final case-to-verdict walkthrough remain open. P5 remains at 50%.
+
+The operator, browser and offline lifecycle selection passed 21 checks with three optional MLflow SDK cases skipped in the base environment. The actual signed-intent walkthrough checked keyboard navigation, mobile layout, scope and digest binding. A generated test auditor key verified a synthetic checkpoint and rejected substitution of a later snapshot. The latest native trial still needs an independently retained auditor checkpoint for final T14 acceptance.
+
 ## 11 December · standalone capacity admission
 
 With Codex closed, the owner ran the existing Apple Container 1.7.1 qualification launcher. The admission validator subsequently accepted the private `terminal-73KxAli0/capture` files and verified the image, guest command, confinement, reserve, timing and swap criteria. Independent recomputation matched the reported 600 requests, 604.197 seconds, 121 samples, 88,113,803,264 bytes minimum free disk, 578,748,416 bytes peak selected-process RSS and −16,777,216 bytes swap delta. The observations SHA-256 is `2f7ab2ecc4503100b1ec991e919b202cc644b6f36ad39a9fe694c12d38dbea30`.
