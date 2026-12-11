@@ -268,3 +268,28 @@ def test_withdrawn_passage_is_unavailable_at_release(
     monkeypatch.setattr(read_tools, "encode_result", withdraw_after_encoding)
     with pytest.raises(ValueError, match="passages_changed"):
         read_tools.resolve(worker, incident, request, tmp_path)
+
+
+def test_empty_study_queries_abstain_despite_real_bm25_hits(db_roles, tmp_path):
+    import csv
+
+    from aegis.lab import register_runbooks
+    from aegis.read_tools import resolve
+
+    incident = seed_incident(db_roles, "a", tmp_path)
+    with psycopg.connect(db_roles["admin"]) as db:
+        assert register_runbooks(db, "a")
+    reader = FoundationStore(db_roles["a_worker"])
+    with (ROOT / "research/experiments/p3/retrieval_grading.csv").open(
+        newline=""
+    ) as data:
+        queries = {row["query_id"]: row["query"] for row in csv.DictReader(data)}
+    for qid in ("Q07", "Q08"):
+        request = wire(tool="find_passages", query=queries[qid], limit=5)
+        result = json.loads(resolve(reader, incident, request, tmp_path))
+        assert result["items"]
+        assert result["provenance"]["answer"] == {
+            "decision": "abstained",
+            "reason": "retrieval_only",
+        }
+        assert all("body" not in item for item in result["items"])

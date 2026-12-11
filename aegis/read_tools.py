@@ -259,6 +259,9 @@ def resolve(store: FoundationStore, incident_id: UUID, raw: bytes, root: Path) -
         ref = request.evidence_ref if isinstance(request, EvidenceRead) else None
         eligible = scoped_reviewed_passages(store, incident_id, ref)
         items, truncated = _documents(eligible, request)
+        if isinstance(request, PassageSearch):
+            # Passage ranking supplies references, never verification of an answer.
+            provenance["answer"] = {"decision": "abstained", "reason": "retrieval_only"}
         provenance["reviewed_corpus_sha256"] = CORPUS_SHA256
     result = encode_result(
         incident_id, cut.isoformat(), provenance, items, truncated=truncated

@@ -1,6 +1,6 @@
 # Continuation prompt for a new Codex chat
 
-**Latest handoff, 11 December 2026.** The amended [AI study](P3_AI_MVP.md) is complete and reproducible at f1216db. Do not repeat grading. PR #4 awaits the security disposition on four unpatched advisories in the optional graph dependency. The Mac ran 600 requests in an isolated VM. A repeat stopped when free space crossed the 10 GiB reserve. Services were stopped. Resume live qualification only after sufficient disk is available. Real recovery and compensation still require exact grants. PR #6 contains browser and MLflow acceptance preparation. Skip P6 and P7. Consult the [current tracker](../TRACKER.md) for the approved scope.
+**Latest handoff, 11 December 2026.** The owner accepted the AI-assisted MVP methodology and restricted LangGraph to isolated testing. Preserve the frozen 48-pair artifact at f1216db. The main worker uses explicit transitions and reports retrieval-only abstention for unsupported answers. Follow the [tracker](../TRACKER.md) for the current gate and stack. P4 must independently qualify the guest and obtain distinct, signed recovery and rollback grants. P5 live acceptance depends on P4.
 
 **Earlier handoff, 10 December 2026.** Use the [current tracker](../TRACKER.md) for the three stacked branches and their scoped approvals. Check for a local installation receipt before returning to host work. Keep service startup and guest downloads gated. P1 and P2 have merged. Earlier branch states below are historical.
 
