@@ -1,5 +1,11 @@
 # Research worklog
 
+## 11 December · automated MVP evaluation and retention
+
+The preregistered AI comparison at f1216db reproduced the same report twice. The original human receipt path was unused. The 137-case native application, model, graph, dense and retention run passed. Ruff and Pyright passed. The local socket-only retention drill exercised 30-day synthetic passage expiry, pgvector removal, a 14-day logical snapshot policy and restore tombstones. Full deployment retention and encrypted backups require separate evidence.
+
+The locked base profile excluding the graph extra passed OSV. The full lock returned four known orjson 3.13.0 advisories, PYSEC-2026-4403 through 4406, with no listed fixed release. The graph extra pulls it through langgraph-sdk and langsmith. In a separate offline reachability check, all 13 graph tests passed with both orjson serialization functions blocked and zero observed calls. This is bounded test coverage. The issue remains open for an owner security decision or an upstream fix.
+
 ## 10 December 2026 · cross-branch checkpoint
 
 The P4 implementation at `31ba211` passed 20 native loop tests covering the consent and receipt checks, independent observation within the simulation, recovery and restored audit integrity. Two host tests and a one-reading smoke check cover sampler plumbing. The verified Apple container installer needs local administrator authentication. Guest sizing, confinement, measured recovery and the ten-minute host trial remain open.

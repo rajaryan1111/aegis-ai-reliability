@@ -159,3 +159,31 @@ def test_pgvector_matches_evaluator_dense_and_fused_orders(
         assert [row["content_sha256"] for row in hits] == report["arms"]["fusion"][
             "queries"
         ][qid]
+
+
+def test_t18_revocation_removes_indexed_copy_and_backup(db_roles, tmp_path):
+    from test_retention import START, seed_canary
+
+    from aegis.retention import maintain_passages
+
+    reader, incident, scope, key = seed_canary(db_roles, tmp_path)
+    query = vector_literal([1.0] + [0.0] * 383)
+    with psycopg.connect(db_roles["admin"]) as db:
+        enable_dense(db)
+        db.execute(
+            """INSERT INTO aegis.passage_vector
+            SELECT tenant_id,passage_id,encode(sha256(convert_to(body,'UTF8')),'hex'),
+            '53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db',
+            %s::aegis_vector.vector(384) FROM aegis.passage""",
+            (query,),
+        )
+        snapshot = maintain_passages(db, scope, START, backup=True)
+        assert snapshot is not None
+    assert reader.nearest_passages(incident, query) == [key]
+    with psycopg.connect(db_roles["admin"]) as db:
+        db.execute("UPDATE aegis.passage SET revoked_at=%s", (START,))
+        maintain_passages(db, scope, START, restore=snapshot)
+        assert not db.execute("SELECT FROM aegis.passage_vector").fetchall()
+        assert not db.execute("SELECT FROM aegis.passage_backup").fetchall()
+    assert reader.nearest_passages(incident, query) == []
+    assert reader.passages(incident) == []
