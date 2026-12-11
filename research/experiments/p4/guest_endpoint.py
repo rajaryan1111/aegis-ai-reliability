@@ -196,6 +196,18 @@ if __name__ == "__main__":
         sys.stdout.buffer.write(snapshot())
     elif len(args) == 2 and args[0] == "restore-copy":
         restore_copy(args[1])
+    elif args == ["observer-init"] and os.getuid() == OBSERVER_UID:
+        import observer_attestation
+
+        print(observer_attestation.initialize())
+    elif args == ["verdict"] and os.getuid() == OBSERVER_UID:
+        import observer_attestation
+
+        packet = sys.stdin.buffer.read(8193)
+        if len(packet) > 8192:
+            raise ValueError("oversized verdict request")
+        grant, recovery = json.loads(packet)
+        print(json.dumps(observer_attestation.verdict(grant, recovery)))
     elif args == ["forward"]:
         forward()
     elif len(args) == 4 and args[0] == "init":
@@ -213,8 +225,14 @@ if __name__ == "__main__":
             workload.serve_forever()
     elif args[:1] == ["windows"] and len(args) == 2 and os.getuid() == OBSERVER_UID:
         import health_probe
+        import observer_attestation
 
         for result in health_probe.windows(int(args[1])):
-            print(json.dumps(result, separators=(",", ":")), flush=True)
+            print(
+                json.dumps(
+                    observer_attestation.record_window(result), separators=(",", ":")
+                ),
+                flush=True,
+            )
     else:
         raise SystemExit("unknown fixed operation")

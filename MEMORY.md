@@ -1,5 +1,7 @@
 # Continuation snapshot
 
+**12 December.** Resume the new recoverable trial in `~/AEGIS-private/host-qualification/recovery-attested-dec12`. Check the committed PostgreSQL journal, target receipt and operator review before any action. Owner launcher: `Review AEGIS attested recovery.command` beside the trial. The previous signed trial is stopped, locked and proved unapplied. Its private forensic report starts with `forensic-164e803a`. Reuse the successful standalone capacity capture. Preserve each trial's scope and evidence.
+
 **11 December 2026.** The owner amended MVP grading. The private AI report is frozen at analysis revision f1216db. Preserve both it and the original blank human study. Runtime 1.7.1 is installed. The owner accepted the isolated graph security disposition and automated MVP methodology. The production worker uses deterministic transitions. See the [tracker](TRACKER.md) for gate evidence and the live trial.
 
 **10 December 2026.** Read the first section of [TRACKER](TRACKER.md) before resuming. The implementation stack is #4 → #5 → #6, with approved offline exceptions for P4 and the P5 synthetic read-only viewer. Preserve the private evaluation revision. Next check for an Apple installer receipt and verify the CLI locally if present. Guest downloads, service startup, security changes and live trials require separate authorization. The independent human grading gate remains pending.

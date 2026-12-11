@@ -73,6 +73,9 @@ class Fixture:
             sleep=self.clock.sleep,
         )
 
+    def verdict(self, data, windows, verdict, reason):
+        return {"fixture": True, "verdict": verdict, "reason": reason}
+
     def dispatch(self, raw, signature):
         self.dispatches += 1
         receipt = target_store.apply(raw, signature)
@@ -82,7 +85,7 @@ class Fixture:
 
 
 @pytest.fixture
-def rig(tmp_path, monkeypatch):
+def rig(tmp_path, monkeypatch, db_roles):
     clock = Clock()
     guest = Fixture(tmp_path, clock)
     monkeypatch.setattr(live, "time", clock)
@@ -114,6 +117,7 @@ def rig(tmp_path, monkeypatch):
         )
 
     monkeypatch.setattr(live, "owner_signature", test_signature)
+    live.live_outbox.provision(tmp_path, guest.scope, db_roles["admin"])
     return SimpleNamespace(
         guest=guest, journal=live.Journal(tmp_path, guest.scope), clock=clock, key=key
     )
@@ -157,8 +161,8 @@ def test_commit_before_lost_ack_reconciles_without_dispatch(rig):
     g, j = rig.guest, rig.journal
     data = live.propose(g, j)
     g.lose_ack = True
-    with pytest.raises(TimeoutError, match="lost test ACK"):
-        live.approve(g, j, data, rig.key)
+    receipt = live.approve(g, j, data, rig.key)
+    assert receipt == g.observe(data["grant"]["proposal"])
     assert len(j.events("RECEIPT")) == 1
     assert live.observe_outcome(g, j, data) == "RESOLVED"
     assert g.dispatches == 1
@@ -283,3 +287,85 @@ def test_missing_raw_baseline_blocks_dispatch(rig):
     with pytest.raises(FileNotFoundError):
         live.approve(g, j, data, rig.key)
     assert not j.events("DISPATCH_INTENT") and not g.dispatches
+
+
+def test_committed_intent_recovers_projection_without_sending(rig, monkeypatch):
+    g, j = rig.guest, rig.journal
+    data = live.propose(g, j)
+    prior = j.path.read_bytes()
+    proposal = data["grant"]["proposal"]
+    with monkeypatch.context() as patch:
+
+        def interrupted(*_):
+            raise OSError("simulated lost control commit acknowledgement")
+
+        patch.setattr(live.live_outbox, "project", interrupted)
+        with pytest.raises(OSError, match="acknowledgement"):
+            live.approve(g, j, data, rig.key)
+    assert j.path.read_bytes() == prior
+    restored = live.Journal(g.directory, g.scope)
+    assert (
+        len(restored.events("APPROVED")) == len(restored.events("DISPATCH_INTENT")) == 1
+    )
+    assert restored.control.packet(proposal)[0] == canonical(data["grant"])
+    assert restored.path.read_bytes().startswith(prior)
+    assert g.observe(proposal) is None and g.dispatches == 0
+    with pytest.raises(ValueError, match="previously reviewed"):
+        live.approve(g, restored, data, rig.key)
+    with pytest.raises(ValueError, match="pending dispatch"):
+        live.propose(g, restored)
+
+
+def test_queue_failure_rolls_back_both_audit_rows(rig, db_roles):
+    import psycopg
+    from psycopg import sql
+
+    g, j = rig.guest, rig.journal
+    data = live.propose(g, j)
+    before = j.path.read_bytes()
+    # A write outage on only the queue leaves the two audit inserts in the
+    # same failed transaction. No approved state may escape that transaction.
+    with psycopg.connect(db_roles["admin"]) as admin:
+        admin.execute(
+            sql.SQL("REVOKE INSERT ON {} FROM {}").format(
+                j.control.outbox, sql.Identifier(live.live_outbox.names(g.scope)[1])
+            )
+        )
+    with pytest.raises(psycopg.errors.InsufficientPrivilege):
+        live.approve(g, j, data, rig.key)
+    restored = live.Journal(g.directory, g.scope)
+    assert restored.rows == j.rows and j.path.read_bytes() == before
+    assert not restored.events("APPROVED") and not restored.events("DISPATCH_INTENT")
+    assert g.dispatches == 0
+
+
+def test_policy_cannot_rewrite_audit_or_reuse_queue_nonce(rig):
+    import psycopg
+    from psycopg import sql
+
+    g, j = rig.guest, rig.journal
+    data = live.propose(g, j)
+    live.approve(g, j, data, rig.key)
+    c = j.control
+    with (
+        pytest.raises(psycopg.errors.InsufficientPrivilege),
+        psycopg.connect(c.dsn) as db,
+    ):
+        db.execute(sql.SQL("DELETE FROM {}").format(c.audit))
+    with pytest.raises(psycopg.errors.UniqueViolation), psycopg.connect(c.dsn) as db:
+        db.execute(
+            sql.SQL("INSERT INTO {} SELECT * FROM {}").format(c.outbox, c.outbox)
+        )
+    assert len(j.events("DISPATCH_INTENT")) == 1 and g.dispatches == 1
+
+
+def test_historical_trial_cannot_create_new_approval_without_control(rig):
+    g, j = rig.guest, rig.journal
+    data = live.propose(g, j)
+    (g.directory / live.live_outbox.CONFIG).unlink()
+    historical = live.Journal(g.directory, g.scope)
+    with pytest.raises(PermissionError, match="policy registration"):
+        live.propose(g, historical)
+    with pytest.raises(PermissionError, match="policy registration"):
+        live.approve(g, historical, data, rig.key)
+    assert not historical.events("APPROVED") and g.dispatches == 0

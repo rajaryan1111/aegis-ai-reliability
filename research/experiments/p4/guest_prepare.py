@@ -42,6 +42,7 @@ SOURCES = (
     "health_service.py",
     "health_probe.py",
     "guest_endpoint.py",
+    "observer_attestation.py",
 )
 
 
@@ -174,6 +175,25 @@ def check_guest(guest):
     expected = guest.observe()
     if expected != {**scope, "generation": 1, "fault": 1}:
         raise ValueError("unexpected initial state")
+    # An unsigned packet is also rejected by a broken verifier. Exercise OpenSSH
+    # under the actual target identity, including its read-only signer policy.
+    if (
+        output(
+            "exec",
+            "--user",
+            TARGET,
+            guest.name,
+            "/usr/bin/ssh-keygen",
+            "-Y",
+            "match-principals",
+            "-I",
+            "aegis-approver",
+            "-f",
+            "/etc/aegis-target/allowed_signers",
+        ).strip()
+        != b"aegis-approver"
+    ):
+        raise ValueError("target signer policy unavailable")
     roles = []
     key_digest = hashlib.sha256(
         ("aegis-approver " + guest.config["approver_public_key"] + "\n").encode()
@@ -270,6 +290,38 @@ def provision(directory, key_file, package, scenario):
             APK_FILE,
         )
         output("exec", build, "/bin/rm", APK_FILE)
+        # OpenSSH resolves its real UID even for detached public-key verification.
+        # Keep the same numeric credentials, with no login, password or home.
+        uid, gid = TARGET.split(":")
+        output("exec", build, "/usr/sbin/addgroup", "-g", gid, "aegis-state")
+        output(
+            "exec",
+            build,
+            "/usr/sbin/adduser",
+            "-D",
+            "-H",
+            "-u",
+            uid,
+            "-G",
+            "aegis-state",
+            "-s",
+            "/sbin/nologin",
+            "aegis-target",
+        )
+        output(
+            "exec",
+            build,
+            "/usr/sbin/adduser",
+            "-D",
+            "-H",
+            "-u",
+            OBSERVER.split(":")[0],
+            "-G",
+            "aegis-state",
+            "-s",
+            "/sbin/nologin",
+            "aegis-observer",
+        )
         output("stop", build)
         output("commit", build, tag)
     finally:
@@ -328,6 +380,16 @@ def provision(directory, key_file, package, scenario):
         k: v for k, v in evidence.items() if k != "stopped_restore"
     }:
         raise ValueError("restarted state or authority mismatch")
+    registration["observer_public_key"] = (
+        output("exec", "--user", OBSERVER, target, *PYTHON, APP, "observer-init")
+        .decode("ascii")
+        .strip()
+    )
+    if not re.fullmatch(
+        r"ssh-ed25519 [A-Za-z0-9+/]{68} observer", registration["observer_public_key"]
+    ):
+        raise ValueError("invalid observer public identity")
+    registration_path.write_text(json.dumps(registration, indent=2))
     output("exec", "-d", "--user", OBSERVER, target, *PYTHON, APP, "health", scenario)
     evidence["restarted"] = True
     (directory / "guest-verification.json").write_text(json.dumps(evidence, indent=2))

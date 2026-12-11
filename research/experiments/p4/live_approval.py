@@ -12,6 +12,7 @@ import time
 from pathlib import Path
 from uuid import UUID, uuid4
 
+from research.experiments.p4 import live_outbox
 from research.experiments.p4.live_admission import (
     SCOPE,
     admitted,
@@ -48,44 +49,73 @@ class Journal:
         self.path = directory / "audit.jsonl"
         self.scope = {k: scope[k] for k in SCOPE}
         self.rows = []
+        self.control = (
+            live_outbox.Control(directory, self.scope)
+            if (directory / live_outbox.CONFIG).exists()
+            else None
+        )
+        saved = private_read(self.path) if self.path.exists() else b""
+        lines = self.control.rows() if self.control else saved.splitlines(keepends=True)
+        raw = b"".join(lines)
+        if not raw.startswith(saved) or (saved and not saved.endswith(b"\n")):
+            raise ValueError("audit integrity failure: projection diverged")
         previous = ZERO
-        if self.path.exists():
-            for seq, line in enumerate(
-                private_read(self.path).splitlines(keepends=True), 1
+        for seq, line in enumerate(lines, 1):
+            row = json.loads(line)
+            body = {k: v for k, v in row.items() if k != "hash"}
+            if (
+                line != canonical(row) + b"\n"
+                or row["seq"] != seq
+                or row["previous"] != previous
+                or any(row[k] != v for k, v in self.scope.items())
+                or digest(canonical(body)) != row["hash"]
             ):
-                row = json.loads(line)
-                body = {k: v for k, v in row.items() if k != "hash"}
-                if (
-                    line != canonical(row) + b"\n"
-                    or row["seq"] != seq
-                    or row["previous"] != previous
-                    or any(row[k] != v for k, v in self.scope.items())
-                    or digest(canonical(body)) != row["hash"]
-                ):
-                    raise ValueError("audit integrity failure")
-                for window in row["data"].get("windows", []):
-                    check_window_evidence(directory, window)
-                if "window" in row["data"]:
-                    check_window_evidence(directory, row["data"]["window"])
-                previous = row["hash"]
-                self.rows.append(row)
+                raise ValueError("audit integrity failure")
+            for window in row["data"].get("windows", []):
+                check_window_evidence(directory, window)
+            if "window" in row["data"]:
+                check_window_evidence(directory, row["data"]["window"])
+            previous = row["hash"]
+            self.rows.append(row)
+        if raw != saved:
+            # Recover only a verified prefix from committed DB rows. Never send.
+            live_outbox.project(self.path, raw)
+
+    def append(self, entries, packet=None):
+        previous = self.rows[-1]["hash"] if self.rows else ZERO
+        rows = []
+        for seq, (event, data) in enumerate(entries, len(self.rows) + 1):
+            body = dict(
+                **self.scope,
+                seq=seq,
+                previous=previous,
+                at_ns=time.time_ns(),
+                event=event,
+                data=data,
+            )
+            previous = digest(canonical(body))
+            rows.append(dict(**body, hash=previous))
+        if self.control:
+            self.control.append(rows, packet)
+            live_outbox.project(
+                self.path, b"".join(canonical(r) + b"\n" for r in (*self.rows, *rows))
+            )
+        else:
+            if packet or any(
+                r["event"] in {"APPROVED", "DISPATCH_INTENT"} for r in rows
+            ):
+                raise PermissionError("transactional policy registration required")
+            # Historical trials keep their original evidence format for reconciliation.
+            with self.path.open("ab") as out:
+                os.fchmod(out.fileno(), 0o600)
+                for row in rows:
+                    out.write(canonical(row) + b"\n")
+                out.flush()
+                os.fsync(out.fileno())
+        self.rows.extend(rows)
 
     def add(self, event, **data):
-        body = dict(
-            **self.scope,
-            seq=len(self.rows) + 1,
-            previous=self.rows[-1]["hash"] if self.rows else ZERO,
-            at_ns=time.time_ns(),
-            event=event,
-            data=data,
-        )
-        row = dict(**body, hash=digest(canonical(body)))
-        with self.path.open("ab") as out:
-            os.fchmod(out.fileno(), 0o600)
-            out.write(canonical(row) + b"\n")
-            out.flush()
-            os.fsync(out.fileno())
-        self.rows.append(row)
+        self.append([(event, data)])
 
     def events(self, event):
         return [r["data"] for r in self.rows if r["event"] == event]
@@ -107,6 +137,58 @@ class Journal:
         elif digest(private_read(path)) != name:
             raise ValueError("evidence collision")
         return {**{k: v for k, v in window.items() if k != "samples"}, "sha256": name}
+
+
+def verify_observer_history(guest, journal):
+    """Recheck historical native evidence against the enrolled boot's public key."""
+    from research.experiments.p4 import observer_attestation as observer
+
+    public = guest.config["observer_public_key"]
+    seen = set()
+    for row in journal.rows:
+        data = row["data"]
+        windows = [*data.get("windows", [])]
+        if "window" in data:
+            windows.append(data["window"])
+        for window in windows:
+            sha = window["sha256"]
+            if sha in seen:
+                continue
+            raw = private_read(guest.directory / "evidence" / (sha + ".json"))
+            full = json.loads(raw)
+            if (
+                digest(raw) != sha
+                or observer.digest(full["samples"]) != full["samples_sha256"]
+            ):
+                raise ValueError("observer samples changed")
+            observer.verify(
+                public,
+                observer.WINDOW,
+                observer.window_body(full),
+                full["observer_signature"],
+            )
+            seen.add(sha)
+        if row["event"] in ("RESOLVED", "MANUAL"):
+            approval = journal.proposal(data["proposal"])["grant"]
+            receipts = [
+                r["receipt"]
+                for r in journal.events("RECEIPT")
+                if r["receipt"]["proposal"] == data["proposal"]
+            ]
+            if len(receipts) != 1:
+                raise ValueError("observer verdict lacks unique receipt")
+            expected = {
+                "proposal": data["proposal"],
+                "grant_sha256": digest(canonical(approval)),
+                "receipt_sha256": digest(canonical(receipts[0])),
+                "event": row["event"],
+                "reason": data["reason"],
+                "windows": [w["sha256"] for w in windows],
+            }
+            proof = data["observer_proof"]
+            if canonical(expected) != canonical(proof["data"]):
+                raise ValueError("observer verdict binding changed")
+            observer.verify(public, observer.VERDICT, expected, proof["signature"])
 
 
 def state_matches(guest, grant, *, after=False):
@@ -197,6 +279,10 @@ def propose(guest, journal, parent=None):
     receipts = {d["receipt"]["proposal"] for d in journal.events("RECEIPT")}
     if any(d["proposal"] not in receipts for d in journal.events("DISPATCH_INTENT")):
         raise ValueError("pending dispatch requires reconciliation")
+    if journal.control is None:
+        raise PermissionError(
+            "transactional policy registration required for new proposal"
+        )
     state = guest.observe()
     if not state or any(state[k] != journal.scope[k] for k in SCOPE):
         raise ValueError("guest scope mismatch")
@@ -376,6 +462,8 @@ def verify_signature(raw, signature, signer, directory):
 def approve(guest, journal, data, key):
     grant = data["grant"]
     proposal = grant["proposal"]
+    if journal.control is None:
+        raise PermissionError("transactional policy registration required for approval")
     if journal.events("PROPOSED")[-1] != data or any(
         d["proposal"] == proposal
         for name in ("DISPATCH_INTENT", "APPROVED", "DECLINED")
@@ -409,22 +497,33 @@ def approve(guest, journal, data, key):
         raise PermissionError("review or health evidence expired")
     admitted(guest)
     state_matches(guest, grant)
-    sigpath = guest.directory / (proposal + ".sig")
-    create_file(sigpath, signature)
-    journal.add(
-        "APPROVED",
-        proposal=proposal,
-        digest=digest(raw),
-        signature_sha256=digest(signature),
-        window=latest,
+    # Persist the exact executable packet, single-use nonce and both audit transitions
+    # together. A crash after this point requires reconciliation; never redeliver it here.
+    grant_hash = digest(raw)
+    journal.append(
+        [
+            (
+                "APPROVED",
+                {
+                    "proposal": proposal,
+                    "digest": grant_hash,
+                    "signature_sha256": digest(signature),
+                    "window": latest,
+                },
+            ),
+            ("DISPATCH_INTENT", {"proposal": proposal, "digest": grant_hash}),
+        ],
+        packet=(raw, signature),
     )
-    journal.add("DISPATCH_INTENT", proposal=proposal, digest=digest(raw))
+    packet = journal.control.packet(proposal)
+    if packet != (raw, signature):
+        raise ValueError("durable dispatch differs from reviewed grant")
     try:
-        guest.dispatch(raw, signature)
-    finally:
-        # Independent read also resolves a target commit followed by a lost ACK.
-        receipt = verify_receipt(guest, journal, grant)
-    return receipt
+        guest.dispatch(*packet)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        # Only a matching independent durable receipt can resolve a failed transport.
+        return verify_receipt(guest, journal, grant)
+    return verify_receipt(guest, journal, grant)
 
 
 def observe_outcome(guest, journal, data):
@@ -464,6 +563,9 @@ def observe_outcome(guest, journal, data):
                 proposal=proposal,
                 reason="three_healthy_minutes",
                 windows=recent[-3:],
+                observer_proof=guest.verdict(
+                    data, recent[-3:], "RESOLVED", "three_healthy_minutes"
+                ),
             )
             return "RESOLVED"
     while time.time_ns() < deadline:
@@ -475,11 +577,13 @@ def observe_outcome(guest, journal, data):
         and 0 <= deadline - recent[-1]["end_ns"] <= MINUTE
         and not post_healthy(recent[-1], data)
     )
+    reason = "unresolved_at_deadline" if failed else "inconclusive_evidence"
     journal.add(
         "MANUAL",
         proposal=proposal,
-        reason="unresolved_at_deadline" if failed else "inconclusive_evidence",
+        reason=reason,
         windows=recent,
+        observer_proof=guest.verdict(data, recent, "MANUAL", reason),
     )
     return "MANUAL"
 
@@ -493,11 +597,16 @@ def main():
     )
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("enroll").add_argument("qualification_directory", type=Path)
+    commands.add_parser("provision-control").add_argument("lab", type=Path)
     commands.add_parser("propose").add_argument("--parent", type=UUID)
     review = commands.add_parser("review")
     review.add_argument("proposal", type=UUID)
     review.add_argument("--key", required=True, type=Path)
     commands.add_parser("observe").add_argument("proposal", type=UUID)
+    # Show and separately confirm the exact grant in the local owner's terminal.
+    current = commands.add_parser("review-current")
+    current.add_argument("--key", required=True, type=Path)
+    current.add_argument("--parent", type=UUID)
     args = parser.parse_args()
     os.umask(0o077)
     guest = Guest(args.directory)
@@ -507,8 +616,46 @@ def main():
             print(json.dumps(enroll(guest, args.qualification_directory), indent=2))
             return
         registration = admitted(guest)
+        if args.command == "provision-control":
+            from aegis.lab import connections
+
+            live_outbox.provision(
+                guest.directory, registration, connections(args.lab)["admin"]
+            )
+            print("Scoped control queue provisioned")
+            return
         journal = Journal(guest.directory, registration)
-        if args.command == "propose":
+        if journal.control:
+            verify_observer_history(guest, journal)
+        if args.command == "review-current":
+            if not os.isatty(0) or not os.isatty(1):
+                raise PermissionError("interactive owner terminal required")
+            records = journal.events("PROPOSED")
+            parent = str(args.parent) if args.parent else None
+            latest = records[-1] if records else None
+            if (
+                latest
+                and any(
+                    row["proposal"] == latest["grant"]["proposal"]
+                    for name in ("APPROVED", "DISPATCH_INTENT", "DECLINED")
+                    for row in journal.events(name)
+                )
+                and latest["grant"]["parent"] == parent
+            ):
+                raise ValueError(
+                    "already reviewed; inspect the recorded decision or receipt"
+                )
+            if (
+                latest is None
+                or latest["grant"]["parent"] != parent
+                or latest["grant"]["expires_epoch"] - time.time() < 100
+            ):
+                print("Measuring the fixture for a fresh proposal.", flush=True)
+                latest = propose(guest, journal, parent)
+            show(latest)
+            approve(guest, journal, latest, args.key)
+            print(observe_outcome(guest, journal, latest))
+        elif args.command == "propose":
             show(propose(guest, journal, str(args.parent) if args.parent else None))
         else:
             data = journal.proposal(str(args.proposal))

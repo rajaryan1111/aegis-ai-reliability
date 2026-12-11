@@ -150,11 +150,19 @@ class Guest:
 
         admitted(self)
         if (
-            self.config["purpose"] != "live"
+            not self.config.get("observer_public_key")
+            or self.config["purpose"] != "live"
             or not 0 < len(raw) <= 4096
             or not 0 < len(signature) <= 2048
         ):
             raise PermissionError("live authority required")
+        from research.experiments.p4.live_admission import SCOPE
+        from research.experiments.p4.live_outbox import Control
+
+        grant = json.loads(raw)
+        control = Control(self.directory, {k: self.config[k] for k in SCOPE})
+        if control.packet(grant["proposal"]) != (raw, signature):
+            raise PermissionError("packet differs from recorded consent")
         response = json.loads(
             subprocess.check_output(
                 self.command(RELAY, ["forward"], True),
@@ -200,12 +208,67 @@ class Guest:
                             if not data or len(line) + len(data) > 131072:
                                 raise ValueError("incomplete observer window")
                             line.extend(data)
-                        yield json.loads(line)
+                        from research.experiments.p4 import (
+                            observer_attestation as observer,
+                        )
+
+                        window = json.loads(line)
+                        if window.get("samples_sha256") != observer.digest(
+                            window["samples"]
+                        ):
+                            raise ValueError("observer sample digest mismatch")
+                        observer.verify(
+                            self.config["observer_public_key"],
+                            observer.WINDOW,
+                            observer.window_body(window),
+                            window["observer_signature"],
+                        )
+                        yield window
                 if p.wait(timeout=8) != 0:
                     raise ValueError("observer failed")
             finally:
                 if p.poll() is None:
                     p.kill()
+
+    def verdict(self, proposal, windows, event, reason):
+        from research.experiments.p4 import observer_attestation as observer
+        from research.experiments.p4.live_approval import Journal
+        from research.experiments.p4.target_store import canonical
+
+        grant = proposal["grant"]
+        parent = grant["parent"]
+        recovery = (
+            Journal(self.directory, self.config).proposal(parent)["grant"]
+            if parent
+            else grant
+        )
+        receipt = self.observe(grant["proposal"])
+        if not receipt:
+            raise ValueError("missing durable receipt")
+        proof = json.loads(
+            subprocess.check_output(
+                self.command(OBSERVER, ["verdict"], True),
+                input=canonical([grant, recovery]),
+                timeout=10,
+            )
+        )
+        expected = {
+            "proposal": grant["proposal"],
+            "grant_sha256": observer.digest(grant),
+            "receipt_sha256": observer.digest(receipt),
+            "event": event,
+            "reason": reason,
+            "windows": [w["sha256"] for w in windows],
+        }
+        if canonical(proof["data"]) != canonical(expected):
+            raise ValueError("independent observer verdict differs from host")
+        observer.verify(
+            self.config["observer_public_key"],
+            observer.VERDICT,
+            expected,
+            proof["signature"],
+        )
+        return proof
 
     def windows(self, count):
         return list(self.start_windows(count))
