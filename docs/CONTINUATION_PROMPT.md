@@ -1,5 +1,7 @@
 # Continuation prompt for a new Codex chat
 
+**Current handoff.** P4 passed native recovery, persistent failure and separately approved compensation. Preserve the two guest volumes, journals, signed grants and observer evidence. P5 final verification uses the 19-event persistent checkpoint and the existing recoverable walkthrough. P6 has separate gates.
+
 **Current handoff.** The recoverable guest reached a verified signed RESOLVED verdict. The 10-event journal checkpoint is in the worklog. Inspect the persistent trial and its journal before any action. Use its dedicated owner launcher for distinct recovery and rollback decisions.
 
 **12 December recovery handoff.** Read the current top tracker and worklog entries first. The `recovery-utc-dec11` trial is retired with its intent lock and evidence preserved. Its valid signature was rejected by guest OpenSSH. Use the separately enrolled `recovery-attested-dec12` trial and its scoped PostgreSQL control queue. Inspect its journal and receipt before review. Each recovery or eligible rollback needs the owner's exact local signature. P3 stays accepted under the MVP amendment.

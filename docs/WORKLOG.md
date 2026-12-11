@@ -1,5 +1,9 @@
 # Research worklog
 
+## 12 December · persistent case and compensation checkpoint
+
+The final 19-position persistent journal SHA-256 is `621eb511f5e8995be11a37d7ca746cb7e324fb21efa9e926fb4f49196e4120a4`. The final chain hash is `5334a257c8441ee882d00f67c109c887b724ce9eb27597c99edb509a2dcf7583`. Both detached owner signatures verified against their exact outbox packets. The read-only guest returned both committed receipts. Recovery advanced generation 1 to 2. Separately signed compensation bound the parent receipt and restored the original fault setting at generation 3. Each action had four independently signed minutes of 60 failed checkout requests and zero guard failures. Both verdicts were MANUAL at the deadline. The minimum recorded free space was 83,926,233,088 bytes. No actions were replayed. The authenticated keyboard walkthrough passed on all 19 journal positions. Together with the earlier RESOLVED case, uncertain-send reconciliation, restored database and qualification evidence, this closes the local T10–12/17 gates.
+
 ## 12 December · native audit verification
 
 The recoverable journal digest and final hash are retained in externally signed commit `ebd0a5d939d34d8d7aa9a25607d3702b8a1d671f`. GitHub reports a valid signature. An independently authenticated PostgreSQL auditor could read only the scoped checkpoint view and held zero direct read or insert privileges on the audit and dispatch tables. Its 10-position digest agreed with the publisher's full verified chain and the external checkpoint. A truncated publication failed verification. The owner-private verification receipt has SHA-256 `603ec41f1e08fcfc8e6f525b258189618125a997dfbe31b695abc9957cd371a9`. The verifier used the public repository's unauthenticated read interface. Grant material, observation samples and signatures from the trial remain private.
