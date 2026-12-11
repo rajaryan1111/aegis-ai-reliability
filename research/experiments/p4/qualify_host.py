@@ -73,6 +73,8 @@ def qualify(directory):
     source = Path(__file__).with_name("qualification_guest.py").read_text()
     start = time.monotonic()
     rows: list[dict] = [dict(elapsed=0.0, **sample(volume, runtime_pids()))]
+    samples = (directory / "samples.jsonl").open("x", buffering=1)
+    samples.write(json.dumps(rows[0]) + "\n")
     started = False
     try:
         subprocess.run(
@@ -116,7 +118,11 @@ def qualify(directory):
                 # A VM process can exit between listing its PID and measuring it.
                 reading = sample(volume, runtime_pids())
             rows.append(dict(elapsed=time.monotonic() - start, **reading))
-            if min(reading["free_bytes"], disk_usage(directory).free) < RESERVE_BYTES:
+            rows[-1]["free_bytes"] = min(
+                reading["free_bytes"], disk_usage(directory).free
+            )
+            samples.write(json.dumps(rows[-1]) + "\n")
+            if rows[-1]["free_bytes"] < RESERVE_BYTES:
                 raise RuntimeError("reserve_breached")
             if rows[-1]["elapsed"] > 660:
                 raise TimeoutError("workload_deadline")
@@ -147,9 +153,7 @@ def qualify(directory):
             )
         )
     finally:
-        (directory / "samples.jsonl").write_text(
-            "".join(json.dumps(r) + "\n" for r in rows)
-        )
+        samples.close()
         if started:
             subprocess.run(
                 ["container", "stop", name],
