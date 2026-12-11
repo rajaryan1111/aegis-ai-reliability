@@ -1,4 +1,4 @@
-"""Explicit profile requiring the locked graph extra and native PostgreSQL."""
+"""Explicit profile for the deterministic worker with native PostgreSQL."""
 
 from concurrent.futures import ThreadPoolExecutor
 

@@ -1,5 +1,9 @@
 # Research worklog
 
+## 11 December · P3 MVP acceptance
+
+The owner accepted the 48-pair AI-assisted study for MVP engineering and restricted the optional LangGraph comparison to isolated testing. The production worker and all application extras exclude LangGraph, LangSmith and orjson. OSV found no known vulnerabilities across the 44 packages audited outside the test group. Its separate graph-group audit retained all four orjson advisories. Local checks passed 138 application/model tests and 18 profile tests, including both frozen unanswerable queries with nonempty BM25 results and explicit retrieval-only abstention. Ruff and Pyright passed. Two scoped Semgrep rules returned zero findings. Git retains the original study revision and the private frozen CSV digest was verified.
+
 ## 11 December · cross-branch verification
 
 P4 commit 631bca2 added signed restore verification, captured workload telemetry replay and the scoped SQLite target. Commit db2475a recorded measured resource limits and health-probe tests. An isolated ten-minute HTTP run made 600 requests. The repeat lost the 10 GiB reserve at 277.60 s and was stopped. Live actions were never admitted. The temporary project probe guests, image references and redundant installer download were removed, and the runtime was stopped.

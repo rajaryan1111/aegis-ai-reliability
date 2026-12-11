@@ -3,11 +3,8 @@
 from datetime import datetime
 from pathlib import Path
 from time import monotonic
-from typing import TypedDict
+from typing import Protocol, TypedDict
 from uuid import UUID, uuid5
-
-from langgraph.graph import END, START, StateGraph
-from langsmith import tracing_context
 
 from aegis.detection import LOOKBACK
 from aegis.investigation import Investigation
@@ -75,6 +72,30 @@ def _registry_reads(worker: Investigation, run_id: UUID, root: Path) -> State:
     return {"stage": "validate"}
 
 
+class Node(Protocol):
+    def __call__(self, state: State) -> State: ...
+
+
+def _drive(
+    load: Node, read: Node, registry: Node, validate: Node, finish: Node
+) -> None:
+    state = load({})
+    if state.get("stage") in {"ready", "reading"}:
+        state = read(state)
+    if state.get("stage") == "registry":
+        state = registry(state)
+    if state.get("stage") in {"observed", "validate"}:
+        finish(validate(state))
+    elif state.get("stage") not in {
+        "reading",
+        "busy",
+        "done",
+        "expired",
+        "budget_exhausted",
+    }:
+        raise ValueError("unknown_investigation_stage")
+
+
 def investigate(worker: Investigation, run_id: UUID, root: Path) -> dict:
     scope = worker.registration()
 
@@ -111,48 +132,7 @@ def investigate(worker: Investigation, run_id: UUID, root: Path) -> dict:
         worker.close_report(run_id, decision)
         return {"stage": "done"}
 
-    graph = StateGraph(State)
-    for name, node in (
-        ("load", load),
-        ("read", read),
-        ("registry", registry),
-        ("validate", validate),
-        ("finish", finish),
-    ):
-        graph.add_node(name, node)
-    graph.add_edge(START, "load")
-    graph.add_conditional_edges(
-        "load",
-        lambda s: s["stage"],
-        {
-            "ready": "read",
-            "reading": "read",
-            "observed": "validate",
-            "registry": "registry",
-            "expired": END,
-            "budget_exhausted": END,
-            "done": END,
-        },
-    )
-    graph.add_conditional_edges(
-        "read",
-        lambda s: s["stage"],
-        {
-            "observed": "validate",
-            "registry": "registry",
-            "reading": END,
-            "expired": END,
-            "budget_exhausted": END,
-            "done": END,
-        },
-    )
-    graph.add_conditional_edges(
-        "registry", lambda s: s["stage"], {"validate": "validate", "busy": END}
-    )
-    graph.add_edge("validate", "finish")
-    graph.add_edge("finish", END)
-    with tracing_context(enabled=False):
-        graph.compile().invoke({}, {"recursion_limit": 8})
+    _drive(load, read, registry, validate, finish)
     published = worker.report(run_id)
     status = worker.status(run_id)
     if status is None or worker.registration() != scope:

@@ -19,9 +19,6 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
-graph = [
-    { name = "langgraph" },
-]
 models = [
     { name = "numpy" },
     { name = "scikit-learn" },
@@ -34,11 +31,13 @@ dev = [
     { name = "httpx" },
     { name = "pytest" },
 ]
+graph-test = [
+    { name = "langgraph" },
+]
 
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = "==0.165.2" },
-    { name = "langgraph", marker = "extra == 'graph'", specifier = "==1.2.25" },
     { name = "numpy", marker = "extra == 'models'", specifier = ">=2.2,<3" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.9" },
     { name = "pyarrow", specifier = ">=19,<25" },
@@ -48,13 +47,14 @@ requires-dist = [
     { name = "torch", marker = "sys_platform != 'linux' and extra == 'models'", specifier = ">=2.6,<3" },
     { name = "uvicorn", specifier = "==0.55.0" },
 ]
-provides-extras = ["graph", "models"]
+provides-extras = ["models"]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "httpx", specifier = ">=0.28,<0.30" },
     { name = "pytest", specifier = ">=8,<10" },
 ]
+graph-test = [{ name = "langgraph", specifier = "==1.2.25" }]
 
 [[package]]
 name = "annotated-doc"

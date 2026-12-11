@@ -14,3 +14,5 @@ Recorded 2026-12-06. Accepted decisions govern the design scope. Provisional cho
 | ADR-08 accepted | Existing investigator products overlap. Compare broad feature parity with a verifiable incident story. | Require a complete inspectable operator workflow, comparative experiments, versioned release and honest limitations. [Synthesis](../research/FINAL_RESEARCH_SYNTHESIS.md) | Broad integrations deferred. Reconsider after observed operator needs and measured benefit. | R13–R18 |
 
 The [technology matrix](../research/decisions/TECHNOLOGY_MATRIX.md) refines the decisions into competency, licensing, resource and acceptance constraints. [Pinned implementation review](../research/verification/REPOSITORY_AUDIT.md) · [Experimental candidates](../research/verification/COMPATIBILITY_REPORT.md)
+
+On 11 December 2026 the owner restricted ADR-05's optional LangGraph implementation to isolated testing after the transitive orjson audit. The operational worker uses the explicit-transition alternative over the same scoped PostgreSQL nodes. BM25 remains the default. See the [runtime contract](LOCAL_FOUNDATION.md#offline-investigation-graph).
