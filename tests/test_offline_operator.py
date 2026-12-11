@@ -91,49 +91,14 @@ def test_unhealthy_fixture_and_declined_rollback_are_visible(cluster, monkeypatc
             assert "Generation 2" in body
 
 
-def test_keyboard_navigation_with_existing_chrome(cluster):
+def test_keyboard_navigation_with_existing_chrome(cluster, serve):
     import os
     import secrets
-    import socket
     import subprocess
-    import threading
-    import time
     from pathlib import Path
-
-    import uvicorn
 
     if not all(os.getenv(key) for key in ("AEGIS_PLAYWRIGHT", "AEGIS_TEST_CHROME")):
         pytest.skip("optional installed Chrome and Playwright profile")
-    from contextlib import contextmanager
-
-    @contextmanager
-    def serve(factory):
-        with socket.socket() as sock:
-            sock.bind(("127.0.0.1", 0))
-            sock.listen()
-            origin = f"http://127.0.0.1:{sock.getsockname()[1]}"
-            server = uvicorn.Server(
-                uvicorn.Config(
-                    factory(origin),
-                    access_log=False,
-                    proxy_headers=False,
-                    log_level="warning",
-                )
-            )
-            worker = threading.Thread(target=server.run, kwargs={"sockets": [sock]})
-            worker.start()
-            try:
-                for _ in range(100):
-                    if server.started:
-                        break
-                    time.sleep(0.05)
-                assert server.started
-                yield origin
-            finally:
-                server.should_exit = True
-                worker.join(timeout=10)
-                assert not worker.is_alive()
-
     script = (
         Path(__file__).resolve().parents[1] / "research/experiments/p5/keyboard.cjs"
     )

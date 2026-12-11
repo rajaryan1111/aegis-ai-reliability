@@ -19,6 +19,22 @@ async function main() {
     await page.keyboard.press('Enter');
     assert.equal(await page.locator(':focus').getAttribute('id'), 'main');
     await page.keyboard.press('Tab');
+    if (process.argv[3] === 'guest') {
+      assert.match(await page.locator(':focus').innerText(), /^Guest incident /);
+      await page.keyboard.press('Enter');
+      await page.waitForURL('**/targets/*');
+      assert.ok(await page.getByRole('heading', {name:'Latest recorded event'}).isVisible());
+      const summary = page.locator('summary');
+      for (let i=0; i<5 && !(await summary.evaluate(el => el===document.activeElement)); i++) {
+        await page.keyboard.press('Tab');
+      }
+      assert.ok(await summary.evaluate(el => el===document.activeElement));
+      await page.keyboard.press('Space');
+      assert.ok(await page.getByText('Grant digest', {exact:true}).count() === 0);
+      assert.ok(await page.locator('details').getByText('PROPOSED', {exact:true}).isVisible());
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
+      return;
+    }
     assert.match(await page.locator(':focus').innerText(), /^Incident /);
     await page.keyboard.press('Enter');
     await page.waitForURL('**/targets/*');

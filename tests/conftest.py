@@ -105,3 +105,43 @@ def graded_incident(db_roles, tmp_path, monkeypatch):
     submitted.write_bytes(packet(rated))
     receipt = intake.freeze(submitted, tmp_path)
     return incident, reader, receipt["grades_sha256"]
+
+
+@pytest.fixture
+def serve():
+    import socket
+    import threading
+    import time
+    from contextlib import contextmanager
+
+    import uvicorn
+
+    @contextmanager
+    def serve(factory):
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            sock.listen()
+            origin = f"http://127.0.0.1:{sock.getsockname()[1]}"
+            server = uvicorn.Server(
+                uvicorn.Config(
+                    factory(origin),
+                    access_log=False,
+                    proxy_headers=False,
+                    log_level="warning",
+                )
+            )
+            worker = threading.Thread(target=server.run, kwargs={"sockets": [sock]})
+            worker.start()
+            try:
+                for _ in range(100):
+                    if server.started:
+                        break
+                    time.sleep(0.05)
+                assert server.started
+                yield origin
+            finally:
+                server.should_exit = True
+                worker.join(timeout=10)
+                assert not worker.is_alive()
+
+    return serve

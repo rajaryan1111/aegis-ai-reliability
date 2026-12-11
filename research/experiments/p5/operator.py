@@ -4,6 +4,7 @@ import argparse
 import base64
 import hashlib
 import secrets
+from datetime import UTC, datetime
 from getpass import getpass
 from html import escape
 from pathlib import Path
@@ -39,9 +40,9 @@ def text(value):
     return escape(str(value), quote=True) if value is not None else "—"
 
 
-def page(title, body):
+def page(title, body, *, mode="Offline simulation"):
     return HTMLResponse(f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{text(title)} · AEGIS</title><style>{STYLE}</style>
-<body><a class="skip" href="#main">Skip to content</a><header>AEGIS · Offline simulation</header><main id="main" tabindex="-1">{body}</main></body></html>""")
+<body><a class="skip" href="#main">Skip to content</a><header>AEGIS · {text(mode)}</header><main id="main" tabindex="-1">{body}</main></body></html>""")
 
 
 def table(caption, columns, rows, *, timeline=False):
@@ -210,7 +211,7 @@ def protected_app(password, principal, integrity=None):
         return PlainTextResponse(
             f"{principal.title()} login required",
             401,
-            headers={"WWW-Authenticate": 'Basic realm="AEGIS simulation"'},
+            headers={"WWW-Authenticate": 'Basic realm="AEGIS operator"'},
         )
 
     @app.exception_handler(psycopg.Error)
@@ -271,14 +272,128 @@ def create_app(dsn, password):
     return app
 
 
+def guest_detail(scope, sha, rows):
+    """Project only the display fields. Grants and signatures stay off the HTTP surface."""
+    history = []
+    for row in rows:
+        data = row["data"]
+        receipt = data.get("receipt", {})
+        action = data.get("grant", receipt)
+        if not isinstance(action, dict):
+            action = {}
+        values = {
+            "Proposal": action.get("proposal", data.get("proposal")),
+            "Operation": action.get("operation"),
+            "Parent proposal": action.get("parent"),
+            "Generation": action.get("generation"),
+            "Grant digest": data.get("digest", action.get("digest")),
+            "Applied setting": receipt.get("applied")
+            if isinstance(receipt, dict)
+            else None,
+            "Evidence digest": action.get("evidence"),
+            "Parent receipt digest": action.get("parent_receipt_sha256"),
+            "Reason": data.get("reason"),
+        }
+        fields = "".join(
+            f"<dt>{label}</dt><dd>{text(value)}</dd>"
+            for label, value in values.items()
+            if isinstance(value, (str, int))
+        )
+        windows = data.get("windows", [data["window"]] if "window" in data else [])
+        if isinstance(windows, list):
+            for window in windows:
+                if isinstance(window, dict):
+                    measures = (
+                        ("start_ns", "Start (ns)"),
+                        ("end_ns", "End (ns)"),
+                        ("generation", "Generation"),
+                        ("requests", "Requests"),
+                        ("errors", "Errors"),
+                        ("p95_ms", "p95 latency (ms)"),
+                        ("guard", "Guard failures"),
+                    )
+                    fields += (
+                        "<dt>Observer window</dt><dd>"
+                        + ", ".join(
+                            f"{label} {text(window[k])}"
+                            for k, label in measures
+                            if type(window.get(k)) is int
+                        )
+                        + (
+                            f" · Source SHA-256 {text(window['sha256'])}"
+                            if "sha256" in window
+                            else ""
+                        )
+                        + "</dd>"
+                    )
+        history.append(
+            f"<li><strong>{text(row['event'])}</strong><dl>{fields}</dl></li>"
+        )
+    recorded = datetime.fromtimestamp(rows[-1]["at_ns"] // 10**9, tz=UTC)
+    return page(
+        "Guest trial",
+        f'<a href="/">Incidents</a><h1>Guest trial</h1><p>Incident {text(scope["incident"])} · Target {text(scope["target"])} · Tenant {text(scope["tenant"])}</p>'
+        f"<section><h2>Latest recorded event</h2><p>{text(rows[-1]['event'])}</p>"
+        f"<p>Host snapshot recorded {text(recorded.isoformat(timespec='seconds'))}. Refresh after the owner publishes new evidence.</p></section>"
+        f"<details><summary>Audit history and observer measurements</summary><p>Event names and verdicts come from the host journal. Observer measurements are recorded by the host.</p><ol>{''.join(history)}</ol><p>Snapshot SHA-256 <code>{text(sha)}</code></p></details>",
+        mode="Guest trial snapshot",
+    )
+
+
+def create_guest_app(directory, password):
+    from research.experiments.p5.guest_view import registration, snapshot
+
+    bound = registration(directory)
+    app, authenticated, denied = protected_app(password, "viewer")
+
+    def render(ok, target=None):
+        if not ok:
+            return denied()
+        if target is not None and str(target) != bound["target"]:
+            return PlainTextResponse("Unavailable", 404)
+        try:
+            sha, rows = snapshot(directory, bound)
+        except (OSError, ValueError, TypeError, KeyError, RecursionError):
+            return PlainTextResponse("Unavailable", 404)
+        if target is not None:
+            return guest_detail(bound, sha, rows)
+        return page(
+            "Incidents",
+            f'<h1>Incidents</h1><ul><li><a href="/targets/{text(bound["target"])}">Guest incident {text(bound["incident"])}</a></li></ul>',
+            mode="Guest trial snapshot",
+        )
+
+    @app.get("/")
+    def index(ok: Annotated[bool, Depends(authenticated)]):
+        return render(ok)
+
+    @app.get("/targets/{target}")
+    def detail(target: UUID, ok: Annotated[bool, Depends(authenticated)]):
+        return render(ok, target)
+
+    return app
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--unresolved", action="store_true")
     parser.add_argument("--browser-review", action="store_true")
+    parser.add_argument(
+        "--guest-trial", type=Path, help="read an owner-registered P4 trial snapshot"
+    )
     args = parser.parse_args()
+    if args.guest_trial and (args.unresolved or args.browser_review):
+        parser.error("guest trial viewing requires its own session")
     password = getpass("Choose a password for this temporary viewer session: ")
     if not password or not password.isascii() or not password.isprintable():
         raise ValueError("use a nonempty printable ASCII password")
+    if args.guest_trial:
+        app = create_guest_app(args.guest_trial, password)
+        print("Open http://127.0.0.1:8765 using viewer and your session password.")
+        uvicorn.run(
+            app, host="127.0.0.1", port=8765, access_log=False, proxy_headers=False
+        )
+        return
     reviewer = review
     if args.browser_review:
         from research.experiments.p5.consent import browser_reviewer
