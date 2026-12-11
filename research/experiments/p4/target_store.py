@@ -49,7 +49,7 @@ _FIELDS = {
 }
 
 
-def canonical(value: dict) -> bytes:
+def canonical(value: object) -> bytes:
     return json.dumps(
         value, separators=(",", ":"), sort_keys=True, allow_nan=False
     ).encode()

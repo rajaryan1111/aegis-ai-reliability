@@ -1,5 +1,7 @@
 # Execution tracker
 
+**12 December dispatch checkpoint.** The owner signed recovery `fa878405-e71a-4618-b768-e6af3de11e59`. The target rejected it before updating SQLite. A post-expiry read under a database lock found zero receipt rows, generation 1, the original flag and a byte-for-byte match to the enrolled backup. The original journal and volume are retained. The replacement guest has a registered non-login identity for OpenSSH. New trials require transactional consent and a separately keyed observer. T10–12/17 still need live outcomes. P3 is at 100%, P4 and P5 at 50%, and weighted implementation at 67.9%.
+
 **12 December P5 evidence.** Chrome traversed the actual five-event journal ending in signed DISPATCH_INTENT. Publication SHA-256 was `b783eef1ec00339495a14b091fa6233e3ea3c0ed602771b83d6023f7111669c6`. The scoped viewer verifies a trusted starting checkpoint and rejects rollback during a session. The optional auditor-signature check verifies the exact saved journal bytes. The signed intent has no receipt. The P4 outcome, independent audit retention and final case-to-verdict walkthrough remain open. P5 remains at 50%.
 
 **Core MVP implementation is estimated at 67.9% across the implementation branches.** P3 passed its amended local MVP gate. P4 and P5 each have tested partial implementations. Independent human grading remains a research milestone. [Frozen AI study](docs/P3_AI_MVP.md) · [Reviewer packet](research/experiments/p3/GRADING_INSTRUCTIONS.md)

@@ -25,6 +25,7 @@ python -m research.experiments.p4.guest_prepare --directory "$trial" \
   --public-key "$public_key" --keygen-apk "$verified_apk" --scenario recoverable
 python -m research.experiments.p4.qualify_host "$capacity"
 python -m research.experiments.p4.live_approval "$trial" enroll "$capacity"
+python -m research.experiments.p4.live_approval "$trial" provision-control "$lab"
 python -m research.experiments.p4.live_approval "$trial" propose
 ```
 
@@ -35,3 +36,8 @@ python -m research.experiments.p4.live_approval "$trial" review "$proposal" --ke
 ```
 
 The reviewer confirms the displayed digest. The target verifies the signature and lease using its clock. Its SQLite transaction records the change and receipt together. The observer checks the receipt and measures customer and downstream health. If the terminal closes after dispatch, resume observation with `python -m research.experiments.p4.live_approval "$trial" observe "$proposal"`. A persistent failure can enter manual review. Only a fresh compensation proposal can restore the prior flag. Generate it using `propose --parent "$proposal"`, then review and sign its own digest. A missing or inconclusive observation leaves the action under manual review.
+
+
+Use the admitted capacity directory for subsequent trials on the same qualified host. Set `lab` to the running socket-only project PostgreSQL lab. Each fresh enrollment has a separate scoped control schema. Consent, keyed dispatch and the two audit rows commit together. The console's `review-current --key "$owner_key"` command displays a fresh grant when an unreviewed grant is near expiry. Only the owner runs this command. Its local digest challenge and signature apply to the displayed grant.
+
+The read-only observer signs each full minute's summary and sample digest. It independently computes a verdict from its own measurement history and the target receipt. Its temporary private identity is scoped to one guest boot. Losing that identity or its history during a trial prevents a positive verdict. After an ambiguous send, preserve the target and journal and reconcile first. The legacy first-dispatch helper `python -m research.experiments.p4.reconcile_evidence "$trial" "$proposal"` can prove an expired, unapplied action against the exact enrolled backup. It retains the original resource lock.
