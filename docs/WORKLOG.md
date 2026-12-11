@@ -1,5 +1,11 @@
 # Research worklog
 
+## 11 December · cross-branch verification
+
+P4 commit 631bca2 added signed restore verification, captured workload telemetry replay and the scoped SQLite target. Commit db2475a recorded measured resource limits and health-probe tests. An isolated ten-minute HTTP run made 600 requests. The repeat lost the 10 GiB reserve at 277.60 s and was stopped. Live actions were never admitted. The temporary project probe guests, image references and redundant installer download were removed, and the runtime was stopped.
+
+P5 commit 9310070 added the separate loopback approval surface, React/TypeScript evidence filters and a local MLflow rehearsal. Seven operator tests passed together with Chrome, including keyboard filters and confirmation. A separate eighth test passed without a compiled UI. MLflow 3.18.0 passed eight tests on the disposable SDK, including version 1 → 2 → 1 with exact replay. npm build and audit passed. Code and tests use synthetic inputs and disposable credentials. P4 and P5 keep 50% milestone credit pending the live gates.
+
 ## 11 December · automated MVP evaluation and retention
 
 The preregistered AI comparison at f1216db reproduced the same report twice. The original human receipt path was unused. The 137-case native application, model, graph, dense and retention run passed. Ruff and Pyright passed. The local socket-only retention drill exercised 30-day synthetic passage expiry, pgvector removal, a 14-day logical snapshot policy and restore tombstones. Full deployment retention and encrypted backups require separate evidence.
