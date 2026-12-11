@@ -1,6 +1,6 @@
 # Continuation prompt for a new Codex chat
 
-**Current handoff.** Standalone M3 capture `terminal-73KxAli0/capture` passed qualification. The recoverable guest in `~/AEGIS-private/host-qualification/recovery-guest-dec11` is enrolled. Verify its private audit journal and durable guest receipt before resuming. Use exact, fresh local signatures for recovery and any eligible rollback. The historical failed runs below remain part of the record.
+**Current handoff.** Standalone M3 capture `terminal-73KxAli0/capture` passed qualification. The first recoverable guest is stopped after two clock-related rejections. Its enrolled successor is `~/AEGIS-private/host-qualification/recovery-utc-dec11`. The host recorded an unsigned proposal after six valid minutes. Inspect this trial for subsequent signatures and outcomes. Verify its private audit journal and durable guest receipt before resuming. Use exact, fresh local signatures for recovery and any eligible rollback. The historical failed runs below remain part of the record.
 
 **Post-restart handoff.** Verify any new owner-private `~/AEGIS-private/host-qualification/terminal-*/capture` using `research.experiments.p4.live_admission.qualification` before rerunning tests. Both December 11 post-restart captures failed on whole-host swap growth. The stopped recovery guest has no enrollment or signed action. After a valid capture, follow the enrolled-guest procedure below. Preserve both failures and the original public-key registration.
 
