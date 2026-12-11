@@ -288,3 +288,34 @@ def test_auditor_signature_is_specific_to_one_snapshot(tmp_path):
         verify_signed_checkpoint(
             directory, hashlib.sha256(newer).hexdigest(), signers, signature
         )
+
+
+def test_checkpoint_trace_excludes_canary_and_records_only_observed_usage(tmp_path):
+    from research.experiments.p5.guest_view import registration, snapshot
+    from research.experiments.p5.native_trace import trace
+
+    scope, directory, _, raw, register = setup_trial(tmp_path)
+    marker = "PRIVATE_TRACE_CANARY"
+    window = {
+        "start_ns": 1,
+        "end_ns": 2,
+        "generation": 1,
+        "requests": 60,
+        "errors": 3,
+        "guard": 0,
+        "p95_ms": 35,
+        "raw_payload": marker,
+    }
+    register(
+        append(raw, scope, "HEALTH_WINDOW", {"window": window, "signature": marker})
+    )
+    _, rows = snapshot(directory, registration(directory))
+    report = trace(rows)
+    encoded = json.dumps(report)
+    assert marker not in encoded and scope["tenant"] not in encoded
+    a, b = report["resourceSpans"][0]["scopeSpans"][0]["spans"]
+    assert a["traceId"] == b["traceId"] and a["spanId"] != b["spanId"]
+    assert b["startTimeUnixNano"] == "1" and b["endTimeUnixNano"] == "2"
+    assert {"key": "aegis.requests", "value": {"intValue": "60"}} in b["attributes"]
+    with pytest.raises(ValueError, match="unregistered"):
+        trace([dict(rows[0], event=marker)])

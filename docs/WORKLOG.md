@@ -1,5 +1,11 @@
 # Research worklog
 
+## 12 December · local P5 exit
+
+PR #5 merged into main at `09018af69c6839e4a4a91316a22a1081fbe99d23`. The authenticated Chrome keyboard test passed against the 19-event persistent and compensation journal through the final MANUAL. The separate healthy case walkthrough reached RESOLVED. The restricted auditor verified the SHA-256 of all 19 ordered positions against GitHub's signed checkpoint `06028e906b223601a96063de83a57e02ff60c7ef` and rejected a truncated copy. Audit proof SHA-256 is `056f2a444e1c679026e657d462f3d3bf2b1bebda80867a998db810c987929040`.
+
+Both verified publications produced owner-private local OTLP/JSON traces, with 10 and 19 spans respectively. The canary test checked that untrusted payload data, signature fields and scope identifiers are excluded. Measurement spans retain observed request, failure, guard and latency values. Audit-outage denial and restart reconstruction passed on the same native control implementation. T15 reuses the verified MLflow 3.18.0 fixed-case digest replay through versions 1 → 2 → 1. The implementation and model artifacts for that test did not change. T13–15 are accepted for the local MVP. Independent scientific validation, production deployment and P6 remain outside this gate.
+
 ## 12 December · persistent case and compensation checkpoint
 
 The final 19-position persistent journal SHA-256 is `621eb511f5e8995be11a37d7ca746cb7e324fb21efa9e926fb4f49196e4120a4`. The final chain hash is `5334a257c8441ee882d00f67c109c887b724ce9eb27597c99edb509a2dcf7583`. Both detached owner signatures verified against their exact outbox packets. The read-only guest returned both committed receipts. Recovery advanced generation 1 to 2. Separately signed compensation bound the parent receipt and restored the original fault setting at generation 3. Each action had four independently signed minutes of 60 failed checkout requests and zero guard failures. Both verdicts were MANUAL at the deadline. The minimum recorded free space was 83,926,233,088 bytes. No actions were replayed. The authenticated keyboard walkthrough passed on all 19 journal positions. Together with the earlier RESOLVED case, uncertain-send reconciliation, restored database and qualification evidence, this closes the local T10–12/17 gates.

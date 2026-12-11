@@ -38,3 +38,5 @@ AEGIS_TEST_GUEST_PUBLICATION="$viewer_directory" AEGIS_TEST_GUEST_SHA256="$host_
 ```
 
 For a signed audit checkpoint, the auditor independently verifies the registered history and retains the exact journal bytes, their digest and detached OpenSSH signature outside the publisher. Use the signing namespace `aegis-native-audit-v1` and the principal `aegis-auditor` in the auditor's trusted public signer list. Add `--auditor-signers "$trusted_signers" --checkpoint-signature "$signature"` to the pinned guest viewer command. The viewer verifies the retained checkpoint before rendering. A later snapshot must extend those same bytes. Acceptance requires evidence of independent retention and verification for the actual trial.
+
+Export a reviewed native snapshot locally with `python -m research.experiments.p5.native_trace "$publication" "$sha256" "$new_private_output"`. Each journal transition becomes an OTLP/JSON span. Observed health windows carry their measured bounds and counts. The exporter requires the exact checkpoint and creates a new owner-private file.

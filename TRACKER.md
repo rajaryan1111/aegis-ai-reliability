@@ -1,5 +1,7 @@
 # Execution tracker
 
+**Local MVP checkpoint.** P3, P4 and P5 are at 100%. Weighted implementation is **84.4%**. The authenticated operator and read-only auditor verified both native case histories, including restoration under a persistent fault. The signed checkpoints, browser walkthroughs, native trace checks and model alias rollback are recorded in the worklog. P6 has not started. Earlier dated checkpoints retain their historical estimates.
+
 **P4 local gate accepted.** The recoverable case reached RESOLVED. The persistent case and its newly signed compensation both reached MANUAL, with the original state restored at generation 3. P4 is 100%. P5 remains at 50% pending its final gate, for 77.1% weighted implementation. Earlier dated entries are historical.
 
 **Native P5 checkpoint.** Chrome verified the authenticated ten-event case through RESOLVED. A restricted auditor verified its externally signed checkpoint and rejected truncation. Persistent failure and rollback evidence remain open.
@@ -33,11 +35,11 @@ These are coarse milestone estimates as of 11 December 2026. The same rubric cre
 | P2 · models | 100% | Local T03–T05 gate passed, including 38 archived configurations and 12 sealed prediction sets. PR #3 includes the tied-score correction. Owner-approved PR #3 merged at `f341135`. [P2 evidence](docs/P2_DEVELOPMENT.md) |
 | P3 · retrieval and investigation | 100% | Owner accepted the automated methodology and isolated test dependency disposition. 138 application and model checks plus 18 profile tests passed. The original independent human study remains open. [MVP evidence](docs/P3_AI_MVP.md) |
 | P4 · incident loop | 100% | Qualified guest, authorized recovery, persistent failure, independently signed observations, separately approved rollback and receipt reconciliation passed. See [worklog](docs/WORKLOG.md). |
-| P5 · operator and lifecycle | 50% | The scoped operator now reads a pinned native guest journal. HTTP and keyboard checks passed. The live pre-signature snapshot passed scoped HTTP and Chrome keyboard checks. The case-to-verdict walkthrough awaits signed outcomes. The approved synthetic viewer passed scoped database and HTTP tests, a declined rollback case and a keyboard walkthrough in Chrome. P4 acceptance, full operator and lifecycle work, external audit anchoring and restore acceptance remain open. [P5 draft PR](https://github.com/rajaryan1111/aegis-ai-reliability/pull/6) [Acceptance](docs/TEST_PLAN.md) |
+| P5 · operator and lifecycle | 100% | T13–15 local gates passed for authenticated keyboard walkthroughs, ordered audit and trace verification, and digest-based model rollback with fixed-case replay. See [worklog](docs/WORKLOG.md). |
 | P6 · evaluation and release | 0% | Depends on P1–P5. Seven-arm evaluation, independent review and release evidence remain open. [Evaluation plan](docs/EVALUATION_PLAN.md) |
 | P7 · optional extensions | 0% | Depends on reviewed P6. No optional study has passed its product gate. [Roadmap](docs/PHASES.md) |
 
-The P1–P6 roadmap midpoint weights are 40, 50, 50, 50, 40 and 42.5 hours. The local implementation estimate is (40 + 50 + 50 + 50 + 20) / 272.5 = **77.1%**. P0 and optional P7 sit outside the denominator.
+The P1–P6 roadmap midpoint weights are 40, 50, 50, 50, 40 and 42.5 hours. The local implementation estimate is (40 + 50 + 50 + 50 + 40) / 272.5 = **84.4%**. P0 and optional P7 sit outside the denominator.
 
 ### Review and research status · 10 December
 
