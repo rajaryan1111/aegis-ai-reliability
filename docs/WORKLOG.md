@@ -257,3 +257,7 @@ At 8773fb8 three regression cases showed that a changed receipt prior value coul
 The host preflight now detects Apple's CLI and tests a supplied physical allocation budget independently of host admission. The owner approved verified installation of Apple's signed 1.7.1 package only, and separately approved the synthetic read-only P5 operator view. No guest, service startup, security exception, or live action was authorized.
 
 The host sampler passed its named-process/unit test and a one-reading macOS smoke check. Both host preflight tests passed. A ten-minute guest trial remains pending. The official installer matched the published digest, Apple signature, notarization, platform, 50 destination checks and disk budget. The privileged installer requested local administrator authentication. No service or guest was started.
+
+## 11 December · isolated workload and recovery boundaries
+
+The digest-pinned ARM64 workload served 600 requests over ten minutes. A second run failed the 10 GiB disk gate after 277.60 seconds. Replay through the existing incident and investigation path, 21 native loop tests and six target store tests passed together (28 total). Eight health-probe tests passed, including stale timestamps, changed generation and incomplete windows. An Ed25519-signed restore checkpoint rejected truncated history, and a failed target-commit audit insert rolled back both the flag and its receipt. The live recovery and rollback gate remains open.
