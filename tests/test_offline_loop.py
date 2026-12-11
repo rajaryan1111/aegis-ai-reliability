@@ -13,7 +13,11 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
 from research.experiments.p4.demo import minute, scenario
-from research.experiments.p4.restore_audit import audit_checkpoint
+from research.experiments.p4.restore_audit import (
+    audit_checkpoint,
+    sign_checkpoint,
+    verify_restore,
+)
 from research.experiments.p4.simulation import main
 
 
@@ -82,6 +86,15 @@ def test_healthy_review_retries_and_restore(sim, tmp_path, monkeypatch):
     # Restore a real database dump taken after commit but before acknowledgement.
     tenant = admin.execute("select tenant from p4.target").fetchone()[0]
     anchor = audit_checkpoint(admin, tenant)
+    signing_key = tmp_path / "audit-key"
+    subprocess.run(
+        ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(signing_key)],
+        check=True,
+    )
+    signers = tmp_path / "signers"
+    signers.write_text("aegis-auditor " + signing_key.with_suffix(".pub").read_text())
+    signature = tmp_path / "checkpoint.sig"
+    signature.write_bytes(sign_checkpoint(admin, tenant, signing_key))
     archive = tmp_path / "fixture.dump"
     import os
 
@@ -112,6 +125,11 @@ def test_healthy_review_retries_and_restore(sim, tmp_path, monkeypatch):
     saved = {key: make_conninfo(value, dbname=restored) for key, value in d.items()}
     with psycopg.connect(saved["admin"]) as restored_db:
         assert audit_checkpoint(restored_db, tenant) == anchor
+        verify_restore(restored_db, tenant, signers, signature)
+        restored_db.execute("delete from p4.audit where position=%s", (anchor[0],))
+        with pytest.raises(subprocess.CalledProcessError):
+            verify_restore(restored_db, tenant, signers, signature)
+        restored_db.rollback()
     assert call(saved, "runner", "dispatch", k) == ("RECEIPT_EXISTS",)
     assert call(saved, "officer", "reconcile", k) == ("VERIFYING",)
     with psycopg.connect(saved["admin"]) as rb:
@@ -346,3 +364,20 @@ def test_external_restore_anchor_detects_rewrite_and_truncation(sim):
     admin.execute("update p4.audit set event='altered'")
     with pytest.raises(ValueError, match="invalid_audit_chain"):
         audit_checkpoint(admin, tenant)
+
+
+def test_audit_outage_denies_effect(sim):
+    _, d, admin, _ = sim
+    key, digest = prepare(sim)
+    call(d, "approver", "decide", key, digest, True)
+    admin.execute(
+        "alter table p4.audit add constraint outage check(event <> 'TARGET_COMMIT')"
+    )
+    with pytest.raises(psycopg.errors.CheckViolation):
+        call(d, "runner", "dispatch", key)
+    assert admin.execute("select generation,fault from p4.target").fetchone() == (
+        1,
+        True,
+    )
+    assert admin.execute("select count(*) from p4.receipt").fetchone() == (0,)
+    assert admin.execute("select state from p4.proposal").fetchone() == ("QUEUED",)

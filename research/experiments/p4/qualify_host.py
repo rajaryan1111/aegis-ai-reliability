@@ -1,0 +1,137 @@
+"""Measure the complete networkless checkout workload on Apple Container."""
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import time
+from pathlib import Path
+from shutil import disk_usage
+from uuid import uuid4
+
+from research.experiments.feasibility.host_preflight import RESERVE_BYTES
+from research.experiments.feasibility.host_samples import sample
+
+IMAGE = "docker.io/library/python@sha256:a190708a2dec1bd18b1decb539f8e8f5407abaa9bf39cacda583f7f8c11db322"
+
+
+def runtime_pids():
+    rows = subprocess.check_output(["/bin/ps", "-axo", "pid=,comm="], text=True)
+    return [
+        int(pid)
+        for row in rows.splitlines()
+        if row.strip()
+        for pid, command in [row.strip().split(maxsplit=1)]
+        if command.startswith(
+            ("/usr/local/libexec/container/", "/usr/local/bin/container-apiserver")
+        )
+        or command.endswith("/com.apple.Virtualization.VirtualMachine")
+    ]
+
+
+def qualify(directory):
+    # Budget image unpacking and transient VM data in addition to the reserve.
+    if disk_usage(directory.parent).free < RESERVE_BYTES + 512 * 2**20:
+        raise ValueError("insufficient_workspace")
+    directory.mkdir(mode=0o700)
+    name = "aegis-measure-" + uuid4().hex[:12]
+    source = Path(__file__).with_name("qualification_guest.py").read_text()
+    start = time.monotonic()
+    rows: list[dict] = [dict(elapsed=0.0, **sample(directory, runtime_pids()))]
+    started = False
+    try:
+        subprocess.run(
+            [
+                "container",
+                "run",
+                "-d",
+                "--progress",
+                "none",
+                "--name",
+                name,
+                "--network",
+                "none",
+                "--no-dns",
+                "--read-only",
+                "--cap-drop",
+                "ALL",
+                "--user",
+                "65534:65534",
+                "--cpus",
+                "1",
+                "--memory",
+                "256M",
+                "--tmpfs",
+                "/tmp",
+                IMAGE,
+                "python",
+                "-I",
+                "-B",
+                "-c",
+                source,
+            ],
+            check=True,
+            timeout=60,
+        )
+        started = True
+        while True:
+            try:
+                reading = sample(directory, runtime_pids())
+            except subprocess.CalledProcessError:
+                # A VM process can exit between listing its PID and measuring it.
+                reading = sample(directory, runtime_pids())
+            rows.append(dict(elapsed=time.monotonic() - start, **reading))
+            if reading["free_bytes"] < RESERVE_BYTES:
+                raise RuntimeError("reserve_breached")
+            if rows[-1]["elapsed"] > 660:
+                raise TimeoutError("workload_deadline")
+            config = json.loads(
+                subprocess.check_output(["container", "inspect", name], timeout=10)
+            )[0]
+            if config["status"]["state"] == "stopped":
+                break
+            time.sleep(5)
+        data = subprocess.check_output(["container", "logs", name], timeout=10)
+        windows = [json.loads(line) for line in data.splitlines()]
+        if len(windows) != 10 or any(
+            w["minute"] != i or w["requests"] != 60 for i, w in enumerate(windows)
+        ):
+            raise ValueError("incomplete_workload")
+        (directory / "observations.jsonl").write_bytes(data)
+        (directory / "runtime.json").write_text(json.dumps(config, indent=2))
+        print(
+            json.dumps(
+                {
+                    "requests": sum(w["requests"] for w in windows),
+                    "host_seconds": rows[-1]["elapsed"],
+                    "samples": len(rows),
+                    "min_free_bytes": min(r["free_bytes"] for r in rows),
+                    "peak_selected_rss_bytes": max(
+                        sum(r["selected_rss_bytes"].values()) for r in rows
+                    ),
+                    "swap_delta_bytes": rows[-1]["swap_used_bytes"]
+                    - rows[0]["swap_used_bytes"],
+                    "observations_sha256": hashlib.sha256(data).hexdigest(),
+                }
+            )
+        )
+    finally:
+        (directory / "samples.jsonl").write_text(
+            "".join(json.dumps(r) + "\n" for r in rows)
+        )
+        if started:
+            subprocess.run(
+                ["container", "stop", name],
+                stdout=subprocess.DEVNULL,
+                check=False,
+                timeout=30,
+            )
+            subprocess.run(["container", "delete", name], check=True, timeout=30)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("new_private_directory", type=Path)
+    os.umask(0o077)
+    qualify(parser.parse_args().new_private_directory)
