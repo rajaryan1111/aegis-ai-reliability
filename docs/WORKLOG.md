@@ -1,5 +1,18 @@
 # Research worklog
 
+## 11 December · qualification after owner restart
+
+At startup macOS reported 8 GiB RAM, 42% system-wide memory free, zero swap used and about 82.9 GiB disk free. Apple Container was stopped. Version 1.7.1 ran the original pinned one-CPU, 256 MiB networkless probe by itself. Both runs registered 300 successful and 300 faulted requests. Timing, confinement and disk evidence are retained privately in `~/AEGIS-private/host-qualification`.
+
+| Capture | Seconds | Samples | Minimum free disk | Peak selected runtime RSS | Host swap before → after |
+|---|---:|---:|---:|---:|---:|
+| `post-restart-58df601` | 601.23 | 120 | 81.84 GiB | 492.08 MiB | 0 → 127.94 MiB |
+| `post-restart-09649c1` | 604.69 | 121 | 81.85 GiB | 432.66 MiB | 127.94 → 468.44 MiB |
+
+The first run required 837 individual RSS lookups in addition to process enumeration. The second used one process-table snapshot per interval with the same process selector and KiB-to-byte conversion. The qualification path also deferred importing the Parquet and investigation code until telemetry replay. Six focused tests passed. The old failed capture still failed on swap with PyArrow absent. Ruff and Pyright passed, the two changed Python implementation files passed 151 Semgrep rules, and staged Gitleaks found no leaks. Each branch passed push and PR CI for the collector change.
+
+Both captures failed the whole-host swap gate. The observer does not attribute swap to individual apps. The recovery guest remained stopped with its original verified volume, and Apple Container was shut down. No recovery or rollback was proposed, signed or dispatched. An owner-private Terminal launcher at `~/AEGIS-private/host-qualification/Check AEGIS capacity.command` runs the same collector and admission validator while Codex is closed. It writes a fresh `terminal-*/capture` and never accesses the signing key. Inspect that capture before any further trial.
+
 ## 11 December · native guest and P3 merge
 
 P3 merged through PR #4 at `c28c615` after both head checks passed. Main CI passed. The P4 branch incorporates that merge and targets main. The dedicated owner public key was provisioned in a read-only, networkless target. The target identity alone could write the database, the observer could only read it, and the relay had neither permission. An unsigned packet was rejected at generation 1. The stopped-state archive restored on a fresh 32 MiB volume, and its 20,480 bytes matched the source. Scope and role checks passed again after restart. The evidence and backup are retained privately under `host-qualification/recovery-guest-dec11`.
