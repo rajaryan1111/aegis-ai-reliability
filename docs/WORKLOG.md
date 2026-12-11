@@ -1,5 +1,10 @@
 # Research worklog
 
+## 11 December · operator integration
+
+The read-only guest view accepts a private, tenant/target/incident-scoped publication of the native P4 journal. The operator cannot issue a guest dispatch from this view. A regression publishes a record from the native journal writer, authenticates to the normal operator route and confirms that a dispatch intent displays without a resolved verdict. Registration changes, historical snapshot rollback, foreign entries and keyboard navigation have separate controls. The stacked local suite passed 203 tests with three MLflow tests skipped in the base interpreter. All 18 explicit investigation and dense profile tests passed. In the dedicated SDK and Chrome run all 19 operator and lifecycle checks passed, including those three MLflow cases. The TypeScript build succeeded and npm reported zero known advisories. Results use synthetic fixtures. The guest case-to-verdict acceptance walkthrough requires signed live outcomes.
+
+
 ## 11 December · native guest and P3 merge
 
 P3 merged through PR #4 at `c28c615` after both head checks passed. Main CI passed. The P4 branch incorporates that merge and targets main. The dedicated owner public key was provisioned in a read-only, networkless target. The target identity alone could write the database, the observer could only read it, and the relay had neither permission. An unsigned packet was rejected at generation 1. The stopped-state archive restored on a fresh 32 MiB volume, and its 20,480 bytes matched the source. Scope and role checks passed again after restart. The evidence and backup are retained privately under `host-qualification/recovery-guest-dec11`.
