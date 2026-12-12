@@ -1,9 +1,13 @@
 """Read-only P2 playback. Vercel Authentication is required at the project edge."""
 
 import json
+import sys
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, timedelta
+from math import isfinite
 from threading import Lock
 from time import monotonic
+from typing import Any
 from urllib.parse import parse_qsl
 
 from aegis.detection import CHANNELS, causal_windows, detect, rank
@@ -20,7 +24,7 @@ lock = Lock()
 recent: list[float] = []
 
 
-def analyze(case, step):
+def analyze(case: str, step: int) -> dict[str, Any]:
     series = {}
     rows = []
     for service, center in BASE.items():
@@ -55,6 +59,15 @@ def analyze(case, step):
         {s: (v, 0, 122) for s, v in BASE.items()},
         {s: (15, 0.01, 10) for s in BASE},
     )
+    if (
+        len(candidates) != len(BASE)
+        or {c.service for c in candidates} != set(BASE)
+        or any(
+            c.channel not in CHANNELS or not isfinite(c.score) or c.score < 0
+            for c in candidates
+        )
+    ):
+        raise ValueError("invalid ranking")
     return {
         "case": case,
         "step": step,
@@ -76,7 +89,7 @@ def analyze(case, step):
     }
 
 
-def admitted():
+def admitted() -> bool:
     # Local burst ceiling per warm instance. Edge authentication remains mandatory.
     with lock:
         now = monotonic()
@@ -87,16 +100,35 @@ def admitted():
         return True
 
 
-def route(env):
+def route(env: Mapping[str, str]) -> tuple[str, dict[str, Any]]:
     if env["REQUEST_METHOD"] != "GET":
         return "405 Method Not Allowed", {"error": "Read only"}
-    if env.get("HTTP_SEC_FETCH_SITE") == "cross-site":
+    query = env.get("QUERY_STRING", "")
+    # Authentication redirects may retain the initiating site's Fetch Metadata.
+    probe_navigation = (
+        query in ("health=1", "ready=1")
+        and env.get("HTTP_SEC_FETCH_MODE") == "navigate"
+        and env.get("HTTP_SEC_FETCH_DEST") == "document"
+    )
+    if not probe_navigation and env.get("HTTP_SEC_FETCH_SITE") not in (
+        None,
+        "same-origin",
+        "none",
+    ):
         return "403 Forbidden", {"error": "Same origin required"}
     if not admitted():
         return "429 Too Many Requests", {"error": "Retry in one minute"}
-    query = env.get("QUERY_STRING", "")
     if query == "health=1":
         return "200 OK", {"status": "ok", "profile": "synthetic-replay"}
+    if query == "ready=1":
+        probe = analyze("checkout", 8)
+        if (
+            probe["alerts"] != [{"service": "checkout", "minute": 7}]
+            or probe["ranking"][0]["service"] != "checkout"
+            or probe["series"]["checkout"][-1][0] != 418
+        ):
+            raise ValueError("unexpected replay result")
+        return "200 OK", {"status": "ready", "profile": "synthetic-replay"}
     invalid = "400 Bad Request", {"error": "Unknown replay selection"}
     if len(query) > 80:
         return invalid
@@ -119,18 +151,31 @@ def route(env):
     return "200 OK", analyze(case, int(minute))
 
 
-def app(environ, start_response):
+def app(environ: Mapping[str, str], start_response: Callable) -> list[bytes]:
     try:
         status, data = route(environ)
         body = json.dumps(data, allow_nan=False).encode()
-    except (TypeError, ValueError, KeyError, IndexError, ArithmeticError, RuntimeError):
+    except (
+        TypeError,
+        ValueError,
+        LookupError,
+        ArithmeticError,
+        RuntimeError,
+        OSError,
+        AttributeError,
+    ):
+        # At the WSGI boundary, never send or log request data or exception text.
+        print('{"event":"replay_unavailable","status":503}', file=sys.stderr)
         status, body = "503 Service Unavailable", b'{"error":"Replay unavailable"}'
     headers = [
         ("Content-Type", "application/json"),
         ("Cache-Control", "no-store"),
+        ("Cross-Origin-Resource-Policy", "same-origin"),
         ("X-Content-Type-Options", "nosniff"),
         ("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"),
     ]
+    if status.startswith("429"):
+        headers.append(("Retry-After", "60"))
     if status.startswith("405"):
         headers.append(("Allow", "GET"))
     start_response(status, headers)

@@ -101,7 +101,7 @@ def verify(reply, values, compact):
     return s
 
 
-def infer(binary, model, values, compact, timeout):
+def infer(binary, model, values, compact, timeout) -> dict[str, str | float]:
     payload = json.dumps({"changes": values}, sort_keys=True, separators=(",", ":"))
     prompt = f"<|im_start|>system\n{COMPACT if compact else SYSTEM}<|im_end|>\n<|im_start|>user\n{payload}<|im_end|>\n<|im_start|>assistant\n"
     args = [
@@ -181,7 +181,6 @@ def execute(folder, dev):
     del gold
     deadline = monotonic() + (70 if dev else 300)
     for i, rows in enumerate(inputs):
-        result = {}
         for arm in (
             ["peak", "median", "original", "compact"]
             if i % 2 == 0
@@ -189,6 +188,7 @@ def execute(folder, dev):
         ):
             if monotonic() >= deadline or shutil.disk_usage(folder).free < 10 * 1024**3:
                 raise RuntimeError("budget exhausted")
+            record: dict[str, str | float]
             start = monotonic()
             values = summary(rows, arm in ("median", "compact"))
             if arm in ("peak", "median"):
@@ -201,7 +201,6 @@ def execute(folder, dev):
             record["peak_child_bytes"] = resource.getrusage(
                 resource.RUSAGE_CHILDREN
             ).ru_maxrss
-            result[arm] = record
             save(folder / f"{i}-{arm}", record)
             if record["peak_child_bytes"] > 2 * 1024**3:
                 raise RuntimeError("memory cap")

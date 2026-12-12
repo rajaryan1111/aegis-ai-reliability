@@ -1,5 +1,20 @@
 # Research worklog
 
+## 12 December · replay engineering quality
+
+Base e6e6e4e. [Prospective criteria and reproducibility](../research/experiments/quality/README.md). The P6 and P7 evidence digests matched. The first CPU development attempt failed during Metal initialization. The explicit CPU run produced empty stdout with logging disabled. Its 32 captured decisions are invalid. The corrected probe used a fresh sealed set and blocked unsupported responses. The deterministic median performed best on this restricted rule. Private outputs and model weights remain outside Git.
+
+| Artifact | SHA-256 |
+|---|---|
+| Failed capture receipt | f2f415272d7615a679e1192e5746d5f2f1fee3f7a80d19f20d92655cdcf7e995 |
+| Corrected input seal | c5c123abef4a35175fd926b77a72c15d76438369b53713803293e943bba39989 |
+| Corrected prediction receipt | cc47f1be1ff11265da8f2c7f74df78f8e79bda6b6fc414ab18dabbda1702918d |
+| Reproduced score including timing | fe249dc3aa7e0d15cda329d55f74a7498272f97b03772ed8a5f296b8651e6ea3 |
+
+Signed-in Chrome checked both themes at 320, 375, 390, 768, 844, 1024, 1280, 1440 and 1920 px. No horizontal overflow was observed. History, service filters, hover, exact samples, empty results, keyboard endpoints and refresh were exercised. The first preview incorrectly denied direct status navigation. Two new redirect regressions failed before the correction and passed afterward. Both status routes and minute changes passed in the corrected preview.
+
+At 1280 px, three isolated reloads per build gave median LCP 116 to 84 ms and CLS about 0.000055 on both. These in-memory browser measurements omit the network. Three signed-in Chrome reloads to visible service health measured 453 to 458 ms median including automation overhead. There is no demonstrated live speedup. No field INP, Lighthouse score or screen-reader certification is claimed. The [browser harness](../research/experiments/quality/browser.mjs) checked 36 combinations and four injected failures. Local port binding and PostgreSQL shared memory are restricted. Use Linux CI for the database regression gate.
+
 ## 12 December · protected replay verification
 
 The accepted P7 branch and merge 88dea52 differed by zero files. The [protected build](PROTECTED_REPLAY.md) retains the P2 source and dependency locks. The original small-screen table needed horizontal scrolling. The revision exposes each service as a labeled row. The authorized preview showed the cart breach at 343 ms in minute 7 and checkout at 418 ms in minute 8. Keyboard boundaries, filtering, chart selection, refresh, an empty result and offline recovery were exercised at widths including 390, 768 and 1366. Unknown scope returned 400 and POST returned 405.

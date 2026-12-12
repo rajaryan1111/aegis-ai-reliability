@@ -25,3 +25,26 @@ Primary endpoint is correct released service / all 12 positives. Compare compact
 The initial instrument at 5e37fee recorded 32 empty stdout streams. Its sealed receipt remains a failed software run, unsuitable for judging the model. A neutral JSON control with and without log suppression isolated the cause. Remove log suppression, accept only one complete JSON object with an optional exact JSON fence and CLI end marker, reject duplicate keys and retain all schema and evidence tests. Retain both original prompts. Do not regenerate the original observations.
 
 Before generating new cases, freeze a second independent diagnostic under the same comparisons and scoring. Development seed 76109, one case per system. Require four nonempty captures or stop. Seed 84197, two systems, three persistent incidents per system with one isolated stronger late distractor in each, one ambiguity control and one quiet control in total. Persistent values are [6 + system, 5, 6], late distraction is 10. Maximum four development and 16 test calls, serial, 20 seconds each, total wall caps 70 and 300 seconds respectively. Use only this new set to assess the corrected instrument. This is a small exploratory follow-up, with no model promotion. No further tuning or inference rounds.
+
+## Reproduction and limitations
+
+The two frozen remote revisions are `5e37fee` (failed capture) and `323acef` (corrected). The local commits recorded in receipts have equivalent trees. For the corrected run, use Python 3.12 in the existing models environment on the qualified Mac. Both the CLI binary from the reviewed b13171 archive and the local Qwen GGUF are hashed before use. CPU startup is included in each call. The post-study type cleanup leaves the reproduced score unchanged.
+
+Use `python -m research.experiments.quality.probe score "$existing_private_directory"` for receipt verification and offline scoring. Compare the receipt and score against trusted hashes in the worklog. No inference is required. For an independent reproduction on a qualified host only, use a clean checkout of the frozen revision and new private directories outside Git. Run the same command with `dev` instead of `score`, confirm all four development output fields are nonempty, then use `test` once with a different directory. Never replace failed cases. The generator has access to labels. The subprocess receives only standardized measurements and a fixed instruction. The CLI probe differs from the P6 JSON server. It cannot explain the internal cause of an abstention. Confidence calibration is unavailable for categorical abstain/select outputs. The tiny balanced control set and injection rule preclude claims about field rates.
+
+## Browser regression
+
+Use the locked Python project and a local Node environment with Playwright and Chromium already installed. No credentials, server or network connection are needed. From the repository root run the following.
+
+```sh
+python -m research.experiments.quality.browser_cases | node --input-type=module -e '
+import { chromium } from "playwright";
+import { verifyReplay } from "./research/experiments/quality/browser.mjs";
+let input = "";
+for await (const chunk of process.stdin) input += chunk;
+const browser = await chromium.launch();
+try { console.log(await verifyReplay(await browser.newPage(), JSON.parse(input))); }
+finally { await browser.close(); }'
+```
+
+The harness supplies actual WSGI responses to the browser at an isolated test origin. It checks all case-minute combinations against the rendered counts, chart, service rows, ranking and history. Only fault tests replace responses with explicit denials, bad data and an unavailable service. The lab measurements cover rendering. Check hosted authorization, headers and network behavior separately.
