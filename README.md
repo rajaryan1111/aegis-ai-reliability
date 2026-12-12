@@ -1,5 +1,7 @@
 # AEGIS — AI Reliability Intelligence Platform
 
+[Technical handover and product assessment](docs/strategy/README.md) · [Run locally](docs/strategy/handover.md) · [Proposed roadmap for review](docs/strategy/roadmap.md)
+
 AEGIS detects latency incidents, ranks affected services and presents the evidence behind an investigation. The local operator workflow separates approval, execution and independent recovery checks. The private MVP and two approved P7 software studies passed their bounded gates. Independent scientific validation and public release remain open.
 
 **[Protected replay](docs/PROTECTED_REPLAY.md)** runs the detector and ranker on three synthetic scenarios. Compare checkout at minutes 6 and 7 to see how the first breach changes the ranking. The [local operator](research/experiments/p5/README.md) keeps approvals and audit history on the trusted host.
