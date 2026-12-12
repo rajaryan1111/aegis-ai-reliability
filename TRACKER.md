@@ -1,5 +1,7 @@
 # Execution tracker
 
+**12 December · real-stack qualification.** Approved from PR #15 at `72db972`. [Scope, stops and frozen evaluation](research/experiments/stack/PROTOCOL.md). RS1 sustained run, RS2 new diagnostic cuts, RS3 vendor and security boundaries, RS4 demonstration and delivery. No public rollout or later milestone.
+
 **12 December · integrations and experience.** [Approved plan](research/experiments/integration/README.md) recorded. II1–II4 local acceptance passed. [Results](research/experiments/integration/RESULTS.md) cover 12 verified versions, a 54-task software rehearsal and browser checks. Hosted status needs authorized reauthentication. No deployment, promotion, human study or pilot. Check GitHub for integration status.
 
 **12 December · separate controlled release investigation.** Owner authorized [01–05](research/experiments/controlled/README.md) on the accepted PR #13 main. CR1–CR5 local gates passed. [Evidence](research/experiments/controlled/RESULTS.md) and [demo](docs/CONTROLLED_RELEASE.md) cover 24 first decisions, two late versions, resource limits and browser checks. 334 local tests passed across the four profiles, seven skipped. GitHub is authoritative for PR and main CI. No later milestone authorized.

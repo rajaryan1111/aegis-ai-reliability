@@ -1,5 +1,7 @@
 # Research worklog
 
+**12 December · real-stack qualification.** Approved from PR #15 at `72db972`. [Scope, stops and frozen evaluation](../research/experiments/stack/PROTOCOL.md). RS1 sustained run, RS2 new diagnostic cuts, RS3 vendor and security boundaries, RS4 demonstration and delivery. No public rollout or later milestone.
+
 ## 12 December · industry integration and experience results
 
 [Acceptance](../research/experiments/integration/RESULTS.md) used one fresh capture at `3085b81`. Eleven initial cases and one late version passed. The three-arm protocol was preregistered at `6d57117`. Software rehearsed 54 assignments without any human enrollment. No independent deployment or vendor-server result is claimed.

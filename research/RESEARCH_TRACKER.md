@@ -1,5 +1,7 @@
 # Research tracker
 
+**12 December · real-stack qualification.** Approved from PR #15 at `72db972`. [Scope, stops and frozen evaluation](experiments/stack/PROTOCOL.md). RS1 sustained run, RS2 new diagnostic cuts, RS3 vendor and security boundaries, RS4 demonstration and delivery. No public rollout or later milestone.
+
 **12 December · industry integration result.** [Fresh owned evaluation and blinded software rehearsal](experiments/integration/RESULTS.md). Preserve 11 cases, 12 versions and the 54 software assignments without tuning or treating them as humans.
 
 **12 December · responder preparation.** [Predeclared arm assignment and scoring](experiments/responders/PROTOCOL.md) for [fresh integration cases](experiments/integration/README.md). Software rehearsal only. No prior sealed cases or independent respondents.
