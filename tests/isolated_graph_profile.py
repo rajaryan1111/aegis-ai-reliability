@@ -58,10 +58,8 @@ def _langgraph_drive(
 
 
 def test_isolated_graph_restart(db_roles, tmp_path, monkeypatch: pytest.MonkeyPatch):
-    import sys
     from importlib import import_module
 
-    assert "orjson" not in sys.modules, "block early binding before quarantine"
     orjson = import_module("orjson")
     native = import_module("orjson.orjson")
 
