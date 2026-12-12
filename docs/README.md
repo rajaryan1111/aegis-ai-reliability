@@ -1,5 +1,7 @@
 # Canonical documentation
 
+[Controlled release investigation](CONTROLLED_RELEASE.md) · [Acceptance evidence](../research/experiments/controlled/RESULTS.md)
+
 [Run and verify the native foundation](LOCAL_FOUNDATION.md)
 
 | Responsibility | Authoritative documents |

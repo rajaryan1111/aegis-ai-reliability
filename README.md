@@ -1,5 +1,9 @@
 # AEGIS — AI Reliability Intelligence Platform
 
+**[Investigate a checkout release locally](docs/CONTROLLED_RELEASE.md)** · [Measured results](research/experiments/controlled/RESULTS.md)
+
+Run `uv sync --locked --no-dev --group live` and `uv run --no-sync python -m research.experiments.controlled demo`. The local read-only viewer compares checkout revisions using actual HTTP calls and linked OpenTelemetry spans. Faults and workloads are controlled. No paid services or recovery actions.
+
 [Technical handover and product assessment](docs/strategy/README.md) · [Run locally](docs/strategy/handover.md) · [Proposed roadmap for review](docs/strategy/roadmap.md)
 
 AEGIS detects latency incidents, ranks affected services and presents the evidence behind an investigation. The local operator workflow separates approval, execution and independent recovery checks. The private MVP and two approved P7 software studies passed their bounded gates. Independent scientific validation and public release remain open.

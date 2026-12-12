@@ -28,3 +28,17 @@ Score first decisions including failures. Positive detection is any condition ex
 ## Admission and evidence
 
 Use a non-root account on the 8 GiB M3. One serial workload, three loopback listeners, SDK local export only. Reserve ≥10 GiB free, cap workload process RSS at 512 MiB, evidence at 32 MiB per run, 64 requests per case, 12 cases and 180 s per session. Abort on limit or sustained memory pressure. Record wall time, process CPU, peak RSS, free disk, storage growth, swap and first healthy signal. No paid services. Never commit runtime evidence, labels, access codes or keys. Owner-only local evidence expires after 30 days. Bind every decision to its cutoff and input digest. Cleanly stop twice and verify offline reconstruction before acceptance.
+
+## Reproduction after the freeze
+
+[Measured results](RESULTS.md) · [Run and clean up](../../../docs/CONTROLLED_RELEASE.md)
+
+For developer checks use `uv sync --locked`, then `uv run --no-sync python -m pytest -q tests/test_controlled.py tests/test_live_ledger.py tests/test_live_workload.py tests/test_live_diagnosis.py tests/test_ingestion.py tests/test_detection.py`. The benchmark command creates one new experiment. Verify its UUID in a separate process. The scorer uses only the first decision for its case table and verifies late recovery separately. A missing signed receipt is a failed capture. Keep the failure record and never exclude an attempted session from a report.
+
+For the optional browser check, use an installed Chrome and Playwright with Node 24. Start `view` on a verified benchmark UUID. Set AEGIS_PLAYWRIGHT to the existing module directory and AEGIS_TEST_CHROME to the browser executable. From the repository root, pass the printed origin without a trailing slash and pipe the temporary grant file directly to stdin. Do not send its contents on the command line or commit it.
+
+```sh
+node research/experiments/controlled/browser.mjs "$LOCAL_ORIGIN" < "$PRIVATE_CODE_FILE"
+```
+
+The run commands intentionally leave raw observations, controller plans, grants and keys out of published evidence. This single-host workflow does not support external intake or remote authorization.

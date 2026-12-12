@@ -1,5 +1,11 @@
 # Research worklog
 
+## 12 December · controlled investigation verification
+
+[Results](../research/experiments/controlled/RESULTS.md) from two serial sessions at `8a9d6db` cover all 24 planned first decisions, two later decisions, resource measurements and signed replay checks. A separate interactive CLI smoke verified the live transition and closed viewer. The recorded Chrome check used private input over stdin. No privileged or public release change.
+
+Local `tests` passed 303 with seven optional skips, `tests/graph_profile.py` passed 13, guarded isolated graph passed one and `model_tests` passed 17. Total 334 passing. Optional MLflow, Chrome operator, guest and encoder profiles remain separate. Existing Starlette TestClient deprecation observed. Changed Python files passed Ruff and formatting. Base-only Pyright could not see optional packages. Full Pyright passed on 73 files with the separate locked model and graph package paths and test root available for static import resolution. P5 build and npm audit passed. Operational uv audit passed for 46 packages. The isolated graph advisory guard still records the four existing orjson advisories. Scoped Semgrep reported zero findings in the replay rules for inference, scoring and client plus local binding, command and logging checks on 12 Python targets. Use GitHub checks for final CI status.
+
 ## 12 December · controlled release investigation
 
 Verified origin main `ae30cca` before creating `codex/controlled-release-investigation` in an isolated worktree. [Owner amendment and fixed criteria](../research/experiments/controlled/README.md). The commercial deployment and recovery path are excluded.

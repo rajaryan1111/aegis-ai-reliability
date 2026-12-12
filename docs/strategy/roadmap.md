@@ -1,5 +1,7 @@
 # From replay to a controlled investigation
 
+> **Decision recorded.** The [separate owner amendment](../../research/experiments/controlled/README.md) covers only 01–05. The remaining options below are still proposals.
+
 [Decision brief](README.md) · [Feature estimates](features.md) · [Risk register](risks.md)
 
 **Owner decision pending.** These are proposed delivery milestones outside the accepted phase structure. None grants network, customer, model, publication or intervention authority. Do not begin a later milestone because an earlier one works.
