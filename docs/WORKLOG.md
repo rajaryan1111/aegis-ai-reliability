@@ -1,5 +1,11 @@
 # Research worklog
 
+## 12 December · protected replay verification
+
+The accepted P7 branch and merge 88dea52 differed by zero files. The [protected build](PROTECTED_REPLAY.md) retains the P2 source and dependency locks. The original small-screen table needed horizontal scrolling. The revision exposes each service as a labeled row. The authorized preview showed the cart breach at 343 ms in minute 7 and checkout at 418 ms in minute 8. Keyboard boundaries, filtering, chart selection, refresh, an empty result and offline recovery were exercised at widths including 390, 768 and 1366. Unknown scope returned 400 and POST returned 405.
+
+All 13 preview tests passed including 36 case-minute pairs. The local targeted run had 21 passes, two skips and 19 setup errors from restricted PostgreSQL shared memory. Use Linux CI for integration evidence. React build, JS syntax, Ruff, Pyright and scoped redacted Gitleaks passed. Registry access failed locally. Three offline Semgrep rules checked selected process, external data and DOM sinks. This limited scan does not establish broad vulnerability coverage. No hosted inference, training or live intervention ran.
+
 ## 12 December · P7 two-study acceptance
 
 The owner selected temporal reconstruction and masked-topology transfer as a bounded milestone. Commit `d09af38` froze both protocols, generators, variant lists, resource guards and scorers before creating any final inputs. All 10 temporal and seven graph variants returned results at each of three seeds. The private code review checked that evaluator-only test labels were absent from model input files. The sealed report reproduced, and a second calculation from raw flags and rankings matched both primary point estimates. Both grouped intervals included zero. No candidate was promoted.

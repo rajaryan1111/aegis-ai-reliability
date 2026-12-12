@@ -25,16 +25,7 @@ from aegis.lab import control, initialize
 from research.experiments.p4.demo import run, scenario
 from research.experiments.p4.simulation import review
 
-STYLE = """
-*{box-sizing:border-box}body{margin:0;overflow-wrap:anywhere;background:#f6f7f5;color:#172721;font:1rem/1.55 Inter,system-ui,sans-serif}
-header{background:#193c34;color:white;padding:.8rem max(5vw,1rem);font-weight:650}main{max-width:78rem;margin:auto;padding:2rem max(4vw,1rem)}
-h1{font-size:clamp(1.65rem,4vw,2.6rem);margin:.75rem 0}h2,summary{font-size:1.2rem;font-weight:650}
-section,details{margin:1rem 0;padding:1.2rem;background:white;border:1px solid #bacac2;border-radius:.5rem}
-button,input{font:inherit;padding:.5rem;margin:.45rem 0;max-width:100%}button{background:#193c34;color:#fff;border:0;cursor:pointer;padding:.65rem 1rem}button+button{background:#fff;color:#193c34;border:1px solid}pre{white-space:pre-wrap;overflow-wrap:anywhere}tr:target{background:#fff0c4}
-a{color:#075d50}summary{cursor:pointer}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:.45rem;border-bottom:1px solid #cedbd3}
-caption{text-align:left;font-weight:650;margin-bottom:.6rem}code{overflow-wrap:anywhere}td{overflow-wrap:anywhere}.scroll{overflow:auto}
-:focus-visible{outline:3px solid #b35404;outline-offset:3px}.skip{position:absolute;left:-100vw}.skip:focus{left:1rem;background:white;padding:.4rem}
-"""
+STYLE = (Path(__file__).with_name("ui") / "console.css").read_text(encoding="utf-8")
 
 
 def text(value):
@@ -43,7 +34,7 @@ def text(value):
 
 def page(title, body, *, mode="Offline simulation"):
     return HTMLResponse(f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{text(title)} · AEGIS</title><style>{STYLE}</style>
-<body><a class="skip" href="#main">Skip to content</a><header>AEGIS · {text(mode)}</header><main id="main" tabindex="-1">{body}</main></body></html>""")
+<body><a class="skip" href="#main">Skip to content</a><header><div class="frame bar"><strong class="brand">AEGIS</strong><span class="scope">{text(mode)}</span></div></header><main id="main" tabindex="-1">{body}</main></body></html>""")
 
 
 def table(caption, columns, rows, *, timeline=False):
@@ -122,6 +113,13 @@ def investigation(data):
 
 def detail(data, integrity=None):
     body = f'<nav><a href="/">All incidents</a></nav><h1>Incident evidence</h1><p>Incident <code>{text(data["incident"])}</code><br>Target <code>{text(data["target"])}</code><br>Generation {text(data["generation"])} · Simulation minute {text(data["minute"])} · Fault enabled: {text(data["fault"])}</p>'
+    if data["samples"]:
+        sample = data["samples"][-1]
+        body += f"""<div class="metrics">
+        <div>Last sample<strong>Min {text(sample["minute"])}</strong></div>
+        <div>p95 latency<strong>{text(sample["latency"])} ms</strong></div>
+        <div>Errors<strong>{text(sample["errors"])}</strong></div>
+        <div>Requests<strong>{text(sample["requests"])}</strong></div></div>"""
     body += investigation(data)
     body += "<h2>Incident timeline</h2>"
     for action in data["actions"]:
