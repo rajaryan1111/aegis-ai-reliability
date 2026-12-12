@@ -457,3 +457,7 @@ The host sampler passed its named-process/unit test and a one-reading macOS smok
 ## 11 December · isolated workload and recovery boundaries
 
 The digest-pinned ARM64 workload served 600 requests over ten minutes. A second run failed the 10 GiB disk gate after 277.60 seconds. Replay through the existing incident and investigation path, 21 native loop tests and six target store tests passed together (28 total). Eight health-probe tests passed, including stale timestamps, changed generation and incomplete windows. An Ed25519-signed restore checkpoint rejected truncated history, and a failed target-commit audit insert rolled back both the flag and its receipt. The live recovery and rollback gate remains open.
+
+### CR1–CR4 implementation freeze
+
+Protocol at `8a40920`. The isolated live dependency group pins the Apache-2.0 OpenTelemetry SDK 1.46.1, API 1.46.1 and semantic conventions 0.67b1 by lock hashes. No external exporter. SDK response histograms reconcile counts and status against server spans. Workload, admission, report, viewer and adjacent ingestion/detection tests passed 52/52 before the measured trial. A pre-freeze review reproduced and fixed future arrival leakage in recut citations and a misleading release contrast confined to downstream spans. Prior phases and protected replay files unchanged.

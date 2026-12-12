@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Release investigation · AEGIS</title>
+  <link rel="stylesheet" href="/console.css">
+  <link rel="stylesheet" href="/live.css">
+  <script type="module" src="/live.js"></script>
+</head>
+<body>
+<a href="#main" class="skip">Skip to content</a>
+<header><div class="frame bar">
+  <strong class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 22 13 3h3l11 19h-5L14.5 9 7 22zm8 0 4.5-8 4.5 8z"/></svg>AEGIS</strong>
+  <nav id="nav" aria-label="Workspace" hidden>
+    <a href="#decision">Decision</a><a href="#comparison">Revisions</a><a href="#explanations">Evidence</a>
+  </nav>
+  <span class="scope">Read-only</span>
+  <label class="appearance"><span class="sr">Theme</span>
+    <select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+  </label>
+</div></header>
+<main class="frame" id="main" tabindex="-1">
+  <div class="row">
+    <div>
+      <div class="scope-line">Local test environment <span id="mode"></span></div>
+      <h1>Release investigation</h1>
+    </div>
+    <div class="actions" id="actions" hidden>
+      <button id="refresh">Refresh</button>
+      <button id="export" disabled>Export text</button>
+      <button id="lock">Lock</button>
+    </div>
+  </div>
+  <p role="alert" id="error" hidden></p>
+  <form id="login" autocomplete="off" method="post">
+    <h2>Open the local viewer</h2>
+    <p>Compare checkout revisions and follow requests through gateway, checkout and inventory. The viewer reads only local observations.</p>
+    <label for="code">Local access code</label>
+    <div class="actions">
+      <input id="code" type="password" required maxlength="256" autocomplete="off" spellcheck="false" aria-describedby="hint">
+      <button type="submit">Open viewer</button>
+    </div>
+    <p class="muted" id="hint">Use the temporary code from the terminal running AEGIS. Lock the viewer when you finish.</p>
+  </form>
+  <noscript>Enable JavaScript to view local decisions.</noscript>
+  <p id="status" role="status" tabindex="-1"></p>
+  <div id="results" hidden>
+    <div class="row tools">
+      <div class="picker">
+        <label for="cases">Investigations</label>
+        <select id="cases" aria-controls="packet"></select>
+        <button id="back" aria-label="Previous decision" aria-controls="packet">←</button>
+        <button id="forward" aria-label="Next decision" aria-controls="packet">→</button>
+      </div>
+      <details id="guide">
+        <summary>How to read this</summary>
+        <p>Start with the next check. Compare the original checkout (v1) with the rollout (v2) and the time both spent in inventory. A shared slowdown can make a release look responsible.</p>
+        <p>In the list, 3.2 means case 3, decision 2. Each decision freezes what had arrived by the decision time. Late data can support a new version. Follow a numbered reference to check the source digest. Exported text stays on this device. Keep it private.</p>
+      </details>
+    </div>
+    <article id="packet" aria-labelledby="summary">
+      <div class="report">
+        <div id="decision" tabindex="-1">
+          <div class="row">
+            <strong id="classification"></strong>
+            <span id="cutoff" class="muted"></span>
+          </div>
+          <h2 id="summary"></h2>
+          <p id="confidence"></p>
+          <ul id="missing" class="warn"></ul>
+          <div class="check">
+            <h3>Next check</h3>
+            <p id="next"></p><span id="nextRefs"></span>
+          </div>
+        </div>
+        <div id="events">
+          <h2>Timeline <span class="muted">UTC</span></h2>
+          <ol id="timeline"></ol>
+          <p id="onset"></p>
+          <p id="freshness" class="muted"></p>
+        </div>
+        <div id="comparison" tabindex="-1">
+          <h2>Checkout revisions</h2>
+          <p id="deployment" class="muted"></p>
+          <table aria-label="Request counts and median times by checkout revision">
+            <thead><tr><th>Revision</th><th>Requests</th><th>Errors</th><th>Checkout</th><th>Inventory</th><th>Source</th></tr></thead>
+            <tbody id="revisions"></tbody>
+          </table>
+          <p class="muted">Medians per revision. Inventory time is included in checkout.</p>
+        </div>
+        <div id="service-view">
+          <h2>Service health</h2>
+          <p class="muted">Gateway → Checkout → Inventory</p>
+          <table aria-label="Observed services and warm-up baseline">
+            <thead><tr><th>Service</th><th>Requests</th><th>Errors</th><th>Baseline</th><th>Median</th><th>Source</th></tr></thead>
+            <tbody id="health"></tbody>
+          </table>
+          <p class="muted">Baseline is the warm-up median. Missing values are marked with a dash.</p>
+        </div>
+      </div>
+      <div class="evidence" id="explanations" tabindex="-1">
+        <h2>Possible explanations</h2>
+        <div id="ranking"></div>
+        <details id="sources">
+          <summary>Evidence references</summary>
+          <ol id="references"></ol>
+        </details>
+        <p class="muted" id="identifier"></p>
+      </div>
+    </article>
+  </div>
+</main>
+</body>
+</html>

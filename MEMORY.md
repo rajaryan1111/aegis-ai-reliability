@@ -45,3 +45,5 @@ Active branch codex/p3-scoped-retrieval. R06 has a [local hybrid pilot](research
 The review after 0ecbb10 preserves the original private manifest and uses a revision-specific evaluator directory for the staging-volume correction. Resolve the current directory using the evaluator handoff, and use the checkout pinned inside its manifest for scoring. The reviewer still needs only the existing two-file ZIP.
 
 The owner approved the SciFact reference study and offline-only P4 exception. Public-study results and reproducibility records are in research/experiments/scifact. PR #4 carries P3 and the external study; draft PR #5 carries the offline fixture loop. Continue engineering from the appropriate branch. Keep the original d5d9044 study manifest and its outstanding human validation separate. Live P4 admission, both merges and later-phase gates require their recorded decisions.
+
+Controlled lab checkpoint · code freeze after focused tests. Use the controlled CLI and fresh owner-only evidence directories. Never rerun a scored case to improve it.
