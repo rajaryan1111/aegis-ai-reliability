@@ -29,7 +29,7 @@ h3{margin-top:18px;font-size:15px}
 .muted,label,.legend,.player,.metrics,th{color:var(--muted);font-size:13px}
 p{margin-top:10px;max-width:86ch}
 button,select,input{font:inherit;max-width:100%;accent-color:var(--accent)}
-button,select,input:not([type=range]){background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 11px;min-height:36px}
+button,select,input:not([type=range]){background:var(--paper);color:var(--ink);border:1px solid #778794;border-radius:6px;padding:7px 11px;min-height:36px}
 select,button,summary,input[type=range]{cursor:pointer}
 select{margin-left:8px;font-weight:500}
 button:disabled{cursor:default;opacity:.45}
@@ -119,7 +119,7 @@ form button{margin:10px 6px 0 0}
 :root[data-theme="dark"]{color-scheme:dark;--bg:#0f151a;--paper:#161f26;--ink:#eef3f6;--muted:#a5b5c2;--line:#34414c;
  --accent:#5cddc4;--tint:#15352f;--warn:#ffb17b;--bar:#0a1014}
 .appearance{margin-left:-28px}
-#theme{background:var(--bar);color:white;border-color:#61727a;color-scheme:dark}
+#theme{background:var(--bar);color:white;border-color:#82949c;color-scheme:dark}
 #theme option{color:white;background:#11222b}
 .player button, #time, select, summary, header a{min-height:44px}
 .player button{min-width:44px}

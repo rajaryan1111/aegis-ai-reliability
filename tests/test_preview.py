@@ -234,3 +234,54 @@ def test_replay_survives_unavailable_log(monkeypatch):
         patch.setattr(replay.sys, "stderr", Closed())
         result = request("ready=1")
     assert result[0] == 200 and result[1]["status"] == "ready"
+
+
+def test_release_sandbox_and_import_boundary():
+    import ast
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    ui = root / "research/experiments/p5/ui"
+    config = json.loads((ui / "vercel.json").read_text())
+    assert config["functions"] == {"api/replay.py": {"maxDuration": 10}}
+    assert len(config["headers"]) == 1 and config["headers"][0]["source"] == "/(.*)"
+    headers = {item["key"]: item["value"] for item in config["headers"][0]["headers"]}
+    assert headers["Referrer-Policy"] == "no-referrer"
+    assert headers["X-Frame-Options"] == "DENY"
+    policy = {s.strip() for s in headers["Content-Security-Policy"].split(";")}
+    assert policy == {
+        "default-src 'none'",
+        "style-src 'self'",
+        "script-src 'self'",
+        "connect-src 'self'",
+        "img-src 'self' data:",
+        "frame-ancestors 'none'",
+        "base-uri 'none'",
+        "form-action 'none'",
+    }
+    allowed = {
+        "collections",
+        "collections.abc",
+        "dataclasses",
+        "datetime",
+        "statistics",
+        "aegis.detection",
+        "math",
+        "json",
+        "sys",
+        "threading",
+        "time",
+        "typing",
+        "urllib.parse",
+        "uuid",
+    }
+    for file in (
+        ui / "api/replay.py",
+        root / "aegis/detection.py",
+        root / "aegis/__init__.py",
+    ):
+        for node in ast.walk(ast.parse(file.read_text())):
+            if isinstance(node, ast.ImportFrom):
+                assert node.level == 0 and node.module in allowed
+            if isinstance(node, ast.Import):
+                assert all(alias.name in allowed for alias in node.names)

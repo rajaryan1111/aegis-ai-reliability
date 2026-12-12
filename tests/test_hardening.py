@@ -61,3 +61,24 @@ def test_abstentions_do_not_inflate_top_k_or_precision():
     scores = metrics([accept, reject, accept], [{"target": t} for t in (0, 1, None)])
     assert scores["top3"] == scores["mrr"] == scores["precision"] == 0.5
     assert scores["control_rate"] == 1
+
+
+def test_graph_quarantine_is_version_and_advisory_specific():
+    from scripts.check_graph_audit import quarantined
+
+    report = (
+        "Found 4 known vulnerabilities and no adverse project statuses in 19 packages\n"
+        "orjson 3.13.0 has 4 known vulnerabilities:\n"
+    ) + "".join(
+        f"- PYSEC-2026-{n}: example\n  No fix versions available\n"
+        for n in range(4403, 4407)
+    )
+    assert quarantined(report)
+    for original, changed in (
+        ("3.13.0", "3.13.1"),
+        ("4403", "4407"),
+        ("No fix", "Fix"),
+        ("4 known", "5 known"),
+        ("no adverse", "one adverse"),
+    ):
+        assert not quarantined(report.replace(original, changed, 1))
