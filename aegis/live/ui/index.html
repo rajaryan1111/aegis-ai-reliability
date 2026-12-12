@@ -45,9 +45,9 @@
   </form>
   <details id="setup">
     <summary>Start a demo or connect a source</summary>
-    <p>Use a terminal in the project folder. For the demo, run these commands and open the local address shown there.</p>
-    <pre>uv sync --locked --no-dev --group live
-uv run --no-sync python -m aegis.live demo</pre>
+    <p>Use a terminal in the project folder. The quick demo runs real local orders with simulated monitoring and deployment APIs. Open the address printed by the command.</p>
+    <pre>uv run --locked --no-dev --group live python -m aegis.live demo</pre>
+    <p>For official Prometheus and optional Grafana on Apple Silicon, follow docs/STACK.md. The lab records local traffic. A recorded decision never refreshes its source data.</p>
     <p>For an authorized monitoring source, keep credentials in protected files on this computer. Run setup to create a private template. Edit it locally, then check access before collecting.</p>
     <pre>uv run --no-sync python -m aegis.live setup
 uv run --no-sync python -m aegis.live check
@@ -115,7 +115,7 @@ uv run --no-sync python -m aegis.live collect</pre>
           <h2>Observed timeline <span class="muted">UTC</span></h2>
           <ol id="timeline"></ol>
           <ul id="changes"></ul>
-          <p class="muted" id="releaseGap" hidden>No GitHub deployment evidence available.</p>
+          <p class="muted" id="releaseGap" hidden>No deployment evidence available at this cutoff.</p>
           <p id="onset"></p>
           <p id="freshness" class="muted"></p>
         </div>

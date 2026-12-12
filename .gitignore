@@ -231,3 +231,6 @@ private-backup-*/
 *.dump
 *.gguf
 *.safetensors
+
+# Verified native monitoring distributions for the local walkthrough
+.venv-stack.*/

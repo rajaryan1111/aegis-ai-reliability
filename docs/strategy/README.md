@@ -1,5 +1,7 @@
 # AEGIS decision brief and technical handover
 
+> **13 December 2026.** [Real-stack evidence](../../research/experiments/stack/RESULTS.md) supersedes the earlier integration assessment only. Preserve the historical roadmap below. The next proposed decision is independent read-only source qualification followed by consented responder feasibility.
+
 > **Later integration decision.** The [workspace and software rehearsal](../../research/experiments/integration/RESULTS.md) cover the approved bounded portions of 06–08. The adoption and engineering rubrics remain unchanged.
 
 > **Subsequent owner decision, 12 December.** Items 01–05 were approved as a separate [controlled investigation](../CONTROLLED_RELEASE.md). [Results and updated product assessment](../../research/experiments/controlled/RESULTS.md) supersede the proposal status for that slice. The brief below records the earlier decision point.

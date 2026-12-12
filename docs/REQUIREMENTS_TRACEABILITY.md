@@ -55,3 +55,14 @@ Status reflects the latest tested surface. See [native P1 evidence](LOCAL_FOUNDA
 | II2 | R03, R04, R08 · comparison and context | Arrival, replay, grounded questions, conflicts, observed edges and historical cut tests |
 | II3 | R13, R14 · experience | Authenticated Chrome journey, steps, themes, narrow widths and export |
 | II4 | R16–18 · evaluation | [Preregistration](../research/experiments/responders/PROTOCOL.md), dry run, resource measurements, release gates and limitations |
+
+## Approved real-stack qualification after PR #15
+
+[Owner scope and gates](../research/experiments/stack/PROTOCOL.md) retain existing defaults.
+
+| Work | Requirements | Acceptance evidence |
+|---|---|---|
+| RS1 | R16–18 | Sustained resource and restart record |
+| RS2 | R04–05 | Real scrapes, blinded inputs, signed versions and comparator |
+| RS3 | R09, R14, R17 | Vendor boundaries, denial and failure handling |
+| RS4 | R13–14, R16–18 | Walkthroughs, responder compatibility, browser and deployment checks |

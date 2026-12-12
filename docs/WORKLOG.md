@@ -1,5 +1,9 @@
 # Research worklog
 
+**13 December · real-stack evidence.** [Results](../research/experiments/stack/RESULTS.md) and [reproduction](../research/experiments/stack/README.md). RS1 completed 60 signed windows over 30 minutes. RS2 retained 11/12 first decisions and 3/4 eligible leads. A separately declared startup regression passed. RS3 genuine GitHub events, official Prometheus and Grafana checks passed locally. RS4 native walkthrough and automated responder compatibility complete. The hosted synthetic release is unchanged. Authenticated readiness, add-on details and independent respondents remain open. No pilot or promotion. Check GitHub for merge and main status.
+
+**12 December · real-stack qualification.** Approved from PR #15 at `72db972`. [Scope, stops and frozen evaluation](../research/experiments/stack/PROTOCOL.md). RS1 sustained run, RS2 new diagnostic cuts, RS3 vendor and security boundaries, RS4 demonstration and delivery. No public rollout or later milestone.
+
 ## 12 December · industry integration and experience results
 
 [Acceptance](../research/experiments/integration/RESULTS.md) used one fresh capture at `3085b81`. Eleven initial cases and one late version passed. The three-arm protocol was preregistered at `6d57117`. Software rehearsed 54 assignments without any human enrollment. No independent deployment or vendor-server result is claimed.
@@ -481,3 +485,35 @@ Protocol at `8a40920`. The isolated live dependency group pins the Apache-2.0 Op
 ### II1–II4 implementation checkpoint
 
 Preregistered at `6d57117`. Added owner-configured reads, bounded source reconciliation, scoped report history, question retrieval, authenticated investigation UI and blinded comparison scripts. Preserved the frozen controlled engine and earlier replay CLI. The GitHub adapter found no recent production status for the project. The lab uses measured HTTP traffic with explicit API compatibility peers. No new dependency or protected replay change.
+
+## Real-stack vendor boundary plan
+
+Run the accepted checkout workload from commit 72db972 in a fresh loopback service
+chain. For the GitHub non-production local environment admit v2 only after a
+successful v2 checkout with all three linked service responses healthy. Exercise
+a real unhealthy inventory during the first canary, then a separate healthy
+canary. Publish outcomes through the operator's GitHub CLI only. Record the
+second deployment inactive on teardown. Compare a slow v2 with a simultaneous
+control and a shared outage with both exposed. Use immutable SHA as the v2
+monitoring label for this separate deployment. Do not use remote success time
+as the precise change instant. Do not use this exercise to tune RS2.
+
+## RS2 first capture and focused recovery amendment
+
+Controller 81a6684 captured 384 orders. Eleven of twelve first outcomes matched
+and the delayed version localized checkout. The release immediately after restart
+had no Prometheus rows and safely abstained. Preserve that missed localization.
+[Targeted new restart regression](../research/experiments/stack/RECOVERY.md)
+declared before changing readiness. No changes to the diagnostic algorithm.
+
+## RS1–RS4 verification record
+
+The runtime and diagnostic captures used separate frozen commits and signed
+private receipts. Final local regression accounting is 348 standard tests plus
+two newly added dashboard and executable guard tests, 13 base graph checks,
+one isolated guard and 17 model contracts. Seven optional profiles skipped.
+The changed profile passed Ruff and Pyright, six targeted Semgrep rules over
+29 files, redacted secret scans, and the existing npm build and audit. The
+operational dependency audit reported no known issue across 46 packages.
+Retain four isolated orjson advisories and the pre-existing TestClient warning.
+No paid usage, global installs, protected file change or third-party enrollment.

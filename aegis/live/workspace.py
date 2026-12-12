@@ -45,7 +45,8 @@ def topology(cut: Snapshot) -> list[dict]:
 
 
 def _conflicts(inputs: dict, cut: Snapshot) -> list[str]:
-    prom, github = inputs["prometheus"], inputs["github"]
+    prom = inputs["prometheus"]
+    changes = inputs["rollout"] if "rollout" in inputs else inputs["github"]
     reasons = []
     if prom["status"] != "ok":
         reasons.append("Prometheus recordings are " + prom["status"] + ".")
@@ -69,8 +70,8 @@ def _conflicts(inputs: dict, cut: Snapshot) -> list[str]:
             reasons.append(
                 "Recording totals or medians disagree with the trace window."
             )
-    deployments = github["deployments"]
-    if github["status"] != "ok" or len(deployments) != 1:
+    deployments = changes["deployments"]
+    if changes["status"] != "ok" or len(deployments) != 1:
         reasons.append("A single verified deployment status is unavailable.")
     else:
         release = deployments[0]
@@ -193,6 +194,15 @@ def project(
     history: list[dict],
     cut: Snapshot | None = None,
 ) -> dict:
+    # Only the owned, signed trace path can carry a local journal. A configured
+    # GitHub failure must never be replaced by an alternate change source.
+    local = "rollout" in inputs
+    if local and (cut is None or "github" in inputs):
+        raise ValueError("incompatible rollout journal")
+    change_source, title_text = (
+        ("rollout", "Local rollout journal") if local else ("github", "GitHub")
+    )
+    labels = inputs.get("grafana_labels")
     inputs = visible(inputs, start, end, cutoff)
     if cut is not None:
         if cut.cutoff != cutoff:
@@ -213,12 +223,16 @@ def project(
     p["source_kind"] = (
         "Owned HTTP lab · simulated source APIs" if cut else "Configured sources"
     )
+    if local:
+        p["source_kind"] = "Owned HTTP lab · Prometheus and local rollout journal"
     p["edges"] = topology(cut) if cut else []
     p["grafana"] = inputs["grafana"]
+    if p["grafana"] and labels:
+        p["grafana_labels"] = labels
     p["sources"] = []
     for name, title, ref in (
         ("prometheus", "Prometheus", "P1"),
-        ("github", "GitHub", "G1"),
+        (change_source, title_text, "G1"),
     ):
         data = inputs[name]
         arrival = utc(data["arrival_ns"]) if data["arrival_ns"] else None
@@ -271,7 +285,7 @@ def project(
                 }
             )
     p["releases"] = []
-    for release in inputs["github"]["deployments"]:
+    for release in inputs[change_source]["deployments"]:
         stamp = utc(int(release["time_s"] * SECOND))
         p["releases"].append(
             {
@@ -286,7 +300,7 @@ def project(
         p["timeline"].append(
             {
                 "time": stamp,
-                "label": f"GitHub · {release['service']} {release['revision']} · {release['state']}",
+                "label": f"{title_text} · {release['service']} {release['revision']} · {release['state']}",
             }
         )
         if not cut and release["state"] == "success":

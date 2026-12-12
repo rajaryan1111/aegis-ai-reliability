@@ -4,6 +4,8 @@ AEGIS helps an engineer choose a defensible first check when a service slows nea
 
 [Measured lab results](../research/experiments/integration/RESULTS.md) · [Blinded comparison](../research/experiments/responders/README.md) · [Source governance](INTEGRATION_GUIDE.md) · [Original controlled lab](CONTROLLED_RELEASE.md)
 
+For the [native Prometheus and Grafana lab](STACK.md), use the dedicated launch command. The quick demo below uses compatibility peers. Service-specific Grafana links pass the configured raw source label as `var-service` and epoch-millisecond bounds in UTC. Configure that variable before relying on a service link. A 429 or explicit Retry-After response ends the attempt without automatic retry.
+
 ## Start in two commands
 
 Use Python 3.12, uv, a browser and an ordinary local account. Keep at least 10 GiB free. Run from the repository root on trusted storage. Keep `~/AEGIS-private` outside sync services. The locked installation uses no model, container, database or external monitoring server.

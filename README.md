@@ -1,15 +1,16 @@
 # AEGIS — AI Reliability Intelligence Platform
 
-**[Investigate an incident](docs/INTEGRATION.md)** · [Measured results and limitations](research/experiments/integration/RESULTS.md) · [Responder study toolkit](research/experiments/responders/README.md)
+**[Real-stack walkthrough](docs/STACK.md)** · [Connect your sources](docs/INTEGRATION.md) · [Measured results and limitations](research/experiments/stack/RESULTS.md) · [Responder study toolkit](research/experiments/responders/README.md)
 
 AEGIS helps engineers decide whether to inspect a release, a dependency or a gap in monitoring. The read-only workspace connects bounded Prometheus recordings and GitHub deployment statuses, links out to Grafana and explains the evidence behind a next check.
 
 ```sh
-uv sync --locked --no-dev --group live
-uv run --no-sync python -m aegis.live demo
+uv run --locked --no-dev --group live python -m aegis.live demo
 ```
 
 The demo uses real local OpenTelemetry traffic and simulated provider APIs. Open the printed loopback URL with the temporary local code. Compare cases 1 and 2, then inspect the two versions of case 6. No cloud credentials or paid service required.
+
+For actual monitoring, the [Apple Silicon lab](docs/STACK.md#native-lab-setup) starts official Prometheus and optional Grafana. A separate owned GitHub deployment test recorded a failed canary, a successful revision and shutdown. The protected hosted application remains a synthetic replay.
 
 [Original controlled checkout comparison](docs/CONTROLLED_RELEASE.md) · [First acceptance results](research/experiments/controlled/RESULTS.md)
 

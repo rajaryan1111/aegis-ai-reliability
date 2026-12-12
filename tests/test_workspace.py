@@ -160,3 +160,25 @@ def test_question_retrieves_both_checkout_measurements():
     why = p["answers"]["why"]
     assert "5.0 ms" in why["text"] and "80.0 ms" in why["text"]
     assert "P1" in why["refs"]
+
+
+def test_local_journal_requires_signed_cut_and_disallows_mixed_context():
+    import pytest
+
+    data = sources()
+    data["rollout"] = data["github"]
+    cutoff = (BASE + 2) * 10**9
+    cut = Snapshot(BASE * 10**9, cutoff, None, ())
+    with pytest.raises(ValueError, match="journal"):
+        project(data, BASE - 6, BASE + 1, cutoff, 1, 1, [], cut)
+    del data["github"]
+    with pytest.raises(ValueError, match="journal"):
+        project(data, BASE - 6, BASE + 1, cutoff, 1, 1, [])
+    packet = project(data, BASE - 6, BASE + 1, cutoff, 1, 1, [], cut)
+    assert packet["outcome"] == "abstain"
+    assert "GitHub" not in str(packet)
+    assert packet["sources"][1]["name"] == "Local rollout journal"
+    assert "Prometheus" in packet["source_kind"]
+    data["rollout"]["arrival_ns"] = cutoff + 1
+    late = project(data, BASE - 6, BASE + 1, cutoff, 1, 1, [], cut)
+    assert late["sources"][1]["status"] == "missing" and not late["releases"]

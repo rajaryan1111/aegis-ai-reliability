@@ -78,6 +78,8 @@ def source(tmp_path):
             if callable(body):
                 body = body()
             self.send_response(body if isinstance(body, int) else 200)
+            if body == 502:
+                self.send_header("Retry-After", "30")
             if body == 302:
                 self.send_header("Location", "/secret")
             self.send_header("Content-Type", "application/json")
@@ -206,6 +208,8 @@ def test_missing_stale_and_bounded_source_failures(source):
         (401, "denied", 1),
         (403, "denied", 1),
         (503, "unavailable", 2),
+        (429, "unavailable", 1),
+        (502, "unavailable", 1),
         (b"{" + b"a" * 300_000, "invalid", 1),
     ]:
         bodies[PROM] = body
@@ -362,3 +366,13 @@ def test_prior_start_with_in_window_outcome(source):
     path, settings, bodies, _ = source
     bodies[GH][0]["created_at"] = "2024-12-31T23:59:42Z"
     assert fetch(configure(path, settings), START, END)["github"]["status"] == "ok"
+
+
+def test_service_specific_grafana_labels_and_interval(source):
+    path, settings, _, _ = source
+    result = fetch(configure(path, settings), START, END)
+    assert result["grafana_labels"] == {"checkout": "pay"}
+    assert result["grafana"].endswith(f"from={START * 1000}&to={END * 1000}")
+    assert "grafana_labels" not in fetch(
+        configure(path, settings | {"grafana": None}), START, END
+    )

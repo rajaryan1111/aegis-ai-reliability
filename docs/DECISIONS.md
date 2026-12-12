@@ -20,3 +20,10 @@ On 11 December 2026 the owner restricted ADR-05's optional LangGraph implementat
 **ADR-09 accepted · 12 December 2026.** For the [owned investigation](../research/experiments/controlled/README.md) only, use three isolated HTTP listeners inside a single process, SDK in-memory collection and immutable owner-scoped local partitions. Reuse P1 publication and P2 ranking. The closed observation schema includes arrivals and trace edges absent from the offline fixture schema. Avoid a second database, network collector, new write route or change to registered imports. Local trust and a single writer do not qualify this adapter for tenant service. Revisit before any shared ingress.
 
 **ADR-10 accepted · 12 December 2026.** The new single-owner CLI may read allowlisted service recordings and scoped deployment metadata. Keep credentials, URL selection and intake off the viewer. Store signed time-cut inputs beside measurements, bind source scope to each history and use the same statistical and abstention gates. Aggregates cannot substitute for parent spans. Use deterministic, cited questions and symptom retrieval without new model or action authority. Revisit before multi-user ingress.
+
+### Real-stack qualification amendment · accepted 12 December 2026
+
+Use the [bounded local protocol](../research/experiments/stack/PROTOCOL.md) to qualify
+the existing adapters. Separate the owned controller's rollout clock from remote
+status publication. Retain both sources' actual provenance. Do not turn the
+read-only adapter into a deployment writer. No new trust or remediation rights.
