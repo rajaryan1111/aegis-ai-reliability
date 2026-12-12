@@ -31,3 +31,7 @@ read-only adapter into a deployment writer. No new trust or remediation rights.
 ### Owner-approved amendment · 13 December 2026
 
 [Advanced diagnostics and product qualification](../research/experiments/diagnostics/PROTOCOL.md). Use the accepted trace engine with offline exclusive-time ranking only. Keep recorded receipts reproducible. Do not promote experimental scores or grant new authority.
+
+### Accepted amendment · 13 December 2026 after PR #17
+
+[Cross-architecture diagnostic replication and complete product experience](../research/experiments/replication/PROTOCOL.md). Measure the incremental value of child-interval union offline. Keep existing runtime decisions, scope, and seven-file hosting surface. Only published controlled aggregates may accompany synthetic examples.

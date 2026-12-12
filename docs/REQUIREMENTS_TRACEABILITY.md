@@ -70,3 +70,7 @@ Status reflects the latest tested surface. See [native P1 evidence](LOCAL_FOUNDA
 ### Owner-approved amendment · 13 December 2026
 
 [Advanced diagnostics and product qualification](../research/experiments/diagnostics/PROTOCOL.md). AD1–2 cover R04–05 and R16 via blinded cuts, signed decisions and calibration checks. AD3 covers R09, R14 and R17 via credential denial and restart. AD4 covers R13–14 and R18 via browser, export, responder and release checks.
+
+### Accepted amendment · 13 December 2026 after PR #17
+
+[Cross-architecture diagnostic replication and complete product experience](../research/experiments/replication/PROTOCOL.md). XR1–2 map R04/05 and R16 to sealed ranking, risk, coverage and signed restoration. XR3 covers R09, R14, R17 through authorized pull checks. XR4 covers R13, R14 and R18 with browser, accessibility, export, release and study checks.

@@ -38,3 +38,7 @@ Owner approved the [industry integration and experience plan](../research/experi
 ### Owner-approved amendment · 13 December 2026
 
 [Advanced diagnostics and product qualification](../research/experiments/diagnostics/PROTOCOL.md). Separate bounded work after PR #16. P0–P7 and external gates retain their status.
+
+### Accepted amendment · 13 December 2026 after PR #17
+
+[Cross-architecture diagnostic replication and complete product experience](../research/experiments/replication/PROTOCOL.md). Separate bounded work after PR #17. Preserve P0–P7. No pilot or recovery.
