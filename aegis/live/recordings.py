@@ -12,7 +12,8 @@ def visible(inputs: dict, start: int, end: int, cutoff: int) -> dict:
     if not 0 < end - start <= 600 or end * SECOND > cutoff:
         raise ValueError("invalid investigation range")
     out = {"grafana": inputs["grafana"]}
-    for name, field in (("prometheus", "rows"), ("github", "deployments")):
+    changes = "rollout" if "rollout" in inputs else "github"
+    for name, field in (("prometheus", "rows"), (changes, "deployments")):
         data = inputs[name]
         received = data.get("arrival_ns")
         rows = data.get(field, [])
