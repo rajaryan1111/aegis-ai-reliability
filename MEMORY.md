@@ -1,6 +1,8 @@
 # Continuation snapshot
 
-**13 December · [A–G completion](research/experiments/replication/PROTOCOL.md)** Owner approved final continuous execution from PR #18, including controlled recovery engineering only within existing boundaries. Exact human action grants remain mandatory. Preserve XR failures. New follow-up isolated.
+**13 December · [Completion freeze](research/experiments/completion/PROTOCOL.md)** Development and validation each 4/4 with wait evidence versus 2/4 prior decisions. Freeze before the single 110-case sealed draw. Real-clock disposable recovery passed ten minutes including three post-action checks. No new native grant.
+
+**13 December · [A–G completion](research/experiments/completion/PROTOCOL.md)** Owner approved final continuous execution from PR #18, including controlled recovery engineering only within existing boundaries. Exact human action grants remain mandatory. Preserve XR failures. New follow-up isolated.
 
 **13 December · [XR results](research/experiments/replication/RESULTS.md)** 130/150 decisions and 160 signed versions restored. The offline rule failed eligible leads, coverage, selective risk and holds. No promotion of experimental diagnosis. Added scoped evidence search, severity explanation, independent reader kit and protected recorded comparisons. Authorized preview and signed-out restrictions verified. Independent administration and 18 engineers outstanding. Retain recovery hold.
 
