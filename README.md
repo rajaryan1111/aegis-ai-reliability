@@ -1,8 +1,17 @@
 # AEGIS — AI Reliability Intelligence Platform
 
-**[Investigate a checkout release locally](docs/CONTROLLED_RELEASE.md)** · [Measured results](research/experiments/controlled/RESULTS.md)
+**[Investigate an incident](docs/INTEGRATION.md)** · [Measured results and limitations](research/experiments/integration/RESULTS.md) · [Responder study toolkit](research/experiments/responders/README.md)
 
-Run `uv sync --locked --no-dev --group live` and `uv run --no-sync python -m research.experiments.controlled demo`. The local read-only viewer compares checkout revisions using actual HTTP calls and linked OpenTelemetry spans. Faults and workloads are controlled. No paid services or recovery actions.
+AEGIS helps engineers decide whether to inspect a release, a dependency or a gap in monitoring. The read-only workspace connects bounded Prometheus recordings and GitHub deployment statuses, links out to Grafana and explains the evidence behind a next check.
+
+```sh
+uv sync --locked --no-dev --group live
+uv run --no-sync python -m aegis.live demo
+```
+
+The demo uses real local OpenTelemetry traffic and simulated provider APIs. Open the printed loopback URL with the temporary local code. Compare cases 1 and 2, then inspect the two versions of case 6. No cloud credentials or paid service required.
+
+[Original controlled checkout comparison](docs/CONTROLLED_RELEASE.md) · [First acceptance results](research/experiments/controlled/RESULTS.md)
 
 [Technical handover and product assessment](docs/strategy/README.md) · [Run locally](docs/strategy/handover.md) · [Proposed roadmap for review](docs/strategy/roadmap.md)
 

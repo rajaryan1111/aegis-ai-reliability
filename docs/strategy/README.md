@@ -1,5 +1,7 @@
 # AEGIS decision brief and technical handover
 
+> **Later integration decision.** The [workspace and software rehearsal](../../research/experiments/integration/RESULTS.md) cover the approved bounded portions of 06–08. The adoption and engineering rubrics remain unchanged.
+
 > **Subsequent owner decision, 12 December.** Items 01–05 were approved as a separate [controlled investigation](../CONTROLLED_RELEASE.md). [Results and updated product assessment](../../research/experiments/controlled/RESULTS.md) supersede the proposal status for that slice. The brief below records the earlier decision point.
 
 12 December 2026 · Accepted baseline [PR 12](https://github.com/rajaryan1111/aegis-ai-reliability/pull/12) · Owner review · No roadmap item authorized

@@ -1,5 +1,7 @@
 # Execution tracker
 
+**12 December · integrations and experience.** [Approved plan](research/experiments/integration/README.md) recorded. II1–II4 local acceptance passed. [Results](research/experiments/integration/RESULTS.md) cover 12 verified versions, a 54-task software rehearsal and browser checks. Hosted status needs authorized reauthentication. No deployment, promotion, human study or pilot. Check GitHub for integration status.
+
 **12 December · separate controlled release investigation.** Owner authorized [01–05](research/experiments/controlled/README.md) on the accepted PR #13 main. CR1–CR5 local gates passed. [Evidence](research/experiments/controlled/RESULTS.md) and [demo](docs/CONTROLLED_RELEASE.md) cover 24 first decisions, two late versions, resource limits and browser checks. 334 local tests passed across the four profiles, seven skipped. GitHub is authoritative for PR and main CI. No later milestone authorized.
 
 **12 December · bounded stabilization.** Completed the [locked trial](research/experiments/stabilization/README.md), archive verification, graph dependency review and [technical handover](docs/strategy/handover.md). No promotion or release delta. Open items include independent replication, upstream dependency resolution, authorized off-device backup and the original checkout's write restriction. The [future options](docs/strategy/roadmap.md) await approval.
@@ -99,3 +101,5 @@ At 6cdfec8 the [SciFact study and offline P4 amendment](docs/P3_PUBLIC_BENCHMARK
 **Owner approved A and B as written at ec6701d.** The [external SciFact study](research/experiments/scifact/README.md) completed at ce0ea58 with all three arms. The local AEGIS qrels and final P3 decision are pending. Offline P4 software is now eligible on its own branch. Original live admission, P3/P4 phase acceptance, installations and merges retain their gates.
 
 The P4 receipt and restore review extends the simulated evidence without satisfying a live exit gate. The owner authorized a synthetic read-only P5 operator view. Its approval alone carries no implementation credit. P6 and P7 retain their existing dependencies.
+
+Integration implementation checkpoint. Source contracts, historical projection, workspace and responder collection tests are in place. Acceptance requires one fresh measured capture, dry run, desktop and narrow browser gates, regression, PR and final main checks.

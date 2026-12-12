@@ -13,7 +13,7 @@
 <header><div class="frame bar">
   <strong class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 22 13 3h3l11 19h-5L14.5 9 7 22zm8 0 4.5-8 4.5 8z"/></svg>AEGIS</strong>
   <nav id="nav" aria-label="Workspace" hidden>
-    <a href="#decision">Decision</a><a href="#comparison">Revisions</a><a href="#explanations">Evidence</a>
+    <a href="#decision">Decision</a><a href="#comparison">Compare</a><a href="#explanations">Evidence</a>
   </nav>
   <span class="scope">Read-only</span>
   <label class="appearance"><span class="sr">Theme</span>
@@ -23,11 +23,11 @@
 <main class="frame" id="main" tabindex="-1">
   <div class="row">
     <div>
-      <div class="scope-line">Local test environment <span id="mode"></span></div>
-      <h1>Release investigation</h1>
+      <div class="scope-line"><span id="environment">Local workspace</span> <span id="mode"></span></div>
+      <h1>Incident investigation</h1>
     </div>
     <div class="actions" id="actions" hidden>
-      <button id="refresh">Refresh</button>
+      <button id="refresh" title="Reload the saved decisions in this viewer">Refresh</button>
       <button id="export" disabled>Export text</button>
       <button id="lock">Lock</button>
     </div>
@@ -35,14 +35,25 @@
   <p role="alert" id="error" hidden></p>
   <form id="login" autocomplete="off" method="post">
     <h2>Open the local viewer</h2>
-    <p>Compare checkout revisions and follow requests through gateway, checkout and inventory. The viewer reads only local observations.</p>
+    <p>Compare service health with recent deployments. Review evidence for a likely cause and choose the next check. This workspace cannot change a service.</p>
     <label for="code">Local access code</label>
     <div class="actions">
       <input id="code" type="password" required maxlength="256" autocomplete="off" spellcheck="false" aria-describedby="hint">
       <button type="submit">Open viewer</button>
     </div>
-    <p class="muted" id="hint">Use the temporary code from the terminal running AEGIS. Lock the viewer when you finish.</p>
+    <p class="muted" id="hint">Open the temporary code file named in your terminal. Use only the viewer code here. Lock the viewer when you finish.</p>
   </form>
+  <details id="setup">
+    <summary>Start a demo or connect a source</summary>
+    <p>Use a terminal in the project folder. For the demo, run these commands and open the local address shown there.</p>
+    <pre>uv sync --locked --no-dev --group live
+uv run --no-sync python -m aegis.live demo</pre>
+    <p>For an authorized monitoring source, keep credentials in protected files on this computer. Run setup to create a private template. Edit it locally, then check access before collecting.</p>
+    <pre>uv run --no-sync python -m aegis.live setup
+uv run --no-sync python -m aegis.live check
+uv run --no-sync python -m aegis.live collect</pre>
+    <p>After signing in, select <strong>Data sources</strong> to review connection results, arrival times and gaps. Refresh reloads saved decisions. It never contacts a provider.</p>
+  </details>
   <noscript>Enable JavaScript to view local decisions.</noscript>
   <p id="status" role="status" tabindex="-1"></p>
   <div id="results" hidden>
@@ -53,13 +64,39 @@
         <button id="back" aria-label="Previous decision" aria-controls="packet">←</button>
         <button id="forward" aria-label="Next decision" aria-controls="packet">→</button>
       </div>
+      <details id="history">
+        <summary>Search history</summary>
+        <label for="search">Search this run by service, outcome or date</label>
+        <input id="search" type="search" maxlength="80" autocomplete="off" spellcheck="false">
+        <p id="matchCount" role="status"></p>
+        <ol id="found"></ol>
+      </details>
       <details id="guide">
         <summary>How to read this</summary>
-        <p>Start with the next check. Compare the original checkout (v1) with the rollout (v2) and the time both spent in inventory. A shared slowdown can make a release look responsible.</p>
+        <p>Start with the suggested check. Compare affected services and rollout timing. When two revisions slow down together, check shared dependencies. A deployment time alone cannot establish a cause.</p>
         <p>In the list, 3.2 means case 3, decision 2. Each decision freezes what had arrived by the decision time. Late data can support a new version. Follow a numbered reference to check the source digest. Exported text stays on this device. Keep it private.</p>
       </details>
     </div>
     <article id="packet" aria-labelledby="summary">
+      <div class="workspace-tools">
+        <details id="sourceInfo" hidden>
+          <summary>Data sources <span id="sourceStatus"></span></summary>
+          <p class="muted">Status at collection. Refresh reads this run again. Use the terminal to test a new connection.</p>
+          <ul id="sourceRows"></ul>
+        </details>
+        <details id="questions" hidden>
+          <summary>Ask about this decision</summary>
+          <form id="ask" autocomplete="off" method="post">
+            <label for="question">Type a supported question or choose one below. Keep private data out.</label>
+            <div class="actions">
+              <input id="question" type="text" maxlength="120" required spellcheck="false">
+              <button type="submit" aria-label="Show answer">Show answer</button>
+            </div>
+          </form>
+          <div class="actions" id="prompts"></div>
+          <p id="answer" role="status"></p>
+        </details>
+      </div>
       <div class="report">
         <div id="decision" tabindex="-1">
           <div class="row">
@@ -75,33 +112,48 @@
           </div>
         </div>
         <div id="events">
-          <h2>Timeline <span class="muted">UTC</span></h2>
+          <h2>Observed timeline <span class="muted">UTC</span></h2>
           <ol id="timeline"></ol>
+          <ul id="changes"></ul>
+          <p class="muted" id="releaseGap" hidden>No GitHub deployment evidence available.</p>
           <p id="onset"></p>
           <p id="freshness" class="muted"></p>
         </div>
         <div id="comparison" tabindex="-1">
-          <h2>Checkout revisions</h2>
+          <h2 id="comparisonTitle">Checkout revisions</h2>
           <p id="deployment" class="muted"></p>
           <table aria-label="Request counts and median times by checkout revision">
             <thead><tr><th>Revision</th><th>Requests</th><th>Errors</th><th>Checkout</th><th>Inventory</th><th>Source</th></tr></thead>
             <tbody id="revisions"></tbody>
           </table>
-          <p class="muted">Medians per revision. Inventory time is included in checkout.</p>
+          <p class="muted" id="revisionHint">Medians per revision. Inventory time is included in checkout.</p>
         </div>
         <div id="service-view">
           <h2>Service health</h2>
-          <p class="muted">Gateway → Checkout → Inventory</p>
+          <a id="grafana" hidden target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Open this time range in Grafana ↗</a>
           <table aria-label="Observed services and warm-up baseline">
             <thead><tr><th>Service</th><th>Requests</th><th>Errors</th><th>Baseline</th><th>Median</th><th>Source</th></tr></thead>
             <tbody id="health"></tbody>
           </table>
-          <p class="muted">Baseline is the warm-up median. Missing values are marked with a dash.</p>
+          <p id="serviceHint" class="muted">Baseline is the warm-up median. A dash marks missing data.</p>
+          <h3>Dependencies</h3>
+          <p id="topology" class="muted"></p>
+          <ul id="edges"></ul>
         </div>
       </div>
       <div class="evidence" id="explanations" tabindex="-1">
         <h2>Possible explanations</h2>
         <div id="ranking"></div>
+        <div id="past" hidden>
+          <h3>Similar earlier decisions</h3>
+          <p class="muted">Similar observations do not establish a shared cause.</p>
+          <ul id="matches"></ul>
+        </div>
+        <details id="raw" hidden>
+          <summary>Inspect observations</summary>
+          <p class="muted">Event and arrival times are UTC. OTel rows describe spans. Prometheus rows describe metric samples.</p>
+          <ol id="openRows"></ol>
+        </details>
         <details id="sources">
           <summary>Evidence references</summary>
           <ol id="references"></ol>

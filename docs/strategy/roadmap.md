@@ -1,5 +1,7 @@
 # From replay to a controlled investigation
 
+> **After PR #14.** The owner approved 06–08 for local read-only integration and the feasible [software rehearsal](../../research/experiments/integration/RESULTS.md). [Remaining priorities](../../research/experiments/integration/RESULTS.md#assessment-and-stop-conditions) require separate decisions. No participant or pilot is implied.
+
 > **Decision recorded.** The [separate owner amendment](../../research/experiments/controlled/README.md) covers only 01–05. The remaining options below are still proposals.
 
 [Decision brief](README.md) · [Feature estimates](features.md) · [Risk register](risks.md)

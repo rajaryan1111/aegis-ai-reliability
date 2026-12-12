@@ -1,5 +1,15 @@
 # Research worklog
 
+## 12 December · industry integration and experience results
+
+[Acceptance](../research/experiments/integration/RESULTS.md) used one fresh capture at `3085b81`. Eleven initial cases and one late version passed. The three-arm protocol was preregistered at `6d57117`. Software rehearsed 54 assignments without any human enrollment. No independent deployment or vendor-server result is claimed.
+
+Local tests passed 345 with seven optional skips plus 13 graph profile tests, one isolated guarded comparison and 17 model tests, totaling 376. Existing Starlette deprecation remains. P5 build, npm audit, operational uv audit, isolated advisory guard, Ruff, full Pyright over 94 files with static dependency paths, scoped Semgrep and redacted Gitleaks checked. Four existing isolated orjson advisories remain. A Semgrep match on numeric `requests.is_integer()` prompted a name clarification. Both browser regressions were fixed and verified against preserved records. The seven hosted files were unchanged. Use GitHub for release checks.
+
+## 12 December · integration amendment
+
+Matched origin main to PR #14 and isolated the new branch. Vercel connector requires reauthentication. No attached user browser or installed Vercel CLI and zero repository deployment records via the GitHub API. Preserve remote state. [Scope and preregistration](../research/experiments/integration/README.md).
+
 ## 12 December · controlled investigation verification
 
 [Results](../research/experiments/controlled/RESULTS.md) from two serial sessions at `8a9d6db` cover all 24 planned first decisions, two later decisions, resource measurements and signed replay checks. A separate interactive CLI smoke verified the live transition and closed viewer. The recorded Chrome check used private input over stdin. No privileged or public release change.
@@ -467,3 +477,7 @@ The digest-pinned ARM64 workload served 600 requests over ten minutes. A second 
 ### CR1–CR4 implementation freeze
 
 Protocol at `8a40920`. The isolated live dependency group pins the Apache-2.0 OpenTelemetry SDK 1.46.1, API 1.46.1 and semantic conventions 0.67b1 by lock hashes. No external exporter. SDK response histograms reconcile counts and status against server spans. Workload, admission, report, viewer and adjacent ingestion/detection tests passed 52/52 before the measured trial. A pre-freeze review reproduced and fixed future arrival leakage in recut citations and a misleading release contrast confined to downstream spans. Prior phases and protected replay files unchanged.
+
+### II1–II4 implementation checkpoint
+
+Preregistered at `6d57117`. Added owner-configured reads, bounded source reconciliation, scoped report history, question retrieval, authenticated investigation UI and blinded comparison scripts. Preserved the frozen controlled engine and earlier replay CLI. The GitHub adapter found no recent production status for the project. The lab uses measured HTTP traffic with explicit API compatibility peers. No new dependency or protected replay change.

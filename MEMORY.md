@@ -1,5 +1,7 @@
 # Continuation snapshot
 
+**12 December · industry integration.** Owner approval after `cbec674` covers the [bounded scope](research/experiments/integration/README.md). [Acceptance results](research/experiments/integration/RESULTS.md) and [runbook](docs/INTEGRATION.md) cover the bounded integration. Retain the prior protected deployment, local recovery and evaluation limits. No human participants or customer access. Stop after PR and main checks.
+
 **12 December · controlled release investigation.** Owner approved only [the bounded local investigation](research/experiments/controlled/README.md) from `ae30cca`. Preserve protected replay, P0–P7, private archives and operational defaults. No action grant. [Two scored sessions](research/experiments/controlled/RESULTS.md) and [local replay](docs/CONTROLLED_RELEASE.md) passed. Stop for separate owner approval after the GitHub acceptance gates.
 
 **12 December · stabilization and handover.** One new frozen shared-offset comparison improved shifted localization but failed one calibration threshold. Stop here. Do not tune on the sealed set or change defaults. Both private copies restored on the same device. The [product assessment](docs/strategy/README.md) proposes a controlled release comparison for owner review. No new phase, integration or deployment is approved.
@@ -45,3 +47,5 @@ Active branch codex/p3-scoped-retrieval. R06 has a [local hybrid pilot](research
 The review after 0ecbb10 preserves the original private manifest and uses a revision-specific evaluator directory for the staging-volume correction. Resolve the current directory using the evaluator handoff, and use the checkout pinned inside its manifest for scoring. The reviewer still needs only the existing two-file ZIP.
 
 The owner approved the SciFact reference study and offline-only P4 exception. Public-study results and reproducibility records are in research/experiments/scifact. PR #4 carries P3 and the external study; draft PR #5 carries the offline fixture loop. Continue engineering from the appropriate branch. Keep the original d5d9044 study manifest and its outstanding human validation separate. Live P4 admission, both merges and later-phase gates require their recorded decisions.
+
+Integration implementation checkpoint. The new entry point is `python -m aegis.live`. Preserve all scored cases and raw records privately, and run the three-arm comparison only as software verification.
