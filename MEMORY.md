@@ -1,5 +1,7 @@
 # Continuation snapshot
 
+**12 December · advanced intelligence and production hardening.** The [separate synthetic comparison](research/experiments/hardening/README.md) is sealed and scored. Do not tune on it. Prior failed and corrected runs and this study have verified private restores. Retain the median and operational defaults. Independent replication, approved cohorts, a separate backup and external release approval remain open. Use the [replay runbook](docs/PROTECTED_REPLAY.md) for telemetry, overload and rollback.
+
 **12 December · replay quality.** Use the current main and [protected viewer guide](docs/PROTECTED_REPLAY.md). The CLI capture failure and corrected small-sample study have separate receipts. Do not repeat held-out inference. Check [worklog](docs/WORKLOG.md) for pins.
 
 **12 December 2026 · operator productization.** Use [protected replay](docs/PROTECTED_REPLAY.md) for the synthetic viewer. Check the GitHub main head and protected deployment before further work. Older worktree handoffs are historical. Preserve private studies, local signing and recovery isolation.

@@ -1,5 +1,7 @@
 # Execution tracker
 
+**12 December · advanced intelligence and production hardening.** Owner-authorized work outside P0–P7. Completed private evidence restore, one sealed comparison against both median variants, bounded replay concurrency, request correlation, control contrast and dependency gates. The hybrid qualifies for private review only. See [evidence pins and limits](docs/WORKLOG.md) and use GitHub checks for merge status. Open work includes independent replication, delayed telemetry robustness on fresh data, upstream orjson remediation and an independent private backup.
+
 **Engineering quality · 12 December.** The [protected viewer](docs/PROTECTED_REPLAY.md) now restores browser history, supports explicit themes, and checks computational readiness. The [offline diagnostic](research/experiments/quality/README.md) retained the deterministic default. No change to MVP or P7 acceptance.
 
 **12 December 2026 · protected replay.** The separate [productization milestone](docs/PROTECTED_REPLAY.md) adds a protected synthetic viewer and read-only P2 endpoint after PR #8. The local acceptance denominators are unchanged.

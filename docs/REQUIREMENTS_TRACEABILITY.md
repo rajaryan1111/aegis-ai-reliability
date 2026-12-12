@@ -1,5 +1,7 @@
 # Requirements traceability
 
+The advanced hardening milestone adds a private R04/R05 synthetic comparison in research/experiments/hardening, with cutoff, direction, abstention and archive checks in tests/test_hardening.py. R13 replay checks in tests/test_preview.py cover trace privacy, saturation, sink failure, response policy and import isolation. The scoped browser audit covers contrast and keyboard focus. No private operational or study interface is added to the seven-file deployment.
+
 Engineering quality adds read-only diagnostics for R03/R05, navigation and chart inspection for R13, and separate negative tests for R09. See the [browser harness](../research/experiments/quality/README.md) and [deployment checks](PROTECTED_REPLAY.md). Hosted probes have no effect path.
 
 The [protected replay](PROTECTED_REPLAY.md) exercises R03, R05 and R13 with three synthetic scenarios. Tests in tests/test_preview.py cover every selected minute, unauthorized scope, failure handling and rate recovery. Local R09–R12 and R14 controls remain isolated.

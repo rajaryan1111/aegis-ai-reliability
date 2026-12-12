@@ -1,0 +1,61 @@
+rules:
+- id: replay-no-code-or-process
+  languages: [python]
+  severity: ERROR
+  message: Dynamic execution outside replay scope
+  pattern-either:
+  - pattern: eval(...)
+  - pattern: exec(...)
+  - pattern: subprocess.$METHOD(...)
+  - pattern: os.system(...)
+  - pattern: pickle.loads(...)
+- id: replay-no-secrets-or-io
+  languages: [python]
+  severity: ERROR
+  message: Unexpected external data source
+  pattern-either:
+  - pattern: os.getenv(...)
+  - pattern: os.environ[...]
+  - pattern: open(...)
+  - pattern: requests.$METHOD(...)
+  - pattern: psycopg.connect(...)
+- id: replay-text-only
+  languages: [javascript]
+  severity: ERROR
+  message: Unsafe HTML or script sink
+  pattern-either:
+  - pattern: $E.innerHTML = $X
+  - pattern: $E.insertAdjacentHTML(...)
+  - pattern: document.write(...)
+  - pattern: eval(...)
+  - pattern: new Function(...)
+- id: replay-no-client-secrets
+  languages: [javascript]
+  severity: ERROR
+  message: No programmatic access to cookies or cross-origin message channels
+  pattern-either:
+  - pattern: document.cookie
+  - pattern: $OBJ.postMessage(...)
+  - pattern: new WebSocket(...)
+  - pattern: $OBJ.outerHTML = $VALUE
+  - pattern: $OBJ.srcdoc = $VALUE
+- id: replay-no-raw-log
+  languages: [python]
+  severity: ERROR
+  message: Only allowlisted scalar telemetry belongs in logs
+  pattern-either:
+  - pattern: print(..., environ, ...)
+  - pattern: print(..., exc, ...)
+  - pattern: sys.stderr.write(str(environ))
+  - pattern: sys.stderr.write(str(exc))
+  - pattern: traceback.print_exc(...)
+- id: replay-no-host-access
+  languages: [python]
+  severity: ERROR
+  message: No direct host interaction
+  pattern-either:
+  - pattern: __import__(...)
+  - pattern: socket.$METHOD(...)
+  - pattern: importlib.import_module(...)
+  - pattern: pathlib.Path(...)
+  - pattern: urllib.request.urlopen(...)
