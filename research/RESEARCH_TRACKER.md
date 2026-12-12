@@ -1,5 +1,7 @@
 # Research tracker
 
+**13 December · real-stack evidence.** [Results](experiments/stack/RESULTS.md) and [reproduction](experiments/stack/README.md). RS1 completed 60 signed windows over 30 minutes. RS2 retained 11/12 first decisions and 3/4 eligible leads. A separately declared startup regression passed. RS3 genuine GitHub events, official Prometheus and Grafana checks passed locally. RS4 native walkthrough and automated responder compatibility complete. The hosted synthetic release is unchanged. Authenticated readiness, add-on details and independent respondents remain open. No pilot or promotion. Check GitHub for merge and main status.
+
 **12 December · real-stack qualification.** Approved from PR #15 at `72db972`. [Scope, stops and frozen evaluation](experiments/stack/PROTOCOL.md). RS1 sustained run, RS2 new diagnostic cuts, RS3 vendor and security boundaries, RS4 demonstration and delivery. No public rollout or later milestone.
 
 **12 December · industry integration result.** [Fresh owned evaluation and blinded software rehearsal](experiments/integration/RESULTS.md). Preserve 11 cases, 12 versions and the 54 software assignments without tuning or treating them as humans.

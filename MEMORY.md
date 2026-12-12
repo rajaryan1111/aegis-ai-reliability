@@ -1,5 +1,7 @@
 # Continuation snapshot
 
+**13 December · real-stack evidence.** [Results](research/experiments/stack/RESULTS.md) and [reproduction](research/experiments/stack/README.md). RS1 completed 60 signed windows over 30 minutes. RS2 retained 11/12 first decisions and 3/4 eligible leads. A separately declared startup regression passed. RS3 genuine GitHub events, official Prometheus and Grafana checks passed locally. RS4 native walkthrough and automated responder compatibility complete. The hosted synthetic release is unchanged. Authenticated readiness, add-on details and independent respondents remain open. No pilot or promotion. Check GitHub for merge and main status.
+
 **12 December · real-stack qualification.** Approved from PR #15 at `72db972`. [Scope, stops and frozen evaluation](research/experiments/stack/PROTOCOL.md). RS1 sustained run, RS2 new diagnostic cuts, RS3 vendor and security boundaries, RS4 demonstration and delivery. No public rollout or later milestone.
 
 **12 December · industry integration.** Owner approval after `cbec674` covers the [bounded scope](research/experiments/integration/README.md). [Acceptance results](research/experiments/integration/RESULTS.md) and [runbook](docs/INTEGRATION.md) cover the bounded integration. Retain the prior protected deployment, local recovery and evaluation limits. No human participants or customer access. Stop after PR and main checks.

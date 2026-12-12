@@ -1,5 +1,7 @@
 # Research worklog
 
+**13 December · real-stack evidence.** [Results](../research/experiments/stack/RESULTS.md) and [reproduction](../research/experiments/stack/README.md). RS1 completed 60 signed windows over 30 minutes. RS2 retained 11/12 first decisions and 3/4 eligible leads. A separately declared startup regression passed. RS3 genuine GitHub events, official Prometheus and Grafana checks passed locally. RS4 native walkthrough and automated responder compatibility complete. The hosted synthetic release is unchanged. Authenticated readiness, add-on details and independent respondents remain open. No pilot or promotion. Check GitHub for merge and main status.
+
 **12 December · real-stack qualification.** Approved from PR #15 at `72db972`. [Scope, stops and frozen evaluation](../research/experiments/stack/PROTOCOL.md). RS1 sustained run, RS2 new diagnostic cuts, RS3 vendor and security boundaries, RS4 demonstration and delivery. No public rollout or later milestone.
 
 ## 12 December · industry integration and experience results
@@ -503,3 +505,15 @@ and the delayed version localized checkout. The release immediately after restar
 had no Prometheus rows and safely abstained. Preserve that missed localization.
 [Targeted new restart regression](../research/experiments/stack/RECOVERY.md)
 declared before changing readiness. No changes to the diagnostic algorithm.
+
+## RS1–RS4 verification record
+
+The runtime and diagnostic captures used separate frozen commits and signed
+private receipts. Final local regression accounting is 348 standard tests plus
+two newly added dashboard and executable guard tests, 13 base graph checks,
+one isolated guard and 17 model contracts. Seven optional profiles skipped.
+The changed profile passed Ruff and Pyright, six targeted Semgrep rules over
+29 files, redacted secret scans, and the existing npm build and audit. The
+operational dependency audit reported no known issue across 46 packages.
+Retain four isolated orjson advisories and the pre-existing TestClient warning.
+No paid usage, global installs, protected file change or third-party enrollment.
