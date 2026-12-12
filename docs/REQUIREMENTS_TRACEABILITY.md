@@ -66,3 +66,7 @@ Status reflects the latest tested surface. See [native P1 evidence](LOCAL_FOUNDA
 | RS2 | R04–05 | Real scrapes, blinded inputs, signed versions and comparator |
 | RS3 | R09, R14, R17 | Vendor boundaries, denial and failure handling |
 | RS4 | R13–14, R16–18 | Walkthroughs, responder compatibility, browser and deployment checks |
+
+### Owner-approved amendment · 13 December 2026
+
+[Advanced diagnostics and product qualification](../research/experiments/diagnostics/PROTOCOL.md). AD1–2 cover R04–05 and R16 via blinded cuts, signed decisions and calibration checks. AD3 covers R09, R14 and R17 via credential denial and restart. AD4 covers R13–14 and R18 via browser, export, responder and release checks.

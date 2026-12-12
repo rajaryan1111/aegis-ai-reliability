@@ -34,3 +34,7 @@ The owner approved [controlled release investigation](../research/experiments/co
 ### Accepted separate amendment · 12 December 2026 after PR #14
 
 Owner approved the [industry integration and experience plan](../research/experiments/integration/README.md), 06–08 and bounded local investigation aids. Rehearse the responder protocol in software pending separately authorized participants. Preserve existing delivery gates. Neither the governed recovery expansion nor a company pilot is included.
+
+### Owner-approved amendment · 13 December 2026
+
+[Advanced diagnostics and product qualification](../research/experiments/diagnostics/PROTOCOL.md). Separate bounded work after PR #16. P0–P7 and external gates retain their status.
