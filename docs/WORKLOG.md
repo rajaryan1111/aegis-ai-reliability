@@ -471,3 +471,7 @@ The digest-pinned ARM64 workload served 600 requests over ten minutes. A second 
 ### CR1–CR4 implementation freeze
 
 Protocol at `8a40920`. The isolated live dependency group pins the Apache-2.0 OpenTelemetry SDK 1.46.1, API 1.46.1 and semantic conventions 0.67b1 by lock hashes. No external exporter. SDK response histograms reconcile counts and status against server spans. Workload, admission, report, viewer and adjacent ingestion/detection tests passed 52/52 before the measured trial. A pre-freeze review reproduced and fixed future arrival leakage in recut citations and a misleading release contrast confined to downstream spans. Prior phases and protected replay files unchanged.
+
+### II1–II4 implementation checkpoint
+
+Preregistered at `6d57117`. Added owner-configured reads, bounded source reconciliation, scoped report history, question retrieval, authenticated investigation UI and blinded comparison scripts. Preserved the frozen controlled engine and earlier replay CLI. The GitHub adapter found no recent production status for the project. The lab uses measured HTTP traffic with explicit API compatibility peers. No new dependency or protected replay change.

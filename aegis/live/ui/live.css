@@ -78,3 +78,52 @@ td meter { display:block; height:10px; margin-top:4px; min-width:32px }
   #timeline li { gap:8px }
   #timeline li:not(:last-child)::before { left:calc(13ch + 11px) }
 }
+
+/* Optional source and investigation details share the same report and palette. */
+.tools { gap:8px 24px }
+.picker { margin-right:auto }
+#history[open], .workspace-tools details[open] { max-width:100% }
+#setup { max-width:560px; margin-top:16px }
+#setup pre { background:var(--bg); padding:12px; border-radius:4px }
+#history[open], .workspace-tools details[open] { flex-basis:100% }
+#history[open] { padding-bottom:12px }
+#history summary, .workspace-tools summary, #raw summary { color:var(--accent) }
+#history label, #ask label { display:block; margin-bottom:8px }
+#search, #question { min-width:12ch; min-height:44px; flex:1 }
+#search { width:min(48ch,100%) }
+#matchCount { color:var(--muted) }
+#found, #openRows { overflow-y:auto; max-height:320px }
+.workspace-tools { display:flex; align-items:baseline; flex-wrap:wrap; gap:0 24px; justify-content:space-between }
+.workspace-tools:has(details:not([hidden])) { border-top:1px solid var(--line); padding-bottom:8px }
+#sourceStatus { margin-left:8px; color:var(--muted); font-size:13px; font-weight:500 }
+#sourceStatus.warn { color:var(--warn) }
+#sourceRows, #edges, #matches, #changes { list-style:none; margin:8px 0; padding:0 }
+#found li, #matches li, #openRows li, #sourceRows li, #changes li { border-top:1px solid var(--line); padding:8px 0 }
+#found span, #matches span, #openRows span, #sourceRows span, #changes span { display:block }
+#found button, #matches button, #prompts button { text-align:left; font-size:14px; padding:8px }
+#found button, #matches button { margin-bottom:4px; font-weight:600 }
+#changes code { font-size:12px }
+#ask, #prompts { margin:8px 0 }
+#ask button, #prompts button { margin:0 }
+#prompts { gap:8px }
+#prompts button { font-size:13px; min-height:40px }
+#answer:not(:empty) { margin:12px 0; padding:12px; background:var(--tint) }
+#history[open] summary, #questions[open] summary, #sourceInfo[open] summary { color:var(--ink) }
+#edges li { display:flex; align-items:baseline; gap:8px; flex-wrap:wrap }
+#edges .arrow { color:var(--accent); font-size:18px }
+#topology { margin-top:4px }
+#raw { padding:4px 0; margin-top:8px; border-top:1px solid var(--line) }
+#openRows li { display:grid; grid-template-columns:1fr 1fr auto; align-items:baseline; gap:4px 12px }
+#openRows .muted { grid-column:1 / 3 }
+#openRows a { grid-column:3; grid-row:1 / 3; align-self:center }
+#openRows { padding:4px }
+#raw summary, #matches, #changes, #edges, #questions, #sourceInfo { min-width:0 }
+@media(max-width:620px) {
+  .tools { column-gap:12px }
+  .workspace-tools { display:block }
+  #sourceStatus { display:block; margin:4px 0 0 16px }
+  #openRows li { display:block }
+  #setup { padding:16px }
+  #edges li { gap:4px 8px }
+  #questions button { max-width:100% }
+}

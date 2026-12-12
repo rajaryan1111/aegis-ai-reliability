@@ -101,3 +101,5 @@ At 6cdfec8 the [SciFact study and offline P4 amendment](docs/P3_PUBLIC_BENCHMARK
 **Owner approved A and B as written at ec6701d.** The [external SciFact study](research/experiments/scifact/README.md) completed at ce0ea58 with all three arms. The local AEGIS qrels and final P3 decision are pending. Offline P4 software is now eligible on its own branch. Original live admission, P3/P4 phase acceptance, installations and merges retain their gates.
 
 The P4 receipt and restore review extends the simulated evidence without satisfying a live exit gate. The owner authorized a synthetic read-only P5 operator view. Its approval alone carries no implementation credit. P6 and P7 retain their existing dependencies.
+
+Integration implementation checkpoint. Source contracts, historical projection, workspace and responder collection tests are in place. Acceptance requires one fresh measured capture, dry run, desktop and narrow browser gates, regression, PR and final main checks.
