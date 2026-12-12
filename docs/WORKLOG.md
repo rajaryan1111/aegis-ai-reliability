@@ -1,5 +1,15 @@
 # Research worklog
 
+## 12 December · controlled investigation verification
+
+[Results](../research/experiments/controlled/RESULTS.md) from two serial sessions at `8a9d6db` cover all 24 planned first decisions, two later decisions, resource measurements and signed replay checks. A separate interactive CLI smoke verified the live transition and closed viewer. The recorded Chrome check used private input over stdin. No privileged or public release change.
+
+Local `tests` passed 303 with seven optional skips, `tests/graph_profile.py` passed 13, guarded isolated graph passed one and `model_tests` passed 17. Total 334 passing. Optional MLflow, Chrome operator, guest and encoder profiles remain separate. Existing Starlette TestClient deprecation observed. Changed Python files passed Ruff and formatting. Base-only Pyright could not see optional packages. Full Pyright passed on 73 files with the separate locked model and graph package paths and test root available for static import resolution. P5 build and npm audit passed. Operational uv audit passed for 46 packages. The isolated graph advisory guard still records the four existing orjson advisories. Scoped Semgrep reported zero findings in the replay rules for inference, scoring and client plus local binding, command and logging checks on 12 Python targets. Use GitHub checks for final CI status.
+
+## 12 December · controlled release investigation
+
+Verified origin main `ae30cca` before creating `codex/controlled-release-investigation` in an isolated worktree. [Owner amendment and fixed criteria](../research/experiments/controlled/README.md). The commercial deployment and recovery path are excluded.
+
 ## 12 December · final bounded stabilization and owner handover
 
 Started at accepted d4c3029 with an identical verified tree in a separate working checkout. Original Git metadata and the preferred private home directory still denied writes. No forced sync, untracked-file removal or access change. Restored both prior private copies against historical pins, including the nested archive and the arrival study. Verified owner-only directories, ignored paths and exclusion from the existing replay bundle. New primary and secondary restores also matched. Both are on one host. No authorized private off-device target was available.
@@ -453,3 +463,7 @@ The host sampler passed its named-process/unit test and a one-reading macOS smok
 ## 11 December · isolated workload and recovery boundaries
 
 The digest-pinned ARM64 workload served 600 requests over ten minutes. A second run failed the 10 GiB disk gate after 277.60 seconds. Replay through the existing incident and investigation path, 21 native loop tests and six target store tests passed together (28 total). Eight health-probe tests passed, including stale timestamps, changed generation and incomplete windows. An Ed25519-signed restore checkpoint rejected truncated history, and a failed target-commit audit insert rolled back both the flag and its receipt. The live recovery and rollback gate remains open.
+
+### CR1–CR4 implementation freeze
+
+Protocol at `8a40920`. The isolated live dependency group pins the Apache-2.0 OpenTelemetry SDK 1.46.1, API 1.46.1 and semantic conventions 0.67b1 by lock hashes. No external exporter. SDK response histograms reconcile counts and status against server spans. Workload, admission, report, viewer and adjacent ingestion/detection tests passed 52/52 before the measured trial. A pre-freeze review reproduced and fixed future arrival leakage in recut citations and a misleading release contrast confined to downstream spans. Prior phases and protected replay files unchanged.

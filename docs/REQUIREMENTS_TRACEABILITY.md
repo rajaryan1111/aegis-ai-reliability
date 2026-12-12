@@ -36,3 +36,13 @@ Status reflects the latest tested surface. See [native P1 evidence](LOCAL_FOUNDA
 | R18 | Ingestion and egress broker | corpus policy, model request | P1/P3 | T18 | Data minimization | zero canary escapes | P1 schema, quarantine and canary passed. Local tool responses exclude unreviewed text and respect the 16 KiB wire cap. The offline graph passed a Python socket tripwire through CLI and child reads with tracing requested. T18 disposable passage purge, indexed-vector removal, scoped snapshot expiry and restore tombstones verified. Provider, encrypted backup and production retention pending |
 
 [PRD](PRD.md) · [Canonical schema](SCHEMA.md) · [API](API_CONTRACTS.md) · [Acceptance tests](TEST_PLAN.md)
+
+### Controlled release investigation · independent amendment
+
+| Requirement | Existing boundary | Named verification |
+|---|---|---|
+| CR1 · 01–02 | R02, R14 · owned HTTP and SDK | propagation, rejection, measured count parity and shutdown |
+| CR2 · 03 | R01, R02, R08 · immutable scope | duplicate, conflict, clock, late arrival, tamper and restart tests |
+| CR3 · 04 | R03, R04, R08 · select or defer | [fixed live comparisons](../research/experiments/controlled/README.md) and counterevidence |
+| CR4 · 05 | R09, R13 · local viewer only | authorization, keyboard, responsive layout, cited export and negative controls |
+| CR5 · acceptance | R16–18 | resource, private archive, offline verification, PR and main CI |

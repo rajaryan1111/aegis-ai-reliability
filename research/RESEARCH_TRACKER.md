@@ -1,5 +1,9 @@
 # Research tracker
 
+**12 December · controlled lab result.** [Two sessions and 26 signed decisions](experiments/controlled/RESULTS.md) verified on one device. No human or production conclusion. Protocol at `8a40920`, runner at `8a9d6db`. Do not reopen for tuning.
+
+**12 December · owned release lab.** [Approved protocol](experiments/controlled/README.md) separates controller truth from measured evidence. Fresh data only. Do not reopen previous studies.
+
 **12 December · shared offset.** [Preregistered](experiments/stabilization/README.md) in e6d15ad before generation. One sealed evaluation with paired shifted families preserved cascade performance but failed a shifted calibration gate. Keep the negative result. Do not reopen this population, change defaults or extend P7. See the [worklog](../docs/WORKLOG.md).
 
 **12 December · separate arrival resilience trial.** [Preregistered](experiments/resilience/README.md) at 6c53bba. Late evidence, missing data and cascade handling improved. Shifted calibration failed. Same-author isolated regeneration matched all deterministic hashes. Preserve the negative gate and wait for a fresh protocol and independent replication.
