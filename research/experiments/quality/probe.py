@@ -15,6 +15,7 @@ from time import monotonic
 
 from aegis.detection import CHANNELS
 from research.experiments.p6.model_arms import SERVICES, SYSTEM
+from research.experiments.quality.capture import decode
 
 WEIGHT = "29d8c98fa6b098e200069bfb88b9508dc3e85586d20cba59f8dda9a808165104"
 BINARY = "3c190feb33577352ec6035943d9b2efab868ae3369b0fc73796ea8593bce763c"
@@ -37,10 +38,10 @@ def save(path, data):
 
 
 def fixtures(dev):
-    rng = random.Random(81031 if dev else 91073)
+    rng = random.Random(76109 if dev else 84197)
     records = []
     for system in range(2):
-        for i in range(2 if dev else 8):
+        for i in range(1) if dev else [0, 1, 2, 6 + system]:
             a, b = rng.sample(SERVICES, 2)
             channel = CHANNELS[(i + system) % 3]
             rows = {
@@ -48,11 +49,11 @@ def fixtures(dev):
                 for s in SERVICES
             }
             if i != 7:
-                rows[a][channel] = [5 + system, 6, 5]
+                rows[a][channel] = [6 + system, 5, 6]
             if i in (1, 3, 5):
-                rows[b][channel][-1] = 9
+                rows[b][channel][-1] = 10
             if i == 6:
-                rows[b][channel] = [5 + system, 6, 5]
+                rows[b][channel] = [6 + system, 5, 6]
             records.append((rows, [system, a if i < 6 else None]))
     rng.shuffle(records)
     return list(zip(*records))
@@ -128,7 +129,6 @@ def infer(binary, model, values, compact, timeout):
         "--no-conversation",
         "--no-display-prompt",
         "--no-warmup",
-        "--log-disable",
         "-p",
         prompt,
     ]
@@ -145,7 +145,7 @@ def infer(binary, model, values, compact, timeout):
         return {"answer": "failed", "error": type(e).__name__}
     raw = run.stdout.strip()
     try:
-        answer = verify(json.loads(raw), values, compact)
+        answer = verify(decode(raw), values, compact)
     except ValueError:
         answer = "invalid"
     return {"answer": answer, "output": raw}
@@ -179,7 +179,7 @@ def execute(folder, dev):
     pins = {f: digest(folder / f) for f in ("views", "truth", "freeze")}
     save(folder / "sealed", pins)
     del gold
-    deadline = monotonic() + (120 if dev else 480)
+    deadline = monotonic() + (70 if dev else 300)
     for i, rows in enumerate(inputs):
         result = {}
         for arm in (

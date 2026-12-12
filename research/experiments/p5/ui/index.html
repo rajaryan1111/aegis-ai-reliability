@@ -14,6 +14,7 @@
 <strong class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 22 13 3h3l11 19h-5L14.5 9 7 22zm8 0 4.5-8 4.5 8z"/></svg>AEGIS</strong>
 <nav aria-label="Workspace"><a href="#overview">Overview</a><a href="#services">Services</a><a href="#evidence">Evidence</a></nav>
 <span class="scope">Read-only</span>
+<label class="appearance"><span class="sr">Theme</span><select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </div></header>
 <main id="main" class="frame" tabindex="-1">
 <div class="row" id="overview">
@@ -22,14 +23,14 @@
 <select id="scenario"><option value="checkout">Checkout latency</option><option value="cart">Cart latency</option><option value="steady">Steady traffic</option></select></label>
 </div>
 <div class="player">
-<button id="prev" aria-label="Previous minute">←</button><button id="next" aria-label="Next minute">→</button>
+<button id="prev" aria-controls="time" aria-label="Previous minute">←</button><button id="next" aria-controls="time" aria-label="Next minute">→</button>
 <label for="time" id="clock">Minute 09 / 12</label>
 <input id="time" type="range" min="1" max="12" value="9" aria-label="Replay minute">
 <span id="state" role="status">Loading replay…</span>
 <button id="retry" hidden>Retry</button>
 </div>
 <noscript>Enable JavaScript to run the synthetic replay.</noscript>
-<div id="results" hidden>
+<div id="results" aria-busy="true" hidden>
 <div class="metrics">
 <div>Current breaches<strong id="breaches"></strong></div>
 <div>Highest latency<strong id="peak"></strong></div>
@@ -39,17 +40,18 @@
 <div class="panels">
 <section><div class="row"><h2>Service latency</h2><label><span class="sr">Chart service</span><select id="signal"></select></label></div>
 <div class="legend"><span>Latency · ms</span><span id="limit"></span></div>
-<svg id="chart" role="img" aria-label="Service latency by minute"></svg>
+<svg id="chart" aria-describedby="inspect" role="img" aria-label="Service latency by minute"></svg>
+<output id="inspect" aria-live="off"></output>
 </section>
-<section><h2>Diagnostic ranking</h2><p class="muted">Largest deviation from the service baseline</p>
+<section><h2>Diagnostic ranking</h2><p class="muted">Largest deviation in scaled units</p>
 <ol id="rank"></ol>
 <div class="note" id="diagnosis"></div>
 </section>
 </div>
-<section id="services"><div class="row"><h2>Service health</h2><label><span class="sr">Filter services</span><select id="filter"><option value="all">All services</option><option value="breach">Breaching only</option></select></label></div>
+<section id="services" tabindex="-1"><div class="row"><h2>Service health</h2><label><span class="sr">Filter services</span><select id="filter"><option value="all">All services</option><option value="breach">Breaching only</option></select></label></div>
 <div class="scroll" tabindex="0" role="region" aria-label="Service health"><table><thead><tr><th>Service</th><th>Latency</th><th>Errors</th><th>Requests</th><th>Threshold</th></tr></thead><tbody id="rows"></tbody></table></div>
 </section>
-<section id="evidence"><h2>Detection evidence</h2><p id="events"></p>
+<section id="evidence" tabindex="-1"><h2>Detection evidence</h2><p id="events"></p>
 <details><summary>Minute samples for <span id="service"></span></summary>
 <table><thead><tr><th>Minute</th><th>Latency</th><th>Errors</th><th>Requests</th></tr></thead><tbody id="samples"></tbody></table></details>
 <details><summary>How to interpret this replay</summary>
