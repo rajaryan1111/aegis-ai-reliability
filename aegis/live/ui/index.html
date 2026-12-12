@@ -65,8 +65,8 @@ uv run --no-sync python -m aegis.live collect</pre>
         <button id="forward" aria-label="Next decision" aria-controls="packet">→</button>
       </div>
       <details id="history">
-        <summary>Search history</summary>
-        <label for="search">Search this run by service, outcome or date</label>
+        <summary>Search history and evidence</summary>
+        <label for="search">Find a service, outcome, date or evidence reference in this run</label>
         <input id="search" type="search" maxlength="80" autocomplete="off" spellcheck="false">
         <p id="matchCount" role="status"></p>
         <ol id="found"></ol>
@@ -120,6 +120,11 @@ uv run --no-sync python -m aegis.live collect</pre>
           </div>
           <h2 id="summary"></h2>
           <p id="confidence"></p>
+          <p id="signals"></p>
+          <details id="severity">
+            <summary>How severity is assigned</summary>
+            <p id="reason"></p>
+          </details>
           <ul id="missing" class="warn"></ul>
           <div class="check">
             <h3>Next check</h3>

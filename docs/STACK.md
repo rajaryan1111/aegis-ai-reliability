@@ -14,7 +14,7 @@ and recommends a check. It withholds attribution when the observations conflict.
 | Quick local lab | Real local HTTP requests, simulated provider APIs and deliberate faults | Python 3.12 and uv |
 | Native lab below | Fresh local orders, OTel and an official Prometheus scrape. The viewer opens a recorded decision with the owned rollout journal. Optional Grafana queries that local TSDB | Apple Silicon, temporary loopback processes |
 | Configured collection | A bounded snapshot from the operator's registered Prometheus and optional GitHub. No trace graph or causal lead from aggregates alone | Read-only source access |
-| Hosted replay | Protected synthetic examples with service ranking and evidence | Authorized Vercel account only |
+| Hosted replay | Protected synthetic replay and four recorded comparisons from published aggregates | Authorized Vercel account only |
 
 There is no external production telemetry in these demonstrations. The GitHub
 deployment trial was separate. Neither demo creates deployment records.
@@ -129,10 +129,9 @@ either file. The viewer defaults to the last completed decision.
 
 ## Hosting and review boundary
 
-The hosted frontend and function retain the seven authorized synthetic files.
+The hosted frontend and function retain the seven authorized files. The [recorded walkthrough](PROTECTED_REPLAY.md) uses only previously published measurements.
 The latest native workflow depends on an owner-only ledger, independent local
-processes, temporary credentials and runtime storage. Only a separately cleared,
-sanitized recorded projection could be considered for a protected static review.
+processes, temporary credentials and runtime storage. These native components stay local.
 Keep the production alias denied, require authenticated review and verify
 preview source digests before promotion. No private upload or public sharing.
 
@@ -168,5 +167,4 @@ observations from earlier cutoffs in this run and never reuses an earlier
 diagnosis as ground truth. Counts and traffic mix can differ. Missing data
 suppresses the median change. Search history by service and inspect individual
 source observations. Switching decisions, losing connectivity or locking
-clears the displayed comparison. The authenticated Vercel replay remains a
-separate synthetic exercise. See the [sealed results and trade-offs](../research/experiments/diagnostics/RESULTS.md).
+clears the displayed comparison. For an evidence lookup, open **Search history and evidence**, enter a service or citation, and select the reference. **How severity is assigned** explains the trigger without asserting customer impact. See the [sealed results and trade-offs](../research/experiments/diagnostics/RESULTS.md).

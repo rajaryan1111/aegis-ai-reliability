@@ -1,5 +1,11 @@
 # Research worklog
 
+**13 December · [XR results](../research/experiments/replication/RESULTS.md)** 130/150 decisions and 160 signed versions restored. The offline rule failed eligible leads, coverage, selective risk and holds. No promotion of experimental diagnosis. Added scoped evidence search, severity explanation, independent reader kit and protected recorded comparisons. Authorized preview and signed-out restrictions verified. Independent administration and 18 engineers outstanding. Retain recovery hold.
+
+**XR1–2 pre-seal freeze.** Chain development and fan validation each passed three wiring checks. [Protocol](../research/experiments/replication/PROTOCOL.md) clarifies the five named eligible families before sealing. No threshold or label changes. Score all 150 first cuts, including 50 eligible single-source cases, and ten delayed updates separately.
+
+**13 December · owner approval after PR #17.** [Cross-architecture replication and complete product experience](../research/experiments/replication/PROTOCOL.md). XR1–2 preregistered before generating requests. XR3 independent reader package, XR4 local workflow and bounded protected demonstration. Existing product gates, protected hosting, quarantine and unresolved probability calibration remain unchanged.
+
 **13 December · [AD1–4 results](../research/experiments/diagnostics/RESULTS.md).** Local gates passed 60 first dispositions, 12 isolated release leads, 16 required holds and four late recoveries. All-intervention recall 12/24. Calibration unresolved. Separate credential authority, scoped viewer comparison, export, responder software rehearsal and protected access verification complete. No new release. Prior ratings, RS2 failure and quarantine stand. External read-only replication and consenting participants remain open. Confirm PR and main CI on GitHub.
 
 **AD1–2 freeze.** Dedicated validation passed 15 first cuts and one late version. These are wiring checks only. The [preregistered](../research/experiments/diagnostics/PROTOCOL.md) sealed controller, offline comparators and scorer are frozen before drawing four new schedules. Prior RS2 and production defaults unchanged.

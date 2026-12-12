@@ -214,21 +214,207 @@ function showSection() {
     byId(section).scrollIntoView();
   }
 }
-window.addEventListener("hashchange",mark);
-window.addEventListener("popstate", async ()=>{
-  restoreSelection();
-  if (data?.case===scenario.value && data.step===Number(time.value)) {
-    active?.abort();
-    active = null;
-    render();
-  } else {
-    await load();
+
+// The companion view uses only the API's bounded first-cut observations.
+// Recorded cases never feed the synthetic time series or an online model.
+function recordedView() {
+  const incident = byId("incident"), report = byId("report"), query = byId("query");
+  const body = byId("recordBody"), retry = byId("reloadRecord");
+  const keys = [...incident.options].map(o => o.value);
+  const references = ["E1","E2","E3","E4"];
+  let packet;
+  byId("synthetic").hidden = true;
+  byId("recorded").hidden = false;
+  document.title = "Rollout investigation · AEGIS";
+  const navigation = byId("navigation");
+  navigation.replaceChildren();
+  for (const [name,href] of [["Decision","#investigation"],["Revisions","#revision"],["Evidence","#references"]]) {
+    const a = document.createElement("a");
+    a.href = href;
+    a.textContent = name;
+    navigation.append(a);
   }
-  showSection();
-});
-window.addEventListener("offline",load);
-window.addEventListener("online",load);
-restoreSelection();
-remember(false);
-mark();
-load().then(showSection);
+  function filterEvidence() {
+    const term = query.value.trim().toLowerCase();
+    let visible = 0;
+    for (const item of byId("citations").children) {
+      item.hidden = !item.textContent.toLowerCase().includes(term);
+      if (!item.hidden) visible++;
+    }
+    put("match",visible ? visible+" of 4 references" : "No matches. Try a service name or clear the search.");
+  }
+  function cite(id) {
+    const a = document.createElement("a");
+    a.href = "#"+id;
+    a.className = "cite";
+    a.textContent = id;
+    return a;
+  }
+  function describe(id,text,refs) {
+    byId(id).replaceChildren(text," ",...refs.map(cite));
+  }
+  function showAnchor() {
+    for (const a of navigation.children) {
+      if (a.hash === (location.hash || "#investigation")) a.setAttribute("aria-current","location");
+      else a.removeAttribute("aria-current");
+    }
+    const id = location.hash.slice(1);
+    if (references.includes(id) && packet) {
+      query.value = "";
+      filterEvidence();
+      byId(id).focus();
+    } else if (["revision","references","investigation","main"].includes(id)) {
+      byId(id).scrollIntoView();
+    }
+  }
+  function display(d) {
+    put("recordState",d.source);
+    put("classification",d.status);
+    put("lead",d.headline);
+    describe("support",d.support,["E2","E3","E4"]);
+    describe("against",d.against,["E1","E2"]);
+    describe("action",d.next,["E1","E3"]);
+    describe("shared",d.evidence.E3,["E3"]);
+    const incomplete = d.sessions.length === 0;
+    body.querySelector(".path").toggleAttribute("data-gap",incomplete);
+    put("linkState",incomplete ? "Inventory comparison link unavailable at this cutoff." : "Observed call order in the controlled lab.");
+    byId("cohorts").hidden = !d.sessions.length;
+    put("historyRows","");
+    for (const r of d.sessions) {
+      row("historyRows",[r.session,r.v1.toFixed(2),r.v2.toFixed(2),(r.delta>0?"+":"")+r.delta.toFixed(2)]);
+    }
+    put("gap",incomplete ? d.evidence.E2 : "");
+    put("questions","");
+    put("response","");
+    for(const answer of d.answers) {
+      const button = document.createElement("button");
+      button.textContent = answer.question;
+      button.setAttribute("aria-pressed","false");
+      button.onclick = () => {
+        for(const b of byId("questions").children) b.setAttribute("aria-pressed",String(b===button));
+        describe("response",answer.text,answer.refs);
+      };
+      byId("questions").append(button);
+    }
+    put("citations","");
+    for (const id of references) {
+      const line = document.createElement("li"), label = document.createElement("strong");
+      line.id = id;
+      line.tabIndex = -1;
+      label.textContent = id;
+      line.append(label,d.evidence[id]);
+      byId("citations").append(line);
+    }
+    query.value = "";
+    filterEvidence();
+    body.hidden = false;
+    report.disabled = false;
+  }
+  function validate(d,key) {
+    const text = value => typeof value==="string" && value.length>0 && value.length<500;
+    return d?.profile==="recorded-aggregates" && d.case===key &&
+      [d.source,d.status,d.headline,d.support,d.against,d.next].every(text) &&
+      Array.isArray(d.sessions) && d.sessions.length===(key==="C"?0:2) &&
+      d.sessions.every((r,i)=>r.session===i+1 && [r.v1,r.v2,r.delta].every(Number.isFinite) &&
+        r.v1>=0 && r.v2>=0 && Math.abs(r.v2-r.v1-r.delta)<0.005) &&
+      references.every(id=>text(d.evidence?.[id])) &&
+      Array.isArray(d.answers) && d.answers.length===4 &&
+      d.answers.every(a=>text(a.question) && text(a.text) && Array.isArray(a.refs) &&
+        a.refs.length>0 && a.refs.every(ref=>references.includes(ref)));
+  }
+  async function read() {
+    const key = new URLSearchParams(location.search).get("record");
+    active?.abort();
+    const controller = new AbortController();
+    active = controller;
+    packet = undefined;
+    body.hidden = retry.hidden = report.disabled = true;
+    incident.value = keys.includes(key) ? key : "";
+    put("recordState","Reading recorded observations…");
+    let failure = "Recording unavailable. Check the connection and retry.";
+    const timer = setTimeout(()=>controller.abort(),15000);
+    try {
+      if (!keys.includes(key)) {
+        failure = "Unknown recording. Choose an incident.";
+        throw Error();
+      }
+      const response = await fetch("/api/replay?record="+key,{cache:"no-store",redirect:"manual",signal:controller.signal});
+      if (response.status===429) failure = "Retry in one minute.";
+      if ([401,403].includes(response.status) || response.redirected || response.type==="opaqueredirect") failure = "Sign in and reload.";
+      if (!response.ok || response.redirected) throw Error();
+      const result = await response.json();
+      if (active!==controller) return;
+      if (!validate(result,key)) throw Error();
+      display(result);
+      packet = result;
+      showAnchor();
+    } catch {
+      if (active!==controller) return;
+      body.hidden = report.disabled = true;
+      retry.hidden = !keys.includes(key);
+      put("recordState",navigator.onLine?failure:"Offline · reconnect to retry");
+    } finally {clearTimeout(timer);}
+  }
+  incident.onchange = () => {
+    history.pushState(null,"","?record="+incident.value);
+    read();
+  };
+  query.oninput = filterEvidence;
+  body.addEventListener("click", event=>{
+    if (event.target.matches("a.cite")) {
+      query.value = "";
+      filterEvidence();
+      if (location.hash===event.target.hash) showAnchor();
+    }
+  });
+  retry.onclick = read;
+  report.onclick = () => {
+    const d = packet;
+    if (!d) return;
+    const lines = [
+      "AEGIS · Recorded controlled traffic · "+incident.selectedOptions[0].textContent,
+      d.source,"Fixed lab measurements. No live monitoring or operational authority.",
+      "", "Observed evidence",...references.map(id=>id+" · "+d.evidence[id]),
+      d.answers[0].text+" [E2]", "", "Assessment · "+d.status,d.headline,
+      d.support+" [E2 E3 E4]", "", "Counterevidence and limits",d.against+" [E1 E2]",
+      "", "Next diagnostic check",d.next+" [E1 E3]",
+      "", "Source · research/experiments/controlled/RESULTS.md · first decisions only.",
+    ];
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([lines.join("\n")+"\n"],{type:"text/plain;charset=utf-8"}));
+    link.download = "aegis-recording-"+d.case+".txt";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  window.addEventListener("hashchange",showAnchor);
+  window.addEventListener("popstate",()=>{
+    if (packet && packet.case===new URLSearchParams(location.search).get("record")) showAnchor();
+    else read();
+  });
+  window.addEventListener("offline",read);
+  window.addEventListener("online",read);
+  read();
+}
+
+if (new URLSearchParams(location.search).has("record")) {
+  recordedView();
+} else {
+  window.addEventListener("hashchange",mark);
+  window.addEventListener("popstate", async ()=>{
+    restoreSelection();
+    if (data?.case===scenario.value && data.step===Number(time.value)) {
+      active?.abort();
+      active = null;
+      render();
+    } else {
+      await load();
+    }
+    showSection();
+  });
+  window.addEventListener("offline",load);
+  window.addEventListener("online",load);
+  restoreSelection();
+  remember(false);
+  mark();
+  load().then(showSection);
+}

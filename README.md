@@ -1,5 +1,7 @@
 # AEGIS — AI Reliability Intelligence Platform
 
+[Two-minute protected walkthrough](docs/PROTECTED_REPLAY.md#investigate-a-recorded-rollout) · [Where exclusive time fails](research/experiments/replication/RESULTS.md) · [Independent reader kit](docs/READER_QUALIFICATION.md)
+
 [Compare two incidents](docs/STACK.md#compare-two-recorded-decisions) · [Release attribution, coverage and limits](research/experiments/diagnostics/RESULTS.md)
 
 **[Real-stack walkthrough](docs/STACK.md)** · [Connect your sources](docs/INTEGRATION.md) · [Measured results and limitations](research/experiments/stack/RESULTS.md) · [Responder study toolkit](research/experiments/responders/README.md)
@@ -12,7 +14,7 @@ uv run --locked --no-dev --group live python -m aegis.live demo
 
 The demo uses real local OpenTelemetry traffic and simulated provider APIs. Open the printed loopback URL with the temporary local code. Compare cases 1 and 2, then inspect the two versions of case 6. No cloud credentials or paid service required.
 
-For actual monitoring, the [Apple Silicon lab](docs/STACK.md#native-lab-setup) starts official Prometheus and optional Grafana. A separate owned GitHub deployment test recorded a failed canary, a successful revision and shutdown. The protected hosted application remains a synthetic replay.
+For actual monitoring, the [Apple Silicon lab](docs/STACK.md#native-lab-setup) starts official Prometheus and optional Grafana. A separate owned GitHub deployment test recorded a failed canary, a successful revision and shutdown. The protected viewer offers a synthetic replay and four recorded comparisons from published controlled measurements. In a separate five-graph study, the first-ranked component was correct in 50/50 eligible cases, yet the rule missed ten weak faults and misread ten shared waits. That rule stays offline.
 
 [Original controlled checkout comparison](docs/CONTROLLED_RELEASE.md) · [First acceptance results](research/experiments/controlled/RESULTS.md)
 

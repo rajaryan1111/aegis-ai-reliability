@@ -2,6 +2,39 @@
 
 This viewer is a separate productization milestone based on the accepted P7 merge `88dea52`. Vercel Authentication gates the HTML and API. Only project-authorized viewers should have access. Use the protected deployment URL from the project dashboard. Do not publish access links, attach public domains, or deploy the repository root.
 
+## Investigate a recorded rollout
+
+**Two minutes.** Sign in with project access. Select **Investigate a recorded
+rollout**. In A, checkout v2 took about 85 ms longer in both sessions. Follow
+E2 to the medians, then E3 to see why inventory is a weaker explanation.
+Ask **Did v2 cause this?**. Read the limits and the next safe check. Switch
+to B. Both versions fail alongside inventory. Compare C, where missing
+observations make attribution unsafe, and D, the healthy control. Export
+the investigation and return to the synthetic replay.
+
+**Technical walkthrough.** Compare both sessions, search for inventory and
+follow the reference links. The same-origin GET selector on
+`/api/replay?record=A` accepts only A through D, separate from synthetic
+parameters. Python computes paired differences and compares observations
+from the [published first decisions](../research/experiments/controlled/RESULTS.md).
+The fixed path comes from the [controlled application](CONTROLLED_RELEASE.md).
+Recorded questions select cited answers. The hosted service has no live
+connection, raw spans, arbitrary history or signed archive. Reopen a local
+session for trace detail, comparison across decisions and signed verification.
+The [five-graph experiment](../research/experiments/replication/RESULTS.md)
+is separate and never runs on this host.
+
+```mermaid
+flowchart LR
+  A[Owned HTTP traffic] --> B[Local OpenTelemetry and monitoring]
+  B --> C[Scoped signed decisions]
+  C --> D[Local investigator]
+  E[Published controlled aggregates] --> F[Protected Python comparison]
+  G[Synthetic samples] --> H[Protected P2 replay]
+  F --> I[Authenticated browser]
+  H --> I
+```
+
 ## Try the replay
 
 Choose **Checkout latency**. Compare minutes 6 and 7, then advance to minute 11. The current breach clears while the crossing remains in Detection evidence. Select **Cart latency** and minute 7 to compare the rank with the individual samples. **Steady traffic** with **Breaching only** shows the empty state. The slider accepts arrow keys, Home and End. The URL preserves the scenario and minute. Expand the sample table for exact chart values.
