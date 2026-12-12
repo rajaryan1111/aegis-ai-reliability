@@ -1,5 +1,7 @@
 # Research tracker
 
+**AD1–2 freeze.** Dedicated validation passed 15 first cuts and one late version. These are wiring checks only. The [preregistered](experiments/diagnostics/PROTOCOL.md) sealed controller, offline comparators and scorer are frozen before drawing four new schedules. Prior RS2 and production defaults unchanged.
+
 **13 December · owner approval after PR #16.** [Advanced diagnostic intelligence and product qualification](experiments/diagnostics/PROTOCOL.md) begins at `4e81ddf`. AD1 release qualification, AD2 offline comparators, AD3 credential and hosted boundaries, AD4 operator journey and study readiness. Preserve RS2, quarantine and existing product gates. No new write authority.
 
 **13 December · real-stack evidence.** [Results](experiments/stack/RESULTS.md) and [reproduction](experiments/stack/README.md). RS1 completed 60 signed windows over 30 minutes. RS2 retained 11/12 first decisions and 3/4 eligible leads. A separately declared startup regression passed. RS3 genuine GitHub events, official Prometheus and Grafana checks passed locally. RS4 native walkthrough and automated responder compatibility complete. The hosted synthetic release is unchanged. Authenticated readiness, add-on details and independent respondents remain open. No pilot or promotion. Check GitHub for merge and main status.
