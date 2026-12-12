@@ -2,7 +2,7 @@
 
 ## 12 December · replay engineering quality
 
-Base e6e6e4e. [Prospective criteria and reproducibility](../research/experiments/quality/README.md). The P6 and P7 evidence digests matched. The first CPU development attempt failed during Metal initialization. The explicit CPU run produced empty stdout with logging disabled. Its 32 captured decisions are invalid. The corrected probe used a fresh sealed set and blocked unsupported responses. The deterministic median performed best on this restricted rule. Private outputs and model weights remain outside Git.
+Base e6e6e4e. The first Linux verify job failed during collection because the P6 prompt imported optional NumPy through the model runner. The corrected probe loads P6 only during inference, checks the service roster and supports standard-library scoring. [Prospective criteria and reproducibility](../research/experiments/quality/README.md). The P6 and P7 evidence digests matched. The first CPU development attempt failed during Metal initialization. The explicit CPU run produced empty stdout with logging disabled. Its 32 captured decisions are invalid. The corrected probe used a fresh sealed set and blocked unsupported responses. The deterministic median performed best on this restricted rule. Private outputs and model weights remain outside Git.
 
 | Artifact | SHA-256 |
 |---|---|

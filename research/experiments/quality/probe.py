@@ -14,9 +14,9 @@ from statistics import median
 from time import monotonic
 
 from aegis.detection import CHANNELS
-from research.experiments.p6.model_arms import SERVICES, SYSTEM
 from research.experiments.quality.capture import decode
 
+SERVICES = [f"s{i}" for i in range(6)]
 WEIGHT = "29d8c98fa6b098e200069bfb88b9508dc3e85586d20cba59f8dda9a808165104"
 BINARY = "3c190feb33577352ec6035943d9b2efab868ae3369b0fc73796ea8593bce763c"
 COMPACT = (
@@ -102,8 +102,13 @@ def verify(reply, values, compact):
 
 
 def infer(binary, model, values, compact, timeout) -> dict[str, str | float]:
+    # Only inference needs the P6 prompt and its optional model dependencies.
+    from research.experiments.p6 import model_arms
+
+    if SERVICES != model_arms.SERVICES:
+        raise ValueError("P6 service roster changed")
     payload = json.dumps({"changes": values}, sort_keys=True, separators=(",", ":"))
-    prompt = f"<|im_start|>system\n{COMPACT if compact else SYSTEM}<|im_end|>\n<|im_start|>user\n{payload}<|im_end|>\n<|im_start|>assistant\n"
+    prompt = f"<|im_start|>system\n{COMPACT if compact else model_arms.SYSTEM}<|im_end|>\n<|im_start|>user\n{payload}<|im_end|>\n<|im_start|>assistant\n"
     args = [
         str(binary),
         "-m",
