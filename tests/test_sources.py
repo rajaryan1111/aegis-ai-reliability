@@ -78,6 +78,8 @@ def source(tmp_path):
             if callable(body):
                 body = body()
             self.send_response(body if isinstance(body, int) else 200)
+            if body == 502:
+                self.send_header("Retry-After", "30")
             if body == 302:
                 self.send_header("Location", "/secret")
             self.send_header("Content-Type", "application/json")
@@ -206,6 +208,8 @@ def test_missing_stale_and_bounded_source_failures(source):
         (401, "denied", 1),
         (403, "denied", 1),
         (503, "unavailable", 2),
+        (429, "unavailable", 1),
+        (502, "unavailable", 1),
         (b"{" + b"a" * 300_000, "invalid", 1),
     ]:
         bodies[PROM] = body

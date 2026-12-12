@@ -60,7 +60,13 @@ def _read(
         with client.getresponse() as response:
             if response.status in (401, 403, 404):
                 raise SourceError("denied")
-            if response.status in (408, 429, 500, 502, 503, 504):
+            # Never spend the one retry against an explicit rate or backoff signal.
+            if response.status == 429 or (
+                response.status in (408, 500, 502, 503, 504)
+                and response.headers.get("Retry-After") is not None
+            ):
+                raise SourceError("backoff")
+            if response.status in (408, 500, 502, 503, 504):
                 raise SourceError("unavailable")
             if (
                 response.status != 200
@@ -104,6 +110,8 @@ def get(
         except (OSError, http.client.HTTPException):
             pass
         except SourceError as exc:
+            if str(exc) == "backoff":
+                raise SourceError("unavailable") from None
             if str(exc) != "unavailable":
                 raise
         if attempt == 0:

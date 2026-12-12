@@ -102,10 +102,12 @@ def reader(root: Path, port: int, start: int, end: int, previous: str):
 
 
 def wait_up(m: Monitor):
+    # After WAL replay the last successful up can predate this process.
+    barrier = time.time()
+    query = 'timestamp(up{job="shop"}) and (up{job="shop"} == 1)'
     for _ in range(60):
-        if any(
-            r["value"][1] == "1" for r in m.read('up{job="shop"}')["data"]["result"]
-        ):
+        result = m.read(query)["data"]["result"]
+        if len(result) == 1 and barrier < float(result[0]["value"][1]) <= time.time():
             return
         time.sleep(0.25)
     raise TimeoutError("no scrape target")
