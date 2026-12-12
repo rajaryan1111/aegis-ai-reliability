@@ -35,7 +35,7 @@ def edges(m: Monitor, body: bytes, start: int):
         client.request("GET", "/api/v1/query?" + query)
         response = client.getresponse()
         reply = json.loads(response.read(4096))
-        out = {"timeout": [response.status, reply.get("errorType")]}
+        out: dict = {"timeout": [response.status, reply.get("errorType")]}
     finally:
         client.close()
     out["stale"] = fetch(replace(m.config, fresh_s=1), start, int(time.time()))[
@@ -78,7 +78,7 @@ def recover(m: Monitor, a: Archive):
     restarted = time.time()
     m.start()
     old = m.read('timestamp(up{job="shop"})')["data"]["result"]
-    out = {
+    out: dict = {
         "old_scrape_age_ms": (restarted - float(old[0]["value"][1])) * 1000
         if old
         else None
@@ -86,6 +86,7 @@ def recover(m: Monitor, a: Archive):
     wait_up(m)
     out["fresh_seconds"] = time.time() - restarted
     book = Ledger()
+    switch = 0
     current = []
     with Workload() as app:
         for i in range(-16, 16):

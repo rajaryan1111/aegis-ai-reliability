@@ -151,25 +151,24 @@ function safeGrafana(value, labels) {
     const url = new URL(value);
     if (url.username || url.password) return;
     if (url.protocol === "https:" || (url.protocol === "http:" && url.hostname === "127.0.0.1")) {
-      byId("grafana").href = url.href;
       const range = byId("grafana");
+      range.href = url.href;
       range.hidden = false;
       if (!labels) return;
-      const list = element("ul");
-      for (const service of ["gateway", "checkout", "inventory"]) {
+      for (const row of byId("health").rows) {
+        const label = row.cells[0].firstChild;
+        const service = label.textContent;
         if (!Object.hasOwn(labels, service)) continue;
         const target = new URL(url.href);
         target.searchParams.set("var-service", labels[service]);
         target.searchParams.set("timezone", "utc");
-        const item = element("li");
         const link = range.cloneNode(false);
         link.removeAttribute("id");
-        link.textContent = "View " + service + " in Grafana ↗";
+        link.textContent = service + " ↗";
+        link.setAttribute("aria-label", "View " + service + " in Grafana");
         link.href = target.href;
-        item.append(link);
-        list.append(item);
+        label.replaceWith(link);
       }
-      range.after(list);
     }
   } catch { /* Omit a malformed optional link without suppressing evidence. */ }
 }

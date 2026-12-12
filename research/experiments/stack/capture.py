@@ -109,9 +109,13 @@ def journal(cut):
 
 
 def capture(m: Monitor, a: Archive, stop: Event):
-    order = list(PLAN)
+    order: list[str] = list(PLAN)
     secrets.SystemRandom().shuffle(order)
-    plan = {"order": order, "profile": "official-prometheus/v1", "app": APP_SHA}
+    return collect(m, a, stop, order, "official-prometheus/v1")
+
+
+def collect(m: Monitor, a: Archive, stop: Event, order: list[str], profile: str):
+    plan = {"order": order, "profile": profile, "app": APP_SHA}
     a.write("plan", plan)
     session = Session(a, digest([plan["profile"], str(a.id)]))
     metrics = []

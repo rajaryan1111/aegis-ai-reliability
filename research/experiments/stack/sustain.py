@@ -27,6 +27,13 @@ def percentile(values, probability):
     return sorted(values)[math.ceil(probability * len(values)) - 1]
 
 
+def metric(pattern: str, text: str) -> str:
+    match = re.search(pattern, text)
+    if not match:
+        raise ValueError("unrecognized host metric")
+    return match[1]
+
+
 def resources(done: Event, stop: Event, path: Path, samples: list):
     totals = {}
     started = time.monotonic()
@@ -41,11 +48,11 @@ def resources(done: Event, stop: Event, path: Path, samples: list):
                 ["/usr/bin/memory_pressure", "-Q"], text=True, timeout=3
             )
             free = int(pressure.split()[-1].strip("%"))
-            used = float(re.search(r"used\s*=\s*([.0-9]+)M", swap())[1])
+            used = float(metric(r"used\s*=\s*([.0-9]+)M", swap()))
             vm = subprocess.check_output(["/usr/bin/vm_stat"], text=True, timeout=3)
             pages = int(vm.split("page size of ")[1].split()[0])
             available = sum(
-                int(re.search("Pages " + name + r":\s+(\d+)", vm)[1])
+                int(metric("Pages " + name + r":\s+(\d+)", vm))
                 for name in ("free", "speculative")
             )
             elapsed = time.monotonic() - started
