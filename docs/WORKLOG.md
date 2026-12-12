@@ -495,3 +495,11 @@ second deployment inactive on teardown. Compare a slow v2 with a simultaneous
 control and a shared outage with both exposed. Use immutable SHA as the v2
 monitoring label for this separate deployment. Do not use remote success time
 as the precise change instant. Do not use this exercise to tune RS2.
+
+## RS2 first capture and focused recovery amendment
+
+Controller 81a6684 captured 384 orders. Eleven of twelve first outcomes matched
+and the delayed version localized checkout. The release immediately after restart
+had no Prometheus rows and safely abstained. Preserve that missed localization.
+[Targeted new restart regression](../research/experiments/stack/RECOVERY.md)
+declared before changing readiness. No changes to the diagnostic algorithm.
