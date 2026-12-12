@@ -1,5 +1,7 @@
 # Execution tracker
 
+**12 December · integrations and experience.** [Approved plan](research/experiments/integration/README.md) recorded. Complete the read-only adapters, viewer and [responder protocol](research/experiments/responders/PROTOCOL.md) on a separate branch. No deployment or promotion.
+
 **12 December · separate controlled release investigation.** Owner authorized [01–05](research/experiments/controlled/README.md) on the accepted PR #13 main. CR1–CR5 local gates passed. [Evidence](research/experiments/controlled/RESULTS.md) and [demo](docs/CONTROLLED_RELEASE.md) cover 24 first decisions, two late versions, resource limits and browser checks. 334 local tests passed across the four profiles, seven skipped. GitHub is authoritative for PR and main CI. No later milestone authorized.
 
 **12 December · bounded stabilization.** Completed the [locked trial](research/experiments/stabilization/README.md), archive verification, graph dependency review and [technical handover](docs/strategy/handover.md). No promotion or release delta. Open items include independent replication, upstream dependency resolution, authorized off-device backup and the original checkout's write restriction. The [future options](docs/strategy/roadmap.md) await approval.

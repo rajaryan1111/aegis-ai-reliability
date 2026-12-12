@@ -1,5 +1,7 @@
 # Research tracker
 
+**12 December · responder preparation.** [Predeclared arm assignment and scoring](experiments/responders/PROTOCOL.md) for [fresh integration cases](experiments/integration/README.md). Software rehearsal only. No prior sealed cases or independent respondents.
+
 **12 December · controlled lab result.** [Two sessions and 26 signed decisions](experiments/controlled/RESULTS.md) verified on one device. No human or production conclusion. Protocol at `8a40920`, runner at `8a9d6db`. Do not reopen for tuning.
 
 **12 December · owned release lab.** [Approved protocol](experiments/controlled/README.md) separates controller truth from measured evidence. Fresh data only. Do not reopen previous studies.

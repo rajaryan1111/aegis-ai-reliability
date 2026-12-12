@@ -1,5 +1,9 @@
 # Research worklog
 
+## 12 December · integration amendment
+
+Matched origin main to PR #14 and isolated the new branch. Vercel connector requires reauthentication. No attached user browser or installed Vercel CLI and zero repository deployment records via the GitHub API. Preserve remote state. [Scope and preregistration](../research/experiments/integration/README.md).
+
 ## 12 December · controlled investigation verification
 
 [Results](../research/experiments/controlled/RESULTS.md) from two serial sessions at `8a9d6db` cover all 24 planned first decisions, two later decisions, resource measurements and signed replay checks. A separate interactive CLI smoke verified the live transition and closed viewer. The recorded Chrome check used private input over stdin. No privileged or public release change.

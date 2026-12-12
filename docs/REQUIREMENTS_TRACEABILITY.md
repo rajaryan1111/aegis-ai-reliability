@@ -46,3 +46,12 @@ Status reflects the latest tested surface. See [native P1 evidence](LOCAL_FOUNDA
 | CR3 · 04 | R03, R04, R08 · select or defer | [fixed live comparisons](../research/experiments/controlled/README.md) and counterevidence |
 | CR4 · 05 | R09, R13 · local viewer only | authorization, keyboard, responsive layout, cited export and negative controls |
 | CR5 · acceptance | R16–18 | resource, private archive, offline verification, PR and main CI |
+
+### Industry integration · separate amendment
+
+| Scope | Boundary | Acceptance |
+|---|---|---|
+| II1 | R01, R02, R09 · onboarding and sources | Restricted configuration, query range, deployment identity, failure and privacy tests |
+| II2 | R03, R04, R08 · comparison and context | Arrival, replay, grounded questions, conflicts, observed edges and historical cut tests |
+| II3 | R13, R14 · experience | Authenticated Chrome journey, steps, themes, narrow widths and export |
+| II4 | R16–18 · evaluation | [Preregistration](../research/experiments/responders/PROTOCOL.md), dry run, resource measurements, release gates and limitations |

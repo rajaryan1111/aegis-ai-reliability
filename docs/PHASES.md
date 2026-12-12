@@ -30,3 +30,7 @@ This proposal grants no study runs, scientific credit, distribution or promotion
 ### Accepted separate amendment · 12 December 2026
 
 The owner approved [controlled release investigation](../research/experiments/controlled/README.md) only, after PR #13. This supersedes the pending status of roadmap items 01–05. All prior accepted percentages, other pending proposals and external release gates remain unchanged.
+
+### Accepted separate amendment · 12 December 2026 after PR #14
+
+Owner approved the [industry integration and experience plan](../research/experiments/integration/README.md), 06–08 and bounded local investigation aids. Rehearse the responder protocol in software pending separately authorized participants. Preserve existing delivery gates. Neither the governed recovery expansion nor a company pilot is included.
