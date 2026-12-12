@@ -152,3 +152,85 @@ def test_authenticated_probe_navigation_after_edge_redirect(origin):
     assert request("case=checkout", **nav)[0] == 403
     assert request("health=1&case=checkout", **nav)[0] == 403
     assert request("health=1", method="POST", **nav)[0] == 405
+
+
+def test_trace_is_generated_and_bounded(monkeypatch, capsys):
+    from uuid import UUID
+
+    from research.experiments.p5.ui.api import replay
+
+    monkeypatch.setattr(replay, "recent", [])
+    identifiers = set()
+    for query, status, route in (
+        ("health=1", 200, "health"),
+        ("ready=1", 200, "ready"),
+        ("case=secret", 400, "replay"),
+        ("step=8", 200, "replay"),
+    ):
+        headers = {}
+        env = {
+            "REQUEST_METHOD": "GET",
+            "QUERY_STRING": query,
+            "HTTP_X_REQUEST_ID": "secret",
+            "HTTP_COOKIE": "secret",
+            "HTTP_AUTHORIZATION": "secret",
+        }
+        app(env, lambda _, pairs, out=headers: out.update(pairs))
+        record = json.loads(capsys.readouterr().err)
+        key = headers["X-Request-ID"]
+        assert UUID(key).version == 4 and key not in identifiers
+        identifiers.add(key)
+        assert record["duration_ms"] >= 0
+        assert headers["Server-Timing"] == f"app;dur={record['duration_ms']}"
+        assert record == {
+            "request_id": key,
+            "event": "replay_request",
+            "route": route,
+            "status": status,
+            "duration_ms": record["duration_ms"],
+        }
+
+
+def test_saturation_keeps_liveness_and_recovers(monkeypatch, capsys):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import BoundedSemaphore
+
+    from research.experiments.p5.ui.api import replay
+
+    slots = BoundedSemaphore(1)
+    monkeypatch.setattr(replay, "capacity", slots)
+    with slots, ThreadPoolExecutor(max_workers=2) as pool:
+        headers = {}
+        future = pool.submit(
+            app,
+            {"REQUEST_METHOD": "GET", "QUERY_STRING": "ready=1"},
+            lambda _, pairs: headers.update(pairs),
+        )
+        assert request("health=1")[0] == 200
+        assert b"unavailable" in future.result(timeout=2)[0]
+        assert headers["Retry-After"] == "1"
+    assert request("ready=1")[0] == 200
+    with monkeypatch.context() as fault:
+        fault.setattr(
+            replay, "analyze", lambda *_: (_ for _ in ()).throw(ValueError("secret"))
+        )
+        assert request()[0] == 503
+    assert request()[0] == 200
+    events = [json.loads(line) for line in capsys.readouterr().err.splitlines()]
+    assert sorted(e["event"] for e in events if e["status"] == 503) == [
+        "replay_busy",
+        "replay_unavailable",
+    ]
+
+
+def test_replay_survives_unavailable_log(monkeypatch):
+    from research.experiments.p5.ui.api import replay
+
+    class Closed:
+        def write(self, message):
+            raise OSError("log sink failed")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(replay.sys, "stderr", Closed())
+        result = request("ready=1")
+    assert result[0] == 200 and result[1]["status"] == "ready"

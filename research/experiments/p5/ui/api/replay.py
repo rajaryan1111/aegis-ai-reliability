@@ -5,10 +5,11 @@ import sys
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, timedelta
 from math import isfinite
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 from time import monotonic
 from typing import Any
 from urllib.parse import parse_qsl
+from uuid import uuid4
 
 from aegis.detection import CHANNELS, causal_windows, detect, rank
 
@@ -21,6 +22,7 @@ BASE = {"checkout": 92, "cart": 64, "payments": 108, "gateway": 42}
 START = datetime(2026, 1, 1, tzinfo=UTC)
 LIMIT = 200
 lock = Lock()
+capacity = BoundedSemaphore(8)
 recent: list[float] = []
 
 
@@ -89,6 +91,19 @@ def analyze(case: str, step: int) -> dict[str, Any]:
     }
 
 
+class Busy(Exception):
+    """All computation slots are occupied."""
+
+
+def bounded_analysis(case: str, step: int) -> dict[str, Any]:
+    if not capacity.acquire(blocking=False):
+        raise Busy
+    try:
+        return analyze(case, step)
+    finally:
+        capacity.release()
+
+
 def admitted() -> bool:
     # Local burst ceiling per warm instance. Edge authentication remains mandatory.
     with lock:
@@ -121,7 +136,7 @@ def route(env: Mapping[str, str]) -> tuple[str, dict[str, Any]]:
     if query == "health=1":
         return "200 OK", {"status": "ok", "profile": "synthetic-replay"}
     if query == "ready=1":
-        probe = analyze("checkout", 8)
+        probe = bounded_analysis("checkout", 8)
         if (
             probe["alerts"] != [{"service": "checkout", "minute": 7}]
             or probe["ranking"][0]["service"] != "checkout"
@@ -148,14 +163,18 @@ def route(env: Mapping[str, str]) -> tuple[str, dict[str, Any]]:
         or minute not in {str(i) for i in range(1, 13)}
     ):
         return invalid
-    return "200 OK", analyze(case, int(minute))
+    return "200 OK", bounded_analysis(case, int(minute))
 
 
 def app(environ: Mapping[str, str], start_response: Callable) -> list[bytes]:
+    started = monotonic()
+    request_id = str(uuid4())
+    event = "replay_request"
     try:
         status, data = route(environ)
         body = json.dumps(data, allow_nan=False).encode()
     except (
+        Busy,
         TypeError,
         ValueError,
         LookupError,
@@ -163,11 +182,29 @@ def app(environ: Mapping[str, str], start_response: Callable) -> list[bytes]:
         RuntimeError,
         OSError,
         AttributeError,
-    ):
+    ) as exc:
         # At the WSGI boundary, never send or log request data or exception text.
-        print('{"event":"replay_unavailable","status":503}', file=sys.stderr)
+        event = "replay_busy" if isinstance(exc, Busy) else "replay_unavailable"
         status, body = "503 Service Unavailable", b'{"error":"Replay unavailable"}'
+    elapsed = round((monotonic() - started) * 1000, 3)
+    query = environ.get("QUERY_STRING", "")
+    probe = (
+        "health" if query == "health=1" else "ready" if query == "ready=1" else "replay"
+    )
+    record = {
+        "event": event,
+        "route": probe,
+        "status": int(status[:3]),
+        "duration_ms": elapsed,
+        "request_id": request_id,
+    }
+    try:
+        sys.stderr.write(json.dumps(record) + "\n")
+    except (OSError, ValueError, AttributeError):
+        pass  # Unavailable log sinks must not break playback.
     headers = [
+        ("X-Request-ID", request_id),
+        ("Server-Timing", f"app;dur={elapsed}"),
         ("Content-Type", "application/json"),
         ("Cache-Control", "no-store"),
         ("Cross-Origin-Resource-Policy", "same-origin"),
@@ -176,6 +213,8 @@ def app(environ: Mapping[str, str], start_response: Callable) -> list[bytes]:
     ]
     if status.startswith("429"):
         headers.append(("Retry-After", "60"))
+    if status.startswith("503"):
+        headers.append(("Retry-After", "1"))
     if status.startswith("405"):
         headers.append(("Allow", "GET"))
     start_response(status, headers)
