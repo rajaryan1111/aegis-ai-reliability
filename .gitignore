@@ -224,3 +224,10 @@ __marimo__/
 
 # Local AEGIS lab (isolated PostgreSQL, caller credentials, partitions)
 .aegis/
+
+# Local resilience evidence and recovery material
+private-archive/
+private-backup-*/
+*.dump
+*.gguf
+*.safetensors

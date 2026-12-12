@@ -58,3 +58,52 @@ def test_no_unresolved_tie_is_released_even_at_maximum_confidence():
     assert not release(
         {"arrival": [6, 6, 0, 0, 0, 0], "conflict": False}, [1.0] * 13, 0.5
     )["released"]
+
+
+def test_log_monitor_from_real_wsgi_pressure_and_recovery(monkeypatch, capsys):
+    import json
+    from threading import BoundedSemaphore
+
+    import pytest
+
+    from research.experiments.p5.ui.api import replay
+    from research.experiments.resilience.monitor import evaluate
+
+    def probe():
+        replay.app(
+            {"REQUEST_METHOD": "GET", "QUERY_STRING": "ready=1"}, lambda *_: None
+        )
+        return capsys.readouterr().err
+
+    monkeypatch.setattr(replay, "recent", [])
+    slots = BoundedSemaphore(1)
+    monkeypatch.setattr(replay, "capacity", slots)
+    with slots:
+        assert evaluate([probe()]) == ["capacity"]
+    ok = probe()
+    assert evaluate([ok]) == []
+    assert evaluate([json.dumps(json.loads(ok) | {"duration_ms": 251})]) == ["latency"]
+    assert evaluate([]) == ["missing"]
+    with pytest.raises(ValueError):
+        evaluate([ok, ok])
+    with pytest.raises(ValueError):
+        evaluate([json.dumps(json.loads(ok) | {"authorization": "secret"})])
+    with monkeypatch.context() as fault:
+        fault.setattr(replay, "rank", lambda *_: [])
+        assert evaluate([probe()]) == ["unavailable"]
+    monkeypatch.setattr(replay, "admitted", lambda: False)
+    assert evaluate([probe()]) == ["throttled"]
+
+
+def test_no_private_archives_or_weights_in_index():
+    import subprocess
+    from pathlib import PurePosixPath
+
+    index = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+    for name in filter(None, index):
+        path = PurePosixPath(name)
+        if any(
+            p in (".aegis", "private-archive") or p.startswith("private-backup-")
+            for p in path.parts
+        ) or path.suffix in {".dump", ".gguf", ".safetensors"}:
+            raise AssertionError("restricted path in index")

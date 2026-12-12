@@ -83,3 +83,9 @@ Repeating the command verifies all six rows. A missing, altered or revoked row, 
 ### Dependency gates for the optional graph
 
 Run `uv audit --frozen --no-group graph-test` and `uv run --no-sync python scripts/check_graph_audit.py` separately. CI requires a clean operational audit and reports the isolated group's existing four unresolved advisories. The exception matches the pinned orjson version, exact advisory set and lack of a fix. Any change requires review unless the audit becomes clean. The disposable comparison blocks loads and dumps before importing the graph driver and checks for swallowed calls. This limits exposure in the tested path and does not patch the dependency. Keep the graph group out of deployment and model environments.
+
+### Isolated restore exercise
+
+Use `uv run --no-sync python -m pytest -q tests/test_disaster_restore.py` with the lab prerequisites. The test accepts only the disposable socket and case database. It saves the database and an owned partition, adds a marker after backup, restores in a new database in one transaction and verifies partition hashes, read isolation, role denial and replay idempotence. The first marker must survive and the post-snapshot marker must be absent. The emitted snapshot age starts just before dumping. The recovery interval ends after application checks. This small same-cluster exercise assumes intact roles and storage. The separate signed receipt recovery test remains in tests/test_offline_loop.py. Do not infer a production recovery objective from either test.
+
+Use `UV_PROJECT_ENVIRONMENT=.graph-test-venv uv run --no-sync python -m scripts.run_graph_test` after isolated graph sync. The wrapper blocks package and native orjson serialization before pytest starts, including calls whose exceptions are caught. It fails on premature loading. Never install this group into the application.

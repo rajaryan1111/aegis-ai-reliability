@@ -1,5 +1,7 @@
 # Research tracker
 
+**12 December · separate arrival resilience trial.** [Preregistered](experiments/resilience/README.md) at 6c53bba. Late evidence, missing data and cascade handling improved. Shifted calibration failed. Same-author isolated regeneration matched all deterministic hashes. Preserve the negative gate and wait for a fresh protocol and independent replication.
+
 **12 December · separate diagnostic comparison.** [Frozen design](experiments/hardening/README.md) at e2e379b. Development, validation and held-out episodes are disjoint. All arms were graded once. Directional support helped cascades but delayed observations remained a weakness. Preserve sealed outputs privately. No P6 or P7 amendment, production substitution or real-world inference.
 
 The separate [engineering quality diagnostic](experiments/quality/README.md) compared temporal evidence selection on new fixtures. The first capture failed. The independent corrected capture favored the deterministic median. No model promotion or new P7 credit.
