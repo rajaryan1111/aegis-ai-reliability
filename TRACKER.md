@@ -1,5 +1,7 @@
 # Execution tracker
 
+**12 December · bounded stabilization.** Completed the [locked trial](research/experiments/stabilization/README.md), archive verification, graph dependency review and [technical handover](docs/strategy/handover.md). No promotion or release delta. Open items include independent replication, upstream dependency resolution, authorized off-device backup and the original checkout's write restriction. The [future options](docs/strategy/roadmap.md) await approval.
+
 **12 December · bounded resilience milestone.** One sealed run, isolated regeneration, alternate scoring, restored archives, sustained load, isolated database recovery, log alerts, serializer quarantine and mobile Lighthouse measurement completed. Shifted and noisy inputs still cause excessive abstention. No P0–P7 changes. See [replication](research/experiments/resilience/REPLICATION.md), [operations](docs/PROTECTED_REPLAY.md) and GitHub for the release checks.
 
 **12 December · advanced intelligence and production hardening.** Owner-authorized work outside P0–P7. Completed private evidence restore, one sealed comparison against both median variants, bounded replay concurrency, request correlation, control contrast and dependency gates. The hybrid qualifies for private review only. See [evidence pins and limits](docs/WORKLOG.md) and use GitHub checks for merge status. Open work includes independent replication, delayed telemetry robustness on fresh data, upstream orjson remediation and an independent private backup.

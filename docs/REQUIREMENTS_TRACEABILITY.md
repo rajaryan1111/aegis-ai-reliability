@@ -1,5 +1,7 @@
 # Requirements traceability
 
+The separate [offset check](../research/experiments/stabilization/README.md) covers R04/R05 offline with tests/test_shift.py. Early reference support, late arrivals and shared failure handling remain separate from production ranking. Failed shifted calibration blocks promotion. The [handover](strategy/README.md) records existing boundaries and proposals only. No new product requirements or phase changes.
+
 Arrival resilience adds offline R04/R05 coverage through research/experiments/resilience and tests/test_resilience.py. R13 response reuse and readiness isolation are asserted in tests/test_preview.py. tests/test_disaster_restore.py verifies owned partition integrity and restricted reads after recovery. No diagnostic candidate, graph dependency or private evidence enters the release bundle.
 
 The advanced hardening milestone adds a private R04/R05 synthetic comparison in research/experiments/hardening, with cutoff, direction, abstention and archive checks in tests/test_hardening.py. R13 replay checks in tests/test_preview.py cover trace privacy, saturation, sink failure, response policy and import isolation. The scoped browser audit covers contrast and keyboard focus. No private operational or study interface is added to the seven-file deployment.

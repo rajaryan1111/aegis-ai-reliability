@@ -1,5 +1,20 @@
 # Research worklog
 
+## 12 December · final bounded stabilization and owner handover
+
+Started at accepted d4c3029 with an identical verified tree in a separate working checkout. Original Git metadata and the preferred private home directory still denied writes. No forced sync, untracked-file removal or access change. Restored both prior private copies against historical pins, including the nested archive and the arrival study. Verified owner-only directories, ignored paths and exclusion from the existing replay bundle. New primary and secondary restores also matched. Both are on one host. No authorized private off-device target was available.
+
+Prior shifted failures frequently involved the conflict veto. Test the shared reference offset before the veto, without relaxing it. Focused tests first failed for the absent implementation, then passed with the correction. Ruff, Pyright and redacted staged secret checks passed. [Frozen protocol](../research/experiments/stabilization/README.md) and source at e6d15ad9227e24cd0d6c406372de9ad5b901ce0e preceded fixture generation. One serial CPython 3.12.4 run used fresh episodes and compared paired decisions. Both cascade comparisons held and shifted localization improved, but one shifted family exceeded the calibration ceiling. Preserve the decisions privately. No retuning or operational change.
+
+| Object | SHA-256 |
+|---|---|
+| Offset receipt | b060f589af06e6b8ea00605033ef812fd2be9f1555c4c0bb6d802b9c62b71014 |
+| Offset score | 895654ed9deadad0531e75e902a58738fecc41b06d331ecbe5ac250ea962598f |
+| Offset archive manifest | 84c879e2096688b21c393c510a9334f883b0e8ad7bd87ff36a64d1b191414539 |
+| Offset backup manifest | 5c0415a854beb7968654a34bc5e71c558deee635407dab1b99916b2610760b12 |
+
+[Freeze CI](https://github.com/rajaryan1111/aegis-ai-reliability/actions/runs/48978967321) passed with the existing quarantined graph comparison. Four orjson advisories remain in the optional lock. No compatible fix was reported and removing required transitives would break that environment. Keep import denial before discovery. See [exposure and restore instructions](strategy/handover.md). The [product review](strategy/README.md) includes an authenticated desktop walkthrough and sourced proposals only. No release files changed, no redeployment and no change to private MVP or P7 acceptance.
+
 ## 12 December · arrival resilience and operational recovery
 
 Started from accepted 4dacb1b on a dedicated branch with the same verified local tree. The Mac checkout metadata and preferred archive root were still read-only. Verified permissions and restored 143 prior quality files and 13 diagnostic files using a second owner-only same-host archive. Stored and restored the new study separately. SHA-256 pins follow.
