@@ -88,6 +88,15 @@ def fetch(config: Config, start_s: int, end_s: int) -> dict:
     return {
         "prometheus": _source(config, "prometheus", start_s, end_s),
         "github": _source(config, "github", start_s, end_s),
+        **(
+            {
+                "grafana_labels": {
+                    service: raw for raw, service in config.services.items()
+                }
+            }
+            if config.grafana
+            else {}
+        ),
         "grafana": f"{config.grafana}?from={start_s * 1000}&to={end_s * 1000}"
         if config.grafana
         else None,

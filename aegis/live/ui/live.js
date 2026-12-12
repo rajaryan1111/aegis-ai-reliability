@@ -145,14 +145,31 @@ function showHistory() {
   byId("found").replaceChildren(...matches.reverse().map(p=>jump(p, utc(p.cutoff)+" · "+p.summary)));
 }
 
-function safeGrafana(value) {
+function safeGrafana(value, labels) {
   if (!value) return;
   try {
     const url = new URL(value);
     if (url.username || url.password) return;
     if (url.protocol === "https:" || (url.protocol === "http:" && url.hostname === "127.0.0.1")) {
       byId("grafana").href = url.href;
-      byId("grafana").hidden = false;
+      const range = byId("grafana");
+      range.hidden = false;
+      if (!labels) return;
+      const list = element("ul");
+      for (const service of ["gateway", "checkout", "inventory"]) {
+        if (!Object.hasOwn(labels, service)) continue;
+        const target = new URL(url.href);
+        target.searchParams.set("var-service", labels[service]);
+        target.searchParams.set("timezone", "utc");
+        const item = element("li");
+        const link = range.cloneNode(false);
+        link.removeAttribute("id");
+        link.textContent = "View " + service + " in Grafana ↗";
+        link.href = target.href;
+        item.append(link);
+        list.append(item);
+      }
+      range.after(list);
     }
   } catch { /* Omit a malformed optional link without suppressing evidence. */ }
 }
@@ -181,7 +198,7 @@ function addSources(p) {
       }
     };
   }
-  safeGrafana(p.grafana);
+  safeGrafana(p.grafana, p.grafana_labels);
   if (p.releases && !p.releases.length) byId("releaseGap").hidden = false;
   for (const r of p.releases ?? []) {
     const line = element("li");

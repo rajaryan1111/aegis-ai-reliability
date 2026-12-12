@@ -193,6 +193,7 @@ def project(
     history: list[dict],
     cut: Snapshot | None = None,
 ) -> dict:
+    labels = inputs.get("grafana_labels")
     inputs = visible(inputs, start, end, cutoff)
     if cut is not None:
         if cut.cutoff != cutoff:
@@ -215,6 +216,8 @@ def project(
     )
     p["edges"] = topology(cut) if cut else []
     p["grafana"] = inputs["grafana"]
+    if p["grafana"] and labels:
+        p["grafana_labels"] = labels
     p["sources"] = []
     for name, title, ref in (
         ("prometheus", "Prometheus", "P1"),

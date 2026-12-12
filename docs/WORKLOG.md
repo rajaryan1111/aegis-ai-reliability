@@ -483,3 +483,15 @@ Protocol at `8a40920`. The isolated live dependency group pins the Apache-2.0 Op
 ### II1–II4 implementation checkpoint
 
 Preregistered at `6d57117`. Added owner-configured reads, bounded source reconciliation, scoped report history, question retrieval, authenticated investigation UI and blinded comparison scripts. Preserved the frozen controlled engine and earlier replay CLI. The GitHub adapter found no recent production status for the project. The lab uses measured HTTP traffic with explicit API compatibility peers. No new dependency or protected replay change.
+
+## Real-stack vendor boundary plan
+
+Run the accepted checkout workload from commit 72db972 in a fresh loopback service
+chain. For the GitHub non-production local environment admit v2 only after a
+successful v2 checkout with all three linked service responses healthy. Exercise
+a real unhealthy inventory during the first canary, then a separate healthy
+canary. Publish outcomes through the operator's GitHub CLI only. Record the
+second deployment inactive on teardown. Compare a slow v2 with a simultaneous
+control and a shared outage with both exposed. Use immutable SHA as the v2
+monitoring label for this separate deployment. Do not use remote success time
+as the precise change instant. Do not use this exercise to tune RS2.
