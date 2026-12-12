@@ -1,0 +1,27 @@
+# Protected incident replay
+
+This viewer is a separate productization milestone based on the accepted P7 merge `88dea52`. Vercel Authentication gates the HTML and API. Only project-authorized viewers should have access. Use the protected deployment URL from the project dashboard. Do not publish access links, attach public domains, or deploy the repository root.
+
+## Try the replay
+
+Choose **Checkout latency**. Compare minutes 6 and 7, then advance to minute 11. The current breach clears while the crossing remains in Detection evidence. Select **Cart latency** and minute 7 to compare the rank with the individual samples. **Steady traffic** with **Breaching only** shows the empty state. The slider accepts arrow keys, Home and End. The URL preserves the scenario and minute. Expand the sample table for exact chart values.
+
+## Boundary and API
+
+The browser requests same-origin `GET /api/replay?case=checkout&step=9`. The fixed cases are checkout, cart and steady, with integer steps 1–12. A separate `GET /api/replay?health=1` checks the function only. No tenant selector, file, URL, model endpoint or write operation is accepted. Repeated, malformed and unknown selections return 400. Cross-site browser requests return 403, non-GET requests 405, instance bursts 429 and handled computation errors 503. Responses exclude CORS grants and use no-store. The UI discards stale responses and hides old results on failure.
+
+The function builds an in-memory prefix of newly authored synthetic samples for four services. It calls P2 causal windows, detection and ranking. This demonstration uses a 200 ms threshold and fixed references with scales of 15 ms, 1 percentage point and 10 requests. These settings are independent of the native lab. Each service series contains [latency in ms, error count, request count] per minute. Alerts identify the first minute of each contiguous crossing. Rankings report the strongest standardized deviation and its channel. They provide no causal probability. There is no inference, durable state, database migration, approval authority, audit journal, rollback execution or access to private study files. Use the [local viewer](../research/experiments/p5/README.md) for governed workflows.
+
+## Build, verify and restore
+
+Run `python -m pytest -q tests/test_preview.py` in the locked development environment. Run `node --check research/experiments/p5/ui/replay.js`. Build the local React filter separately using the [UI instructions](../research/experiments/p5/ui/README.md). It is excluded from the hosted bundle.
+
+Use a clean staging directory. Copy exactly these seven files from the reviewed revision, retaining the listed destinations.
+
+| Source | Destination |
+|---|---|
+| research/experiments/p5/ui/index.html, console.css, replay.js, vercel.json | Project root with the same filenames |
+| research/experiments/p5/ui/api/replay.py | api/replay.py |
+| aegis/__init__.py, aegis/detection.py | aegis/ with the same filenames |
+
+Confirm Hobby, existing project protection and no paid add-ons before upload. No install step, third-party Python packages, secrets or environment variables are required. Deploy a preview first. Compare source digests against the upload, test denial in a signed-out browser, then verify health and the steps above with authorized access. The function timeout is 10 seconds. Cold starts and free-tier limits apply. The 180 requests per minute ceiling is per warm instance. It provides no distributed quota. Keep the prior protected deployment. Promote only the tested build, then verify the protected URL again. For rollback, restore the last known good deployment in Vercel, confirm protection, and repeat the same checks. Rollback needs no migration. External distribution, hosted tenant operations and scientific evaluation retain their own gates.

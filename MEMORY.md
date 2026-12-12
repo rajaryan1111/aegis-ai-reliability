@@ -1,5 +1,7 @@
 # Continuation snapshot
 
+**12 December 2026 · operator productization.** Use [protected replay](docs/PROTECTED_REPLAY.md) for the synthetic viewer. Check the GitHub main head and protected deployment before further work. Older worktree handoffs are historical. Preserve private studies, local signing and recovery isolation.
+
 **12 December · private MVP acceptance.** P0–P6 passed their local gates. P6 used the owner-approved synthetic seven-arm evaluation and AI-assisted software review at frozen revision `91968e5`. Weighted private MVP implementation is **100%**. Independent scientific validation and external release require separate review. The approved two-study P7 milestone passed both private software gates. The other optional extensions remain open.
 
 **Earlier handoff.** P4 passed native recovery, persistent failure and separately approved compensation. Preserve the two guest volumes, journals, signed grants and observer evidence. P5 final verification uses the 19-event persistent checkpoint and the existing recoverable walkthrough. P6 has separate gates.

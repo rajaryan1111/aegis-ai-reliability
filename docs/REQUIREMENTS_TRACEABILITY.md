@@ -1,5 +1,7 @@
 # Requirements traceability
 
+The [protected replay](PROTECTED_REPLAY.md) exercises R03, R05 and R13 with three synthetic scenarios. Tests in tests/test_preview.py cover every selected minute, unauthorized scope, failure handling and rate recovery. Local R09–R12 and R14 controls remain isolated.
+
 The P7 temporal study extends R04 detector evidence and the masked-topology study extends R05 localization evidence. Both use private generated fixtures and hold promotion separate from the existing T04/T05 product gates. Both protocols, quality/resource comparisons and rollback paths passed their bounded software gates. [P7 decision](P7_ADVANCED.md)
 
 Status reflects the latest tested surface. See [native P1 evidence](LOCAL_FOUNDATION.md). A research spike can inform a choice but cannot pass the acceptance test for an integrated product.

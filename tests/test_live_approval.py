@@ -307,6 +307,7 @@ def test_committed_intent_recovers_projection_without_sending(rig, monkeypatch):
     assert (
         len(restored.events("APPROVED")) == len(restored.events("DISPATCH_INTENT")) == 1
     )
+    assert restored.control is not None
     assert restored.control.packet(proposal)[0] == canonical(data["grant"])
     assert restored.path.read_bytes().startswith(prior)
     assert g.observe(proposal) is None and g.dispatches == 0
