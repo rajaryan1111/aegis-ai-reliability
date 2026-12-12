@@ -1,4 +1,4 @@
-"""Read-only P2 playback. Vercel Authentication is required at the project edge."""
+"""Read-only P2 playback and recorded cohort comparison. Vercel Authentication is required at the project edge."""
 
 import json
 import sys
@@ -93,6 +93,109 @@ def analyze(case: str, step: int) -> dict[str, Any]:
     }
 
 
+# Only published cohort aggregates, ordered by session. No raw trace interchange.
+# research/experiments/controlled/{RESULTS,README}.md, first decisions A–D.
+MEDIANS = {
+    "A": ((0.58, 85.18), (0.81, 87.28)),
+    "B": ((1.64, 1.40), (1.26, 1.39)),
+    "C": (),
+    "D": ((0.96, 1.07), (0.41, 0.48)),
+}
+
+
+def comparison(key: str) -> dict[str, Any]:
+    """Compare public measurements. The private trace diagnosis stays in the lab."""
+    sessions = [
+        {"session": i, "v1": old, "v2": new, "delta": round(new - old, 2)}
+        for i, (old, new) in enumerate(MEDIANS[key], 1)
+    ]
+    inventory_failures = 16 if key == "B" else None
+    evidence = {
+        "E1": "Gateway → checkout → inventory. Each run used 16 warm-ups followed by eight requests per checkout revision.",
+        "E2": " ".join(
+            f"Session {s['session']} checkout medians were {s['v1']:.2f} ms for v1 and {s['v2']:.2f} ms for v2."
+            for s in sessions
+        )
+        or "Only 80/96 spans reached the first decision in each run. The 16 comparison inventory spans were delayed.",
+        "E3": {
+            "A": "No checkout errors. Inventory medians stayed below 0.2 ms.",
+            "B": f"In each run v1 and v2 both failed 8/8 requests. Inventory failed {inventory_failures}/16.",
+            "C": "Both initial decisions withheld a lead. The published first cut lacks a paired inventory comparison.",
+            "D": "No errors or incident leads were reported in either run.",
+        }[key],
+        "E4": "Checkout v2 entered the comparison window. The lab required a gap of at least 25 ms or 25 percentage points in errors, with a stable v1 control and no shared breach, for a release lead.",
+    }
+    lead = None
+    if not sessions:
+        status, headline = "Withheld", "Wait for the missing inventory spans"
+        support = "A rollout coincided with a symptom. The dependency comparison is incomplete."
+        against = "An upstream wait could include inventory time. Timing alone cannot implicate v2."
+        next_step = "Check exporter delivery. Compare a later cutoff separately and preserve this one."
+        comparison_text = evidence["E2"]
+    else:
+        comparison_text = " ".join(
+            f"Session {s['session']} had a v2 minus v1 gap of {s['delta']:+.2f} ms."
+            for s in sessions
+        )
+        if inventory_failures == 16:
+            status, lead = "Dependency candidate", "inventory"
+            headline = "Inspect shared inventory failures first"
+            support = "Both checkout versions failed every request, as did their common dependency."
+            against = "The small checkout timing gap changes direction between runs. The counts alone cannot explain why inventory failed."
+            next_step = "Check inventory responses on matched v1 and v2 requests before investigating revision-specific work."
+        elif all(s["delta"] >= 25 for s in sessions):
+            status, lead = "Release candidate", "checkout"
+            headline = "Investigate the new checkout revision"
+            support = "The v2 median exceeds v1 by at least 25 ms in both runs. Inventory medians stayed low."
+            against = "An aggregate median can hide slow child calls. These small cohorts cannot exclude different request mixes."
+            next_step = "Compare checkout work outside the inventory call on matched traces in the local lab."
+        else:
+            status, headline = "Quiet control", "No incident lead"
+            support = (
+                "Neither session shows a 25 ms revision gap or any request errors."
+            )
+            against = "A median can hide isolated slow requests in either cohort."
+            next_step = (
+                "Review another window before treating the two revisions as equivalent."
+            )
+    answers = [
+        {
+            "question": "How do v1 and v2 compare?",
+            "text": comparison_text,
+            "refs": ["E2"],
+        },
+        {
+            "question": "Did v2 cause this?",
+            "text": support + " The observations do not establish cause.",
+            "refs": ["E2", "E3", "E4"],
+        },
+        {
+            "question": "What could change the decision?",
+            "text": against,
+            "refs": ["E1", "E2", "E3"],
+        },
+        {
+            "question": "What should I check next?",
+            "text": next_step,
+            "refs": ["E1", "E3"],
+        },
+    ]
+    return {
+        "profile": "recorded-aggregates",
+        "case": key,
+        "lead": lead,
+        "source": "Controlled release study · 12 December 2026 · sessions 1 and 2 · first decisions",
+        "status": status,
+        "headline": headline,
+        "sessions": sessions,
+        "answers": answers,
+        "evidence": evidence,
+        "support": support,
+        "against": against,
+        "next": next_step,
+    }
+
+
 class Busy(Exception):
     """All computation slots are occupied."""
 
@@ -162,6 +265,13 @@ def route(env: Mapping[str, str]) -> tuple[str, dict[str, Any] | bytes]:
     except ValueError:
         return invalid
     opts = dict(pairs)
+    if len(pairs) == 1 and opts.get("record") in MEDIANS:
+        if not capacity.acquire(blocking=False):
+            raise Busy
+        try:
+            return "200 OK", comparison(opts["record"])
+        finally:
+            capacity.release()
     case = opts.get("case", "checkout")
     minute = opts.get("step", "9")
     if (

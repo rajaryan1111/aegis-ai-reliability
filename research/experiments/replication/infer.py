@@ -111,12 +111,11 @@ def decide(data):
         return median(new) - median(old) if old and new else 0
 
     def crossing(s):
+        ref = baseline[s][0]
+        if ref is None:
+            return cutoff
         return min(
-            (
-                starts[s][i]
-                for i, v in duration[s].items()
-                if i >= 8 and v - baseline[s][0] >= 25
-            ),
+            (starts[s][i] for i, v in duration[s].items() if i >= 8 and v - ref >= 25),
             default=cutoff,
         )
 
@@ -125,7 +124,7 @@ def decide(data):
     order = sorted(services, key=lambda s: -scores[s])
     top = order[0]
     active = [s for s in order if scores[s] >= 25]
-    offset = any(b[0] >= 25 for b in baseline.values())
+    offset = any(b[0] is not None and b[0] >= 25 for b in baseline.values())
     lead = None
     if not complete or len(active) > 1 or (detected and not active):
         outcome = "hold"

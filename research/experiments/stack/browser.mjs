@@ -46,12 +46,46 @@ try{
   assert.match(await el("#mode").innerText(),/Recorded/);
   assert.deepEqual(packets.map(p=>p.outcome),["release","dependency","abstain"]);
   const before=traffic;
+  const history = el("#history summary");
+  await history.press("Enter");
+  await el("#search").fill("linked INVENTORY");
+  const hits = el("#found .citation");
+  const linked = packets.flatMap(p=>p.evidence.filter(e=>/linked inventory/i.test(e.detail)));
+  assert(linked.length > 0);
+  assert.equal(await hits.count(),linked.length);
+  await el("#search").fill("<img src=x>");
+  assert.match(await el("#matchCount").innerText(), /No matching/);
+  assert.equal(await el("#found img, #found button").count(),0);
+  await el("#search").fill("Linked inventory");
+  const v2 = packets[0].evidence.find(e=>e.ref==="E5");
+  await el("#found").getByRole("button",{name:"Case 1 · Decision 1 · Evidence E5 · "+v2.detail}).press("Enter");
+  assert.equal(await el("#cases").inputValue(),packets[0].id);
+  assert((await el("#references li:focus").innerText()).includes(v2.digest));
+  await history.press("Enter");
+  assert.equal(await el("#search").inputValue(),"Linked inventory");
+  await el("#search").fill("E5");
+  assert.equal(await hits.count(),3);
+  await history.press("Enter");
+  await el("#sources summary").click();
   const ask=async text=>{
     await el("#question").fill(text);
     await el("#question").press("Enter");
   };
   for (const p of packets) {
     await el("#cases").selectOption(p.id);
+    const flagged = p.services.filter(s=>s.affected);
+    assert.deepEqual(await el("#signals a").allTextContents(),[...new Set(flagged.map(s=>s.ref))]);
+    const observed = await el("#signals").innerText();
+    for (const s of flagged) assert(observed.includes(s.service));
+    await el("#severity summary").press("Enter");
+    const reason = await el("#reason").innerText();
+    assert(reason.includes(p.severity) && reason.includes("25 ms"));
+    assert(reason.includes("at least 1 in 4") === (p.severity==="High"));
+    await el("#severity summary").press("Enter");
+    assert.equal(await el("#edges li").count(),p.edges.length);
+    for (const edge of p.edges) {
+      assert((await el("#edges").textContent()).includes(edge.source+" calls "+edge.target));
+    }
     assert.match(await el("#environment").innerText(),/Prometheus and local rollout journal/);
     await el("#questions summary").click();
     for (const [k,variants] of Object.entries(prompts)) {
@@ -101,6 +135,7 @@ try{
   await el("#cases").selectOption("02.1");
   await earlier.press("Enter");
   const combined = await save();
+  assert(combined.includes(await el("#reason").textContent()));
   assert.match(combined,/Observed comparison · 01.1 to 02.1/);
   assert(!combined.includes("03.1/"));
   assert.equal(await el("#earlier option").count(),1);
@@ -149,13 +184,19 @@ try{
   const checks=await audit(page);
   assertAudit(checks);
   await page.setViewportSize({width:320,height:780});
+  await history.press("Enter");
+  await el("#search").fill("Linked inventory");
+  assert.equal(await hits.count(),linked.length);
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await history.press("Enter");
   await el("#theme").selectOption("auto");
   await el("#cases").selectOption("02.1");
   await earlier.press("Enter");
   await page.context().setOffline(true);
   await el("#refresh").click();
   await el("#error").waitFor();
+  assert.equal(await el("#search").inputValue(),"");
+  assert.equal(await hits.count(),0);
   assert(await el("#export").isDisabled());
   assert.equal(await el("#oldEvidence li").count(),0);
   await page.context().setOffline(false);
@@ -163,6 +204,8 @@ try{
   await el("#results").waitFor();
   await el("#lock").click();
   assert.equal(await el("#question").inputValue(),"");
+  assert.equal(await el("#search").inputValue(),"");
+  assert.equal(await el("#signals").textContent(),"");
   assert.equal(errors,0);
-  console.log(JSON.stringify({supported,refused,errors,checks,compareChecks}));
+  console.log(JSON.stringify({supported,refused,errors,checks,compareChecks,evidenceHits:linked.length}));
 }finally{await browser.close()}

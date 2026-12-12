@@ -136,20 +136,22 @@ class Orders:
         finally:
             client.close()
         spans = self.exporter.get_finished_spans()
+        contexts = [s.context for s in spans if s.context is not None]
         if (
-            len(spans) != (6 if self.layout == "diamond" else 4)
-            or len({x.context.trace_id for x in spans}) != 1
+            len(contexts) != len(spans)
+            or len(spans) != (6 if self.layout == "diamond" else 4)
+            or len({x.trace_id for x in contexts}) != 1
         ):
             raise RuntimeError("incomplete instrumentation")
-        ids = {s.context.span_id: i for i, s in enumerate(spans)}
+        ids = {c.span_id: i for i, c in enumerate(contexts)}
         return [
             [
                 s.name,
-                ids[s.context.span_id],
+                i,
                 ids[s.parent.span_id] if s.parent else -1,
                 s.start_time,
                 s.end_time,
                 s.attributes["service.version"],
             ]
-            for s in spans
+            for i, s in enumerate(spans)
         ]

@@ -1,5 +1,7 @@
 # Canonical documentation
 
+[Cross-architecture findings](../research/experiments/replication/RESULTS.md) · [Protected review](PROTECTED_REPLAY.md) · [Independent reader kit](READER_QUALIFICATION.md)
+
 [Advanced diagnostics](../research/experiments/diagnostics/RESULTS.md) · [Comparison walkthrough](STACK.md#compare-two-recorded-decisions) · [Responder brief](../research/experiments/responders/RECRUITMENT.md)
 
 [Industry integrations and investigation workspace](INTEGRATION.md) · [Measured outcomes](../research/experiments/integration/RESULTS.md) · [Responder protocol](../research/experiments/responders/PROTOCOL.md)

@@ -12,6 +12,16 @@
 
 **Owner decision pending.** These are proposed delivery milestones outside the accepted phase structure. None grants network, customer, model, publication or intervention authority. Do not begin a later milestone because an earlier one works.
 
+## 13 December 2026 · current decision
+
+The original proposals below are historical. Read the [replication results](../../research/experiments/replication/RESULTS.md)
+before considering another milestone. The reader kit and protected recorded
+review are implemented. Next priorities for separate approval are to measure
+unobserved queue and shared waits, validate weak-signal and abstention rules
+on fresh cases, then obtain independent source administration and a consenting
+18-engineer evaluation. Keep recovery on hold while strong unsupported leads
+remain. No change to the approved recovery boundary.
+
 ## Five changes worth doing first
 
 In implementation order, build one owned three-service workload, export real bounded telemetry, preserve arrival-time evidence, attach release exposure, and show a decision packet with an explicit unknown state. These are interdependent. Without the workload the evidence stays synthetic. Without arrival times the comparison may see the future. Without a counterexample an unrelated deploy can appear causal. Without an operator task none of this demonstrates practical value.

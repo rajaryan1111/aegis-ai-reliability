@@ -27,6 +27,11 @@ const element = (tag, text, style) => {
 let code = "", packets = [], selected = "", current, timer, active;
 let remaining = 0;
 
+function openReference(index) {
+  byId("sources").open = true;
+  byId("ref-" + index).focus();
+}
+
 function refs(ids) {
   return ids.map(id => {
     const index = current.evidence.findIndex(item => item.ref === id);
@@ -37,8 +42,7 @@ function refs(ids) {
     link.setAttribute("aria-label", "Evidence " + id);
     link.addEventListener("click", event => {
       event.preventDefault();
-      byId("sources").open = true;
-      byId(target).focus();
+      openReference(index);
     });
     return link;
   });
@@ -238,15 +242,37 @@ function revisionAnswer(p) {
 
 function showHistory() {
   const query = byId("search").value.trim().toLowerCase();
-  const matches = packets.filter(p => [
-    p.id, title(p), p.cutoff, p.summary, outcomes[p.outcome],
-    ...p.services.filter(s=>s.affected).map(s=>s.service),
-    ...(p.releases ?? []).flatMap(r => [r.sha, r.revision, r.service])
-  ].join(" ").toLowerCase().includes(query));
+  const matches = [];
+  let count = 0;
+  for (const p of packets) {
+    const fields = [p.id, title(p), p.cutoff, p.summary, outcomes[p.outcome],
+      ...p.services.filter(s=>s.affected).map(s=>s.service),
+      ...(p.releases ?? []).flatMap(r => [r.sha, r.revision, r.service])];
+    const citations = [];
+    if (query) p.evidence.forEach((entry,index) => {
+      if (entry.ref.toLowerCase() !== query && !entry.detail.toLowerCase().includes(query)) return;
+      const label = "Case " + p.case + " · Decision " + p.version + " · Evidence " + entry.ref;
+      const button = element("button",entry.ref + " · " + entry.detail,"citation");
+      button.setAttribute("aria-label",label + " · " + entry.detail);
+      button.onclick = () => {
+        byId("history").open = false;
+        select(p.id);
+        if (current?.id === p.id) openReference(index);
+      };
+      citations.push(button);
+    });
+    if (!citations.length && !fields.join(" ").toLowerCase().includes(query)) continue;
+    const row = jump(p, utc(p.cutoff)+" · "+p.summary);
+    row.append(...citations);
+    matches.push(row);
+    count += citations.length;
+  }
   byId("matchCount").textContent = matches.length
-    ? matches.length + " of " + packets.length + " saved decisions"
+    ? matches.length + " of " + packets.length + " saved decisions" +
+      (count ? " · " + count + (count === 1 ? " matching reference" : " matching references") : "")
     : "No matching decisions. Try another service or clear the search.";
-  byId("found").replaceChildren(...matches.reverse().map(p=>jump(p, utc(p.cutoff)+" · "+p.summary)));
+  byId("found").replaceChildren(...matches.reverse());
+  byId("found").scrollTop = 0;
 }
 
 function safeGrafana(value, labels) {
@@ -328,7 +354,7 @@ function addContext(p) {
   byId("topology").textContent = edges.length ? "Linked spans at this cutoff. The count shows matching calls." : "No verified trace links available.";
   for (const edge of edges) {
     const line = element("li");
-    line.append(element("strong",edge.source),element("span","→","arrow"),element("strong",edge.target),
+    line.append(element("strong",edge.source),element("span"," calls ","muted"),element("strong",edge.target),
       element("span",edge.count + " · " + edge.state, edge.state==="stale" ? "warn" : "muted"), ...refs([edge.ref]));
     byId("edges").append(line);
   }
@@ -346,6 +372,22 @@ function addContext(p) {
       if (raw.open && raw.isConnected && !rows.childElementCount) rows.append(...p.observations.map(showObservation));
     };
   }
+}
+
+// Explain the signed category. Never infer severity from rounded display values.
+function explainSeverity(p) {
+  const affected = p.services.filter(s => s.affected);
+  if (affected.length) {
+    byId("signals").append(element("strong","Flagged services  "),
+      affected.map(s => s.service).join(", "), " ", ...refs([...new Set(affected.map(s => s.ref))]));
+  }
+  const basis = {
+    High:"High severity means at least 1 in 4 requests failed on a flagged service.",
+    Moderate:"Moderate severity means fewer than 1 in 4 requests failed on each flagged service.",
+    None:"None means no service crossed the threshold in this window.",
+    Unknown:"Unknown means the available observations cannot establish severity.",
+  };
+  byId("reason").textContent = basis[p.severity] + " A service is flagged when median latency rises by at least 25 ms or the error rate rises by at least 25 percentage points from baseline. Customer impact is unverified.";
 }
 
 function present() {
@@ -367,6 +409,7 @@ function present() {
   byId("cutoff").textContent = "As of " + utc(p.cutoff);
   byId("summary").textContent = p.summary;
   byId("confidence").textContent = p.confidence;
+  explainSeverity(p);
   byId("missing").append(...p.missing.map(item => element("li",item)));
   byId("next").textContent = p.next_step;
   byId("nextRefs").append(...refs(p.next_refs));
@@ -516,6 +559,7 @@ function download() {
     p.source_kind || "Owned local test environment",
     "Data sources", ...(p.sources || [{name:"OpenTelemetry",message:"Local spans"}]).map(s => [s.name,s.status,s.message,s.arrival,s.ref].join(" | ")),
     title(p) + " · " + outcomes[p.outcome], "As of " + utc(p.cutoff), p.summary, p.confidence,
+    byId("reason").textContent,
     ...p.missing, "", "Next check", p.next_step + " " + p.next_refs.join(" "),
     "", "Timeline", ...p.timeline.map(item => utc(item.time) + " · " + item.label),
     ...["onset","freshness","deployment"].map(id => byId(id).textContent), "",

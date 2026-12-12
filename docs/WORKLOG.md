@@ -1,5 +1,7 @@
 # Research worklog
 
+**13 December · [XR results](../research/experiments/replication/RESULTS.md)** 130/150 decisions and 160 signed versions restored. The offline rule failed eligible leads, coverage, selective risk and holds. No promotion of experimental diagnosis. Added scoped evidence search, severity explanation, independent reader kit and protected recorded comparisons. Authorized preview and signed-out restrictions verified. Independent administration and 18 engineers outstanding. Retain recovery hold.
+
 **XR1–2 pre-seal freeze.** Chain development and fan validation each passed three wiring checks. [Protocol](../research/experiments/replication/PROTOCOL.md) clarifies the five named eligible families before sealing. No threshold or label changes. Score all 150 first cuts, including 50 eligible single-source cases, and ten delayed updates separately.
 
 **13 December · owner approval after PR #17.** [Cross-architecture replication and complete product experience](../research/experiments/replication/PROTOCOL.md). XR1–2 preregistered before generating requests. XR3 independent reader package, XR4 local workflow and bounded protected demonstration. Existing product gates, protected hosting, quarantine and unresolved probability calibration remain unchanged.

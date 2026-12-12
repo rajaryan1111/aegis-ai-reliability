@@ -1,4 +1,4 @@
-"""The protected viewer has a fixed synthetic scope and no effect surface."""
+"""The protected viewer has fixed synthetic and aggregate scopes and no effect surface."""
 
 import json
 
@@ -315,3 +315,55 @@ def test_only_successful_public_payloads_reused(monkeypatch):
     monkeypatch.setattr(replay, "admitted", lambda: False)
     assert request("step=8")[0] == 429
     assert replay.payload.cache_info().currsize == 2
+
+
+@pytest.mark.parametrize(
+    "key,lead,deltas",
+    [
+        ("A", "checkout", [84.6, 86.47]),
+        ("B", "inventory", [-0.24, 0.13]),
+        ("C", None, []),
+        ("D", None, [0.11, 0.07]),
+    ],
+)
+def test_recorded_comparison_uses_only_published_cut(key, lead, deltas):
+    status, data = request("record=" + key)
+    assert status == 200
+    assert data["profile"] == "recorded-aggregates" and data["case"] == key
+    assert data["lead"] == lead
+    assert [r["delta"] for r in data["sessions"]] == deltas
+    assert data["evidence"]["E1"].startswith("Gateway")
+    for item in data["answers"]:
+        assert item["refs"] and set(item["refs"]) <= data["evidence"].keys()
+    if key == "C":
+        assert data["status"] == "Withheld" and "80/96" in data["evidence"]["E2"]
+        assert "96/96" not in json.dumps(data)
+    if key == "B":
+        assert "16/16" in data["evidence"]["E3"]
+    assert request("record=" + key)[1] == data
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "record=E",
+        "record=A&record=A",
+        "record=A&step=2",
+        "record=../A",
+        "record=A&tenant=T",
+        "record=",
+    ],
+)
+def test_recorded_comparison_closed_query(query):
+    assert request(query)[0] == 400
+
+
+def test_recorded_access_and_load_shedding(monkeypatch):
+    from research.experiments.p5.ui.api import replay
+
+    assert request("record=A", HTTP_SEC_FETCH_SITE="cross-site")[0] == 403
+    assert request("record=A", method="POST")[0] == 405
+    monkeypatch.setattr(replay, "capacity", replay.BoundedSemaphore(0))
+    assert request("record=A")[0] == 503
+    monkeypatch.setattr(replay, "admitted", lambda: False)
+    assert request("record=A")[0] == 429

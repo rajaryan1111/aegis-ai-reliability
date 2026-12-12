@@ -12,16 +12,18 @@
 <a href="#main" class="skip">Skip to content</a>
 <header><div class="frame bar">
 <strong class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M2 22 13 3h3l11 19h-5L14.5 9 7 22zm8 0 4.5-8 4.5 8z"/></svg>AEGIS</strong>
-<nav aria-label="Workspace"><a href="#overview">Overview</a><a href="#services">Services</a><a href="#evidence">Evidence</a></nav>
+<nav aria-label="Workspace" id="navigation"><a href="#overview">Overview</a><a href="#services">Services</a><a href="#evidence">Evidence</a></nav>
 <span class="scope">Read-only</span>
 <label class="appearance"><span class="sr">Theme</span><select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
 </div></header>
 <main id="main" class="frame" tabindex="-1">
+<div id="synthetic">
 <div class="row" id="overview">
 <div><div class="eyebrow">Synthetic environment</div><h1>Incident replay</h1></div>
 <label>Scenario
 <select id="scenario"><option value="checkout">Checkout latency</option><option value="cart">Cart latency</option><option value="steady">Steady traffic</option></select></label>
 </div>
+<p class="switcher"><a href="?record=A">Investigate a recorded rollout →</a> Compare real checkout measurements from a controlled lab.</p>
 <div class="player">
 <button id="prev" aria-controls="time" aria-label="Previous minute">←</button><button id="next" aria-controls="time" aria-label="Next minute">→</button>
 <label for="time" id="clock">Minute 09 / 12</label>
@@ -57,6 +59,83 @@
 <details><summary>How to interpret this replay</summary>
 <p>Each service sends one synthetic observation per minute. AEGIS checks the preceding 60 seconds every 15 seconds. One alert marks the start of each continuous latency breach. The service table shows the selected minute only.</p>
 <p>Ranking uses the largest absolute difference from a fixed reference divided by its scale (15 ms, 1 percentage point or 10 requests). A high score identifies a candidate, not a probability or a confirmed cause.</p>
-<p>Model inference, study results, approvals and recovery are private. There is no live telemetry or execution in this workspace.</p></details>
+<p>Model inference, raw study data, approvals and recovery are private. There is no live telemetry or execution in this workspace.</p></details>
 </section></div>
+</div>
+<div id="recorded" hidden>
+  <div class="row" id="investigation">
+    <div>
+      <div class="eyebrow">Recorded controlled traffic</div>
+      <h1>Rollout investigation</h1>
+    </div>
+    <a id="return" href="?case=checkout&amp;step=9">Open synthetic replay</a>
+    <label>Incident
+      <select id="incident" aria-controls="recordBody">
+        <option value="A">A · Slower checkout</option>
+        <option value="B">B · Failed orders</option>
+        <option value="C">C · Delayed traces</option>
+        <option value="D">D · Healthy window</option>
+      </select>
+    </label>
+  </div>
+  <div class="row" id="recordIntro">
+    <p>Compare a rollout with a shared failure. These fixed observations have no live production connection.</p>
+    <details>
+      <summary>How to investigate</summary>
+      <p>Start with A. Follow a numbered link to its evidence. Compare the checkout revisions in both sessions, then open B and look for errors shared by v1 and v2. Use C to see why a decision can be withheld. D shows healthy traffic. Export saves the selected investigation to this device. No action can change a service.</p>
+    </details>
+  </div>
+  <div class="row" id="recordTools">
+    <span id="recordState" class="muted" role="status"></span>
+    <button id="reloadRecord" hidden>Retry</button>
+    <button id="report" disabled>Export investigation</button>
+  </div>
+  <div id="recordBody" hidden>
+    <section id="finding" aria-labelledby="lead">
+      <div>
+        <div class="eyebrow" id="classification"></div>
+        <h2 id="lead"></h2>
+        <p id="support"></p>
+        <h3>Counterevidence and limits</h3>
+        <p id="against"></p>
+      </div>
+      <div>
+        <h3>Next diagnostic check</h3>
+        <p id="action"></p>
+        <h3>Request path <a class="cite" href="#E1">E1</a></h3>
+        <ol class="path" aria-label="Recorded HTTP service path">
+          <li>Gateway</li><li>Checkout</li><li>Inventory</li>
+        </ol>
+        <p id="linkState" class="muted"></p>
+      </div>
+    </section>
+    <section id="revision" tabindex="-1">
+      <div class="row">
+        <h2>Checkout comparison <a class="cite" href="#E2">E2</a></h2>
+        <span class="muted">Median duration · milliseconds</span>
+      </div>
+      <table id="cohorts" aria-label="Checkout medians in milliseconds for two separate runs">
+        <thead><tr><th>Session</th><th>v1</th><th>v2</th><th>v2 − v1</th></tr></thead>
+        <tbody id="historyRows"></tbody>
+      </table>
+      <p id="gap" class="warn"></p>
+      <p id="shared"></p>
+      <p class="muted">The server compares published aggregates from two separate runs. The original investigator also checked trace links, baseline stability and timing in the private lab.</p>
+    </section>
+    <section>
+      <h2>Ask about the evidence</h2>
+      <div class="filters" id="questions"></div>
+      <p id="response" role="status"></p>
+    </section>
+    <section id="references" tabindex="-1">
+      <div class="row">
+        <h2>Evidence references</h2>
+        <label>Find evidence <input id="query" type="search" maxlength="60" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <p class="muted" id="match" role="status"></p>
+      <ol id="citations"></ol>
+      <p class="muted">Source · Controlled release investigation, first-cut comparison table. Only published measurements are included. No raw traces, credentials or signed archives.</p>
+    </section>
+  </div>
+</div>
 </main></body></html>
