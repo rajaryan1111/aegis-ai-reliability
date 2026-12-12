@@ -50,6 +50,17 @@ jobs:
         run: |
           uv sync --locked --group graph-test
           uv run --no-sync python -m pytest -q tests/isolated_graph_profile.py
+  browser-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Resolve audit tooling metadata only
+        run: |
+          echo '{"name":"replay-lab","private":true}' > package.json
+          npm install --package-lock-only --ignore-scripts --no-fund --save-exact lighthouse
+          npm audit --audit-level=high
+          node -e 'for (const entry of Object.entries(require("./package-lock.json").packages)) console.log("LAB_PACKAGE", JSON.stringify(entry))'
   advanced-model-contracts:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

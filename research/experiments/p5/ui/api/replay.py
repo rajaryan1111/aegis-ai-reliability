@@ -2,8 +2,10 @@
 
 import json
 import sys
+from bisect import bisect_right
 from collections.abc import Callable, Mapping
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
 from math import isfinite
 from threading import BoundedSemaphore, Lock
 from time import monotonic
@@ -108,14 +110,20 @@ def admitted() -> bool:
     # Local burst ceiling per warm instance. Edge authentication remains mandatory.
     with lock:
         now = monotonic()
-        recent[:] = [t for t in recent if now - t < 60]
+        del recent[: bisect_right(recent, now - 60)]
         if len(recent) >= 180:
             return False
         recent.append(now)
         return True
 
 
-def route(env: Mapping[str, str]) -> tuple[str, dict[str, Any]]:
+@lru_cache(maxsize=36)
+def payload(case: str, minute: int) -> bytes:
+    """Only immutable, version-local synthetic JSON. Never cache a probe or header."""
+    return json.dumps(bounded_analysis(case, minute), allow_nan=False).encode()
+
+
+def route(env: Mapping[str, str]) -> tuple[str, dict[str, Any] | bytes]:
     if env["REQUEST_METHOD"] != "GET":
         return "405 Method Not Allowed", {"error": "Read only"}
     query = env.get("QUERY_STRING", "")
@@ -163,7 +171,7 @@ def route(env: Mapping[str, str]) -> tuple[str, dict[str, Any]]:
         or minute not in {str(i) for i in range(1, 13)}
     ):
         return invalid
-    return "200 OK", bounded_analysis(case, int(minute))
+    return "200 OK", payload(case, int(minute))
 
 
 def app(environ: Mapping[str, str], start_response: Callable) -> list[bytes]:
@@ -172,7 +180,11 @@ def app(environ: Mapping[str, str], start_response: Callable) -> list[bytes]:
     event = "replay_request"
     try:
         status, data = route(environ)
-        body = json.dumps(data, allow_nan=False).encode()
+        body = (
+            data
+            if isinstance(data, bytes)
+            else json.dumps(data, allow_nan=False).encode()
+        )
     except (
         Busy,
         TypeError,

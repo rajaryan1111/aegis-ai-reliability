@@ -7,6 +7,16 @@ import pytest
 from research.experiments.p5.ui.api.replay import app
 
 
+@pytest.fixture(autouse=True)
+def cold_instance(monkeypatch):
+    from research.experiments.p5.ui.api import replay
+
+    monkeypatch.setattr(replay, "recent", [])
+    replay.payload.cache_clear()
+    yield
+    replay.payload.cache_clear()
+
+
 def request(query="", method="GET", **options):
     status = []
     headers = {}
@@ -260,6 +270,8 @@ def test_release_sandbox_and_import_boundary():
         "form-action 'none'",
     }
     allowed = {
+        "bisect",
+        "functools",
         "collections",
         "collections.abc",
         "dataclasses",
@@ -285,3 +297,21 @@ def test_release_sandbox_and_import_boundary():
                 assert node.level == 0 and node.module in allowed
             if isinstance(node, ast.Import):
                 assert all(alias.name in allowed for alias in node.names)
+
+
+def test_only_successful_public_payloads_reused(monkeypatch):
+    from research.experiments.p5.ui.api import replay
+
+    assert request("case=checkout&step=8")[0] == 200
+    assert request("step=8&case=checkout")[0] == 200
+    assert replay.payload.cache_info().hits == 1
+    assert request("case=checkout&step=8", HTTP_SEC_FETCH_SITE="cross-site")[0] == 403
+    assert request("step=8&tenant=x")[0] == 400
+    with monkeypatch.context() as broken:
+        broken.setattr(replay, "rank", lambda *_: [])
+        assert request("ready=1")[0] == 503
+        assert request("step=5")[0] == 503
+    assert request("step=5")[0] == 200
+    monkeypatch.setattr(replay, "admitted", lambda: False)
+    assert request("step=8")[0] == 429
+    assert replay.payload.cache_info().currsize == 2
