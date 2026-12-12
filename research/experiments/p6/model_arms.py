@@ -107,7 +107,7 @@ def run(view, arm, key, cache):
         if arm == "G":
             # Independent check uses source measurements rather than the model's summary.
             name, k = answer.get("service"), answer.get("channel")
-            if name != rank[0] or k not in CHANNELS:
+            if not isinstance(name, str) or name != rank[0] or k not in CHANNELS:
                 raise ValueError("support_reference")
             if abs(view["measurements"][name][k]) != max(
                 abs(v) for v in view["measurements"][name].values()

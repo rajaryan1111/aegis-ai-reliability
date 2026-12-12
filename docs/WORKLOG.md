@@ -1,5 +1,20 @@
 # Research worklog
 
+## 12 December · P6 private software evaluation
+
+The owner approved the separate private MVP gate and a project-local CPU runtime using the existing Qwen weights. Revision `91968e5eda89f9a708d57230c7cf25a72bfb5967` froze the design, prompts, fitting and scoring before test predictions. All seven arms executed on the same generated cohort where task denominators matched. Model packets retain actual calls, elapsed times, usage and abstentions. Codex conducted the AI-assisted software review. Full outcomes, including unfavorable comparisons, stay in the private portfolio.
+
+The score reproduced byte-for-byte from the sealed ledger. The native journal publications reproduced the passive replay. A separate same-host private backup restored 38 files with matching digests. P0–P5 gates and the P4 capacity evidence were reused. Local regression passed 240 tests with four optional skips (MLflow and pinned encoder); existing P3/P5 evidence covers those unchanged configurations. Weighted private MVP implementation is 272.5/272.5. Scientific validation and distribution remain open under the original rules.
+
+| Owner-private evidence | SHA-256 |
+|---|---|
+| Sealed prediction ledger | `1ba4a9e1dafc7d02292f8f5a8f6f2b99f79437908352e645c5a44a35afee7483` |
+| Reproduced score | `f0337c1b4ec29a75035a265d4579d78c2396c5b6fe25b31d5529d38927f47ced` |
+| Private portfolio and cost report | `79e9b0f2e36399feaab2913e31576b7e61562a16f55257dea0c3be1aa9a090ce` |
+| Static replay | `b351c335dc7effe0680550a00e571e880a071fbc889f15a6bca391cc6942f4f0` |
+
+The private evidence root is `~/AEGIS-private/p6-evaluation`. The study is in `study-v1` and its verified local backup is in `backup-v1`. The public repository carries code, protocol and integrity references only. P7 was not started.
+
 ## 12 December · local P5 exit
 
 PR #5 merged into main at `09018af69c6839e4a4a91316a22a1081fbe99d23`. The authenticated Chrome keyboard test passed against the 19-event persistent and compensation journal through the final MANUAL. The separate healthy case walkthrough reached RESOLVED. The restricted auditor verified the SHA-256 of all 19 ordered positions against GitHub's signed checkpoint `06028e906b223601a96063de83a57e02ff60c7ef` and rejected a truncated copy. Audit proof SHA-256 is `056f2a444e1c679026e657d462f3d3bf2b1bebda80867a998db810c987929040`.

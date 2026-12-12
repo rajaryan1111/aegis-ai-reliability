@@ -95,9 +95,11 @@ def prepare(directory: Path):
     scale = np.maximum(1.4826 * np.median(abs(train - center), axis=0), [1, 0.001, 1])
     train = (train - center) / scale
     val = (vx - center) / scale
-    forest = IsolationForest(
-        n_estimators=64, max_samples=128, random_state=17, n_jobs=1
-    ).fit(train)
+    forest = (
+        IsolationForest(n_estimators=64, random_state=17, n_jobs=1)
+        .set_params(max_samples=128)
+        .fit(train)
+    )
     net, _ = autoencoder(train, val[:, :17].reshape(-1, 3), 17, 0.001)
     validation_truth = np.array([truth(c) for c in valid])
     thresholds = [choose(s, validation_truth)[0] for s in scores(val, forest, net)]

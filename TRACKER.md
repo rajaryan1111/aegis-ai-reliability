@@ -1,6 +1,6 @@
 # Execution tracker
 
-**Local MVP checkpoint.** P3, P4 and P5 are at 100%. Weighted implementation is **84.4%**. The authenticated operator and read-only auditor verified both native case histories, including restoration under a persistent fault. The signed checkpoints, browser walkthroughs, native trace checks and model alias rollback are recorded in the worklog. P6 has not started. Earlier dated checkpoints retain their historical estimates.
+**12 December · private MVP acceptance.** P0–P6 passed their local gates. P6 used the owner-approved synthetic seven-arm evaluation and AI-assisted software review at frozen revision `91968e5`. Weighted private MVP implementation is **100%**. Independent scientific validation and external release require separate review. P7 is unstarted. Earlier entries below document the sequence of accepted checkpoints.
 
 **P4 local gate accepted.** The recoverable case reached RESOLVED. The persistent case and its newly signed compensation both reached MANUAL, with the original state restored at generation 3. P4 is 100%. P5 remains at 50% pending its final gate, for 77.1% weighted implementation. Earlier dated entries are historical.
 
@@ -36,10 +36,10 @@ These are coarse milestone estimates as of 11 December 2026. The same rubric cre
 | P3 · retrieval and investigation | 100% | Owner accepted the automated methodology and isolated test dependency disposition. 138 application and model checks plus 18 profile tests passed. The original independent human study remains open. [MVP evidence](docs/P3_AI_MVP.md) |
 | P4 · incident loop | 100% | Qualified guest, authorized recovery, persistent failure, independently signed observations, separately approved rollback and receipt reconciliation passed. See [worklog](docs/WORKLOG.md). |
 | P5 · operator and lifecycle | 100% | T13–15 local gates passed for authenticated keyboard walkthroughs, ordered audit and trace verification, and digest-based model rollback with fixed-case replay. See [worklog](docs/WORKLOG.md). |
-| P6 · evaluation and release | 0% | Depends on P1–P5. Seven-arm evaluation, independent review and release evidence remain open. [Evaluation plan](docs/EVALUATION_PLAN.md) |
+| P6 · private MVP evaluation | 100% | Frozen seven-arm run, private cost and uncertainty report, passive replay and verified restore. Independent validation and external release remain open. [Approved amendment](docs/P6_PRIVATE_MVP_PROPOSAL.md) |
 | P7 · optional extensions | 0% | Depends on reviewed P6. No optional study has passed its product gate. [Roadmap](docs/PHASES.md) |
 
-The P1–P6 roadmap midpoint weights are 40, 50, 50, 50, 40 and 42.5 hours. The local implementation estimate is (40 + 50 + 50 + 50 + 40) / 272.5 = **84.4%**. P0 and optional P7 sit outside the denominator.
+The P1–P6 roadmap midpoint weights are 40, 50, 50, 50, 40 and 42.5 hours. The local implementation estimate is (40 + 50 + 50 + 50 + 40 + 42.5) / 272.5 = **100%**. P0 and optional P7 sit outside the denominator.
 
 ### Review and research status · 10 December
 

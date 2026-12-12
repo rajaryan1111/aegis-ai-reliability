@@ -1,8 +1,8 @@
 # Continuation snapshot
 
-**12 December local MVP gate.** P3–P5 passed their local gates. The worklog records both native checkpoints, separately authorized compensation, operator walkthroughs and model rollback. Preserve the private evidence. Weighted P1–P6 implementation is 84.4%. P6 remains unstarted.
+**12 December · private MVP acceptance.** P0–P6 passed their local gates. P6 used the owner-approved synthetic seven-arm evaluation and AI-assisted software review at frozen revision `91968e5`. Weighted private MVP implementation is **100%**. Independent scientific validation and external release require separate review. P7 is unstarted.
 
-**Current handoff.** P4 passed native recovery, persistent failure and separately approved compensation. Preserve the two guest volumes, journals, signed grants and observer evidence. P5 final verification uses the 19-event persistent checkpoint and the existing recoverable walkthrough. P6 has separate gates.
+**Earlier handoff.** P4 passed native recovery, persistent failure and separately approved compensation. Preserve the two guest volumes, journals, signed grants and observer evidence. P5 final verification uses the 19-event persistent checkpoint and the existing recoverable walkthrough. P6 has separate gates.
 
 **12 December verified RESOLVED.** The recoverable guest is stopped with its volume and 10-event journal preserved. Continue on the persistent trial in `~/AEGIS-private/host-qualification/persistent-settled-dec12`. The private `Review AEGIS persistent trial.command` drives both reviews and resumes existing intents by observation only. The earlier persistent guest stopped before proposal on a cadence check.
 

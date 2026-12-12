@@ -13,3 +13,10 @@ done
 ```
 
 For verification of the original study reuse its sealed predictions. Recompute the score offline from its pinned design and prediction receipt. Never replace a failed response or unblind the evaluator's gold file during inference. Keep private results, replay and portfolio material out of Git.
+
+To verify the sealed v1 results, run the following from the accepted checkout. Supply a new owner-private output filename. The verifier checks the model packets, recomputes the numerical score, rebuilds the passive replay from its registered publications and checks a temporary restore. No model server is needed.
+
+```sh
+"$python" -m research.experiments.p6.acceptance "$study" "$runtime/fixture-replay.md" \
+  "$HOME/AEGIS-private/host-qualification" "$runtime/verified-portfolio.md"
+```
