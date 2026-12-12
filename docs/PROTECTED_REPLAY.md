@@ -18,7 +18,12 @@ follow the reference links. The same-origin GET selector on
 parameters. Python computes paired differences and compares observations
 from the [published first decisions](../research/experiments/controlled/RESULTS.md).
 The fixed path comes from the [controlled application](CONTROLLED_RELEASE.md).
-Recorded questions select cited answers. The hosted service has no live
+Choose one of five cited questions or type its displayed wording. The
+browser matches locally against the answers in the recorded response.
+Unrecognized text receives no factual answer. Try **What recovery should
+a human review?** and inspect the reference. No proposal or grant is issued.
+Switching records clears the answer. The exported draft leaves unverified
+impact and root cause open. The hosted service has no live
 connection, raw spans, arbitrary history or signed archive. Reopen a local
 session for trace detail, comparison across decisions and signed verification.
 The [five-graph experiment](../research/experiments/replication/RESULTS.md)

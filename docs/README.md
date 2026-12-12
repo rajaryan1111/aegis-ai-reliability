@@ -1,5 +1,7 @@
 # Canonical documentation
 
+[Release guide and quick start](FINAL_HANDOVER.md) · [Read-only pilot checklist](PILOT_READINESS.md)
+
 [Cross-architecture findings](../research/experiments/replication/RESULTS.md) · [Protected review](PROTECTED_REPLAY.md) · [Independent reader kit](READER_QUALIFICATION.md)
 
 [Advanced diagnostics](../research/experiments/diagnostics/RESULTS.md) · [Comparison walkthrough](STACK.md#compare-two-recorded-decisions) · [Responder brief](../research/experiments/responders/RECRUITMENT.md)

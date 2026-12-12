@@ -1,5 +1,7 @@
 # Continuation snapshot
 
+**13 December · [Release evidence](research/experiments/completion/RESULTS.md)** 417 regression passes across four profiles, seven optional skips, separate real-clock recovery fixture passed. Retain the offline study and graph quarantine. [Scope](research/experiments/completion/PROTOCOL.md) makes acceptance contingent on merged CI, protected deployment identity, rollback availability and restored evidence. Human approval, independent replication, reader administration and responder outcomes remain external.
+
 **13 December · [Controlled completion](research/experiments/completion/PROTOCOL.md)** 108/110 sealed decisions, two queued weak misses, 118/118 signed pairs reproduced. Disposable ten-window HTTP exercise resolved after one fixture dispatch. Earlier native observation records reviewed offline. No fresh human grant. Protected preview health, readiness and recorded case change verified. Final gates pending.
 
 **13 December · [Completion freeze](research/experiments/completion/PROTOCOL.md)** Development and validation each 4/4 with wait evidence versus 2/4 prior decisions. Freeze before the single 110-case sealed draw. Real-clock disposable recovery passed ten minutes including three post-action checks. No new native grant.
