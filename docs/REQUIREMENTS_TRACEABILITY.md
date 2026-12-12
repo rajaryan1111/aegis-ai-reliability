@@ -1,5 +1,7 @@
 # Requirements traceability
 
+The P7 temporal study extends R04 detector evidence and the masked-topology study extends R05 localization evidence. Both use private generated fixtures and hold promotion separate from the existing T04/T05 product gates. Both protocols, quality/resource comparisons and rollback paths passed their bounded software gates. [P7 decision](P7_ADVANCED.md)
+
 Status reflects the latest tested surface. See [native P1 evidence](LOCAL_FOUNDATION.md). A research spike can inform a choice but cannot pass the acceptance test for an integrated product.
 
 | PRD | Component | Data or API contract | Phase | Test | Control | Metric | Product status |

@@ -1,5 +1,23 @@
 # Research worklog
 
+## 12 December · P7 two-study acceptance
+
+The owner selected temporal reconstruction and masked-topology transfer as a bounded milestone. Commit `d09af38` froze both protocols, generators, variant lists, resource guards and scorers before creating any final inputs. All 10 temporal and seven graph variants returned results at each of three seeds. The private code review checked that evaluator-only test labels were absent from model input files. The sealed report reproduced, and a second calculation from raw flags and rankings matched both primary point estimates. Both grouped intervals included zero. No candidate was promoted.
+
+The runner used one CPU worker at a time and zero paid services. Peak selected worker RSS was 393,625,600 bytes; minimum observed free disk was 99,392,004,096 bytes. Worker wall times summed to 37.87 seconds. The graph batch timer includes additional ablations on the true graph; compare fit curves on the common budget. The existing default detectors, rankers, executor, operator and dependency lock match the accepted MVP. All workers exited. Rollback requires no data migration or live action.
+
+Local regression passed 251 tests with four optional MLflow/encoder skips. Ruff, Pyright, Semgrep and staged redacted Gitleaks passed. Historical MVP and P6 evidence was reused; no P6 inference ran. Review of its sealed calls confirmed explicit abstentions with normal stop reasons. The evidence cannot identify the model's internal reason for abstention.
+
+Owner-private outputs are under `~/AEGIS-private/p7-two-study-v1`. Numerical results and per-seed ledgers are private. Report and review files preserve negative findings. These records support **2/2 approved P7 studies** and no additional model or deployment claim.
+
+| Private evidence | SHA-256 |
+|---|---|
+| Preregistration receipt | `10da8a1157961a08d2f7c0034531c00abf383f9671cbc80c9d2bcb5d73cf19d5` |
+| Fixture manifest | `14d5146bee4c3b4e43a85cacf67a7f1c17653a378896b5c99949f4a38fd86ef4` |
+| Prediction receipt | `e107dc8f6a6edbd3ea2ddf2e14144facd45fc626b0e4a8989c3d9aae7f07605c` |
+| Reproduced numerical report | `49c452c1d7e8ba6bb47ba1dbee5d7a6af025ba333ef614e199ff779a8fdc03e1` |
+| Private review | `fc14ee7b616de82f736a5456e7485f7da6d21ce258edaacfd567162d70d3a436` |
+
 ## 12 December · P6 private software evaluation
 
 The owner approved the separate private MVP gate and a project-local CPU runtime using the existing Qwen weights. Revision `91968e5eda89f9a708d57230c7cf25a72bfb5967` froze the design, prompts, fitting and scoring before test predictions. All seven arms executed on the same generated cohort where task denominators matched. Model packets retain actual calls, elapsed times, usage and abstentions. Codex conducted the AI-assisted software review. Full outcomes, including unfavorable comparisons, stay in the private portfolio.

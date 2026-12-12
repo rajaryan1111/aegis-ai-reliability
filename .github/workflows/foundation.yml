@@ -45,3 +45,17 @@ jobs:
         run: |
           uv sync --locked --group graph-test
           uv run --no-sync python -m pytest -q tests/isolated_graph_profile.py
+  advanced-model-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@3259c6206f993105e3a61b142c2d97bf4b9ef83d
+        with:
+          version: 0.13.10
+          enable-cache: false
+      - run: uv python install 3.12
+      - run: uv sync --locked --extra models
+      - run: uv run --no-sync python -m pytest -q model_tests
