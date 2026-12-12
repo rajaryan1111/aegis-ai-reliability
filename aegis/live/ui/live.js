@@ -163,13 +163,23 @@ function addSources(p) {
     const state = byId("sourceStatus");
     state.textContent = p.sources.map(s=>s.name + " · " + s.status.replaceAll("_", " ")).join(" / ");
     state.classList.toggle("warn", p.sources.some(s=>!["ok","healthy"].includes(s.status)));
+    const sourceRows = byId("sourceRows");
+    const details = byId("sourceInfo");
     for (const source of p.sources) {
       const line = element("li");
       const arrival = source.arrival ? "Arrived " + utc(source.arrival) : "No arrival recorded";
       line.append(element("strong",source.name + " · " + source.status), " ", source.message,
-        element("span",arrival,"muted"), ...refs([source.ref]));
-      byId("sourceRows").append(line);
+        element("span",arrival,"muted"));
+      sourceRows.append(line);
     }
+    // Closed disclosures must not precede the first usable evidence link.
+    details.ontoggle = () => {
+      if (!details.isConnected) return;
+      for (const [index, row] of [...sourceRows.children].entries()) {
+        row.querySelector("a")?.remove();
+        if (details.open) row.append(...refs([p.sources[index].ref]));
+      }
+    };
   }
   safeGrafana(p.grafana);
   if (p.releases && !p.releases.length) byId("releaseGap").hidden = false;

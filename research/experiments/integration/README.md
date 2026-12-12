@@ -15,3 +15,25 @@ The owner approved this separate milestone on 12 December 2026 from `cbec674ec9d
 ## Budget
 
 Target the 8 GiB M3, one application chain and evaluator, one Chrome session, no model downloads or paid services. Reserve at least 10 GiB disk. Keep inherited process cap of 512 MiB for capture, 32 MiB evidence, 180 seconds per lab session and a 2 GiB sampled aggregate RSS stop across the demonstration process tree. Measure summed process CPU, memory, profile and evidence growth, elapsed duration and system swap during active browser use alongside collection. Include child processes and state what is excluded. Shut down owned listeners and the disposable browser. Use locked packages for tests in separate profiles. Preserve failed attempts privately.
+
+## Reproduce in a fresh approved environment
+
+[Observed results](RESULTS.md) · [Demo and configuration](../../../docs/INTEGRATION.md)
+
+Use the existing Python 3.12 lock, Node 24, installed Chrome and Playwright. Set AEGIS_PLAYWRIGHT to the existing module directory and AEGIS_TEST_CHROME to the browser executable. On an authorized Mac with private local storage, the following sequence creates and checks a new lab capture. Substitute the printed UUID. Each grade writes a new private record exclusively. Do not run it again to alter a score.
+
+```sh
+uv sync --locked
+uv run --no-sync python -m pytest -q tests/test_sources.py tests/test_workspace.py tests/test_industry.py tests/test_responders.py
+uv run --no-sync python -m research.experiments.integration.trial capture
+uv run --no-sync python -m aegis.live verify RUN_UUID
+uv run --no-sync python -m research.experiments.integration.trial grade RUN_UUID
+uv run --no-sync python -m aegis.live view RUN_UUID
+```
+
+For a local rendered check set LOCAL_ORIGIN to the numeric printed origin without a trailing slash and PRIVATE_CODE_FILE to the temporary file path. Never include its content in commands or records.
+
+```sh
+node research/experiments/integration/browser.mjs "$LOCAL_ORIGIN" < "$PRIVATE_CODE_FILE"
+node research/experiments/controlled/browser.mjs "$LOCAL_ORIGIN" < "$PRIVATE_CODE_FILE"
+```

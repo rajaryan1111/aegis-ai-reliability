@@ -1,5 +1,7 @@
 # Integrating an incident source
 
+For the current single-owner adapters, see [monitoring and deployment setup](INTEGRATION.md). This broader onboarding specification remains a separate future operating gate.
+
 This onboarding specification uses an owned sample service. Use the same acceptance record for a future consenting partner.
 
 1. Agree on the resource owner, permitted services, sources, time range, retention, licensed purpose and who may approve a change. Register separate ingestion and read identities. Default the integration to read-only.

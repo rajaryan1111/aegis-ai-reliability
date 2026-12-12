@@ -104,18 +104,18 @@ def query(config: Config, start: int, end: int) -> tuple[str, list[dict]]:
         if len(window) != len(RULES):
             missing = True
             continue
-        requests, errors, latency, observed = (window[k] for k in RULES)
+        request_count, errors, latency, observed = (window[k] for k in RULES)
         if (
-            not requests.is_integer()
+            not request_count.is_integer()
             or not errors.is_integer()
-            or errors > requests
-            or requests > 10**9
+            or errors > request_count
+            or request_count > 10**9
             or latency > 3600
             or observed > stamp
             or observed <= 0
         ):
             raise ValueError("invalid window")
-        if observed < start or not requests:
+        if observed < start or not request_count:
             continue
         identity = (service, revision, observed)
         if identity in seen:
@@ -129,7 +129,7 @@ def query(config: Config, start: int, end: int) -> tuple[str, list[dict]]:
                 "revision": revision,
                 "time_s": stamp,
                 "observed_s": observed,
-                "requests": int(requests),
+                "requests": int(request_count),
                 "errors": int(errors),
                 "latency_ms": latency * 1000,
             }

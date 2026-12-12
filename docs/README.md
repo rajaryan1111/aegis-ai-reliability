@@ -1,5 +1,7 @@
 # Canonical documentation
 
+[Industry integrations and investigation workspace](INTEGRATION.md) · [Measured outcomes](../research/experiments/integration/RESULTS.md) · [Responder protocol](../research/experiments/responders/PROTOCOL.md)
+
 [Controlled release investigation](CONTROLLED_RELEASE.md) · [Acceptance evidence](../research/experiments/controlled/RESULTS.md)
 
 [Run and verify the native foundation](LOCAL_FOUNDATION.md)

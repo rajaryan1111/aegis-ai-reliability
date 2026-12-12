@@ -1,6 +1,6 @@
 # Continuation snapshot
 
-**12 December · industry integration.** Owner approval after `cbec674` covers the [bounded scope](research/experiments/integration/README.md). Retain all prior protected deployment, local recovery and evaluation limits. No human participants or customer access authorized.
+**12 December · industry integration.** Owner approval after `cbec674` covers the [bounded scope](research/experiments/integration/README.md). [Acceptance results](research/experiments/integration/RESULTS.md) and [runbook](docs/INTEGRATION.md) cover the bounded integration. Retain the prior protected deployment, local recovery and evaluation limits. No human participants or customer access. Stop after PR and main checks.
 
 **12 December · controlled release investigation.** Owner approved only [the bounded local investigation](research/experiments/controlled/README.md) from `ae30cca`. Preserve protected replay, P0–P7, private archives and operational defaults. No action grant. [Two scored sessions](research/experiments/controlled/RESULTS.md) and [local replay](docs/CONTROLLED_RELEASE.md) passed. Stop for separate owner approval after the GitHub acceptance gates.
 
