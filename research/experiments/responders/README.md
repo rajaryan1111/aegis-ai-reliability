@@ -1,5 +1,7 @@
 # Responder study toolkit
 
+[Recruitment brief for future authorized use](RECRUITMENT.md) · No enrollment or contact under the current software rehearsal.
+
 [Preregistered protocol](PROTOCOL.md) · [Participant sheet](PARTICIPANT.md)
 
 Only the automated rehearsal is authorized for this milestone. A person must never be enrolled through this repository without separate study authorization, consent, privacy review and an isolated workstation. Scripts and their outputs do not constitute participants.

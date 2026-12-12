@@ -1,5 +1,7 @@
 # From replay to a controlled investigation
 
+> **13 December · current priority.** [Advanced qualification](../../research/experiments/diagnostics/RESULTS.md) now covers controlled positive release leads and locally administered credential withdrawal. Next seek independently administered read-only validation and operator replication on varied traces. Human participation and distribution require separate clearance. No pilot or recovery expansion.
+
 > **13 December 2026.** [Real-stack evidence](../../research/experiments/stack/RESULTS.md) supersedes the earlier integration assessment only. Preserve the historical roadmap below. The next proposed decision is independent read-only source qualification followed by consented responder feasibility.
 
 > **After PR #14.** The owner approved 06–08 for local read-only integration and the feasible [software rehearsal](../../research/experiments/integration/RESULTS.md). [Remaining priorities](../../research/experiments/integration/RESULTS.md#assessment-and-stop-conditions) require separate decisions. No participant or pilot is implied.

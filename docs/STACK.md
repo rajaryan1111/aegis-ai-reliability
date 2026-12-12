@@ -139,3 +139,34 @@ preview source digests before promotion. No private upload or public sharing.
 **Suggested résumé wording.** Built a read-only incident investigation lab
 with OpenTelemetry, Prometheus, Grafana and GitHub deployment history. Tested
 restart recovery, evidence integrity and safe abstention under controlled faults.
+
+## Compare two recorded decisions
+
+**90 seconds for a reviewer.** Open the authenticated loopback viewer from
+the native lab. The label says *Recorded replay*. This is actual controlled
+traffic already captured on this computer. The local rollout journal records
+the switch. GitHub history was a separate trial.
+
+1. Choose 1.1. Read the affected services and the v2 candidate. Under **Ask
+   about this decision** choose **Compare checkout revisions**. Follow E4 and
+   E5 to the request counts and linked inventory observations. The control
+   and child calls help test whether v2 work changed.
+2. Choose 2.1. Open **Compare with an earlier decision**. The earlier window
+   defaults to 1.1. Inspect inventory errors across both versions and follow
+   the two evidence links. Review supporting and contradictory observations
+   under **Possible explanations**. A nearby change alone proves nothing.
+3. Leave the comparison open and **Export text** for a private, cited record.
+   Close the comparison to export only the selected investigation. The text
+   file is a convenience copy. Verify the signed source archive separately.
+4. Choose 3.1. The missing inventory link makes a single explanation unsafe.
+   Follow the next diagnostic check. No recovery action can run. Lock the viewer.
+
+**For engineers.** Compare the two cutoffs, service counts, baseline and
+comparison medians, time since observation at the cutoff, and observed edges.
+An earlier matching symptom is a lead for review only. The viewer compares
+observations from earlier cutoffs in this run and never reuses an earlier
+diagnosis as ground truth. Counts and traffic mix can differ. Missing data
+suppresses the median change. Search history by service and inspect individual
+source observations. Switching decisions, losing connectivity or locking
+clears the displayed comparison. The authenticated Vercel replay remains a
+separate synthetic exercise. See the [sealed results and trade-offs](../research/experiments/diagnostics/RESULTS.md).

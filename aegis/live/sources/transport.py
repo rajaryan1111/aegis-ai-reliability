@@ -3,7 +3,10 @@
 import http.client
 import json
 import re
+import socket
+import ssl
 import time
+from ipaddress import IPv6Address, ip_address
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit
 
@@ -15,6 +18,56 @@ MAX_BYTES = 256 * 1024
 
 class SourceError(Exception):
     """The only recoverable wire error exposed to the projection layer."""
+
+
+def _public(host: str) -> bool:
+    address = ip_address(host)
+    if isinstance(address, IPv6Address) and (
+        address.ipv4_mapped or address.sixtofour or address.teredo or address.scope_id
+    ):
+        return False
+    return address.is_global and not address.is_multicast and not address.is_reserved
+
+
+class _PublicTLS(http.client.HTTPConnection):
+    """Resolve once per attempt. Authenticate the configured name on the vetted socket."""
+
+    default_port = 443
+
+    def __init__(self, host: str, port: int | None, deadline: float):
+        self.deadline = min(deadline, time.monotonic() + TIMEOUT)
+        super().__init__(host, port, timeout=TIMEOUT)
+
+    def remaining(self) -> float:
+        seconds = self.deadline - time.monotonic()
+        if seconds <= 0:
+            raise SourceError("unavailable")
+        return seconds
+
+    def connect(self):
+        targets = socket.getaddrinfo(self.host, self.port, type=socket.SOCK_STREAM)
+        if (
+            not targets
+            or len(targets) > 32
+            or not all(_public(str(t[4][0])) for t in targets)
+        ):
+            raise SourceError("denied")
+        context = ssl.create_default_context()
+        for family, kind, protocol, _, address in targets[:4]:
+            raw = socket.socket(family, kind, protocol)
+            try:
+                raw.settimeout(self.remaining())
+                try:
+                    raw.connect(address)
+                except OSError:
+                    continue
+                raw.settimeout(self.remaining())
+                self.sock = context.wrap_socket(raw, server_hostname=self.host)
+                self.sock.settimeout(self.remaining())
+                return
+            finally:
+                raw.close()
+        raise SourceError("unavailable")
 
 
 def _read(
@@ -45,16 +98,23 @@ def _read(
     parts = urlsplit(url)
     if not parts.hostname:
         raise SourceError("invalid")
-    connection = (
-        http.client.HTTPSConnection
-        if parts.scheme == "https"
-        else http.client.HTTPConnection
-    )
-    client = connection(
-        parts.hostname,
-        parts.port,
-        timeout=min(TIMEOUT, max(0.01, deadline - time.monotonic())),
-    )
+    if parts.scheme == "https" and parts.hostname == "127.0.0.1":
+        # The existing numeric loopback lab may also use verified TLS.
+        client = http.client.HTTPSConnection(
+            parts.hostname,
+            parts.port,
+            timeout=min(TIMEOUT, max(0.01, deadline - time.monotonic())),
+        )
+    elif parts.scheme == "https":
+        client = _PublicTLS(parts.hostname, parts.port, deadline)
+    elif parts.scheme == "http" and parts.hostname == "127.0.0.1":
+        client = http.client.HTTPConnection(
+            parts.hostname,
+            parts.port,
+            timeout=min(TIMEOUT, max(0.01, deadline - time.monotonic())),
+        )
+    else:
+        raise SourceError("denied")
     try:
         client.request("GET", path + "?" + urlencode(params), headers=headers)
         with client.getresponse() as response:
@@ -107,6 +167,8 @@ def get(
             break
         try:
             return _read(url, path, params, credential, github, deadline)
+        except ssl.SSLCertVerificationError:
+            raise SourceError("denied") from None
         except (OSError, http.client.HTTPException):
             pass
         except SourceError as exc:

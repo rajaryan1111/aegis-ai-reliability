@@ -29,7 +29,9 @@ def test_exclusive_time_and_denial():
 
 def test_reliability_bins_include_one():
     assert interval(0, 0) is None
-    assert interval(1, 1)[0] == pytest.approx(0.20654, abs=0.001)
+    limits = interval(1, 1)
+    assert limits is not None
+    assert limits[0] == pytest.approx(0.20654, abs=0.001)
     row = calibration([(1, True), (0.75, False), (0.5, True), (0.25, False)])
     assert row["bins"] == [1, 1, 1, 1]
     assert row["ece"] == pytest.approx(0.375)
@@ -40,21 +42,21 @@ def test_abstaining_on_every_incident_fails_release_gate():
     from research.experiments.diagnostics.score import EXPECTED, summarize
 
     rows = [
-        dict(
-            family=family,
-            target=target,
-            lead=lead,
-            version=1,
-            outcome="abstain",
-            actual=None,
-            correct=target == "abstain",
-            detected=target != "healthy",
-            monitor="ok",
-            cited=True,
-            elapsed_ms=1,
-            compute_ms=1,
-            onset_ms=None,
-        )
+        {
+            "family": family,
+            "target": target,
+            "lead": lead,
+            "version": 1,
+            "outcome": "abstain",
+            "actual": None,
+            "correct": target == "abstain",
+            "detected": target != "healthy",
+            "monitor": "ok",
+            "cited": True,
+            "elapsed_ms": 1,
+            "compute_ms": 1,
+            "onset_ms": None,
+        }
         for family, (target, lead) in EXPECTED.items()
     ]
     result = summarize(rows)

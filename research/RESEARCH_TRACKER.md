@@ -1,5 +1,7 @@
 # Research tracker
 
+**13 December · [AD1–4 results](experiments/diagnostics/RESULTS.md).** Local gates passed 60 first dispositions, 12 isolated release leads, 16 required holds and four late recoveries. All-intervention recall 12/24. Calibration unresolved. Separate credential authority, scoped viewer comparison, export, responder software rehearsal and protected access verification complete. No new release. Prior ratings, RS2 failure and quarantine stand. External read-only replication and consenting participants remain open. Confirm PR and main CI on GitHub.
+
 **AD1–2 freeze.** Dedicated validation passed 15 first cuts and one late version. These are wiring checks only. The [preregistered](experiments/diagnostics/PROTOCOL.md) sealed controller, offline comparators and scorer are frozen before drawing four new schedules. Prior RS2 and production defaults unchanged.
 
 **13 December · owner approval after PR #16.** [Advanced diagnostic intelligence and product qualification](experiments/diagnostics/PROTOCOL.md) begins at `4e81ddf`. AD1 release qualification, AD2 offline comparators, AD3 credential and hosted boundaries, AD4 operator journey and study readiness. Preserve RS2, quarantine and existing product gates. No new write authority.

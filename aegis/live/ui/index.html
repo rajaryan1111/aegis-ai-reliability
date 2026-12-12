@@ -97,6 +97,21 @@ uv run --no-sync python -m aegis.live collect</pre>
           <p id="answer" role="status"></p>
         </details>
       </div>
+      <details id="comparePast" hidden>
+        <summary>Compare with an earlier decision</summary>
+        <div class="picker">
+          <label for="earlier">Earlier decision</label>
+          <select id="earlier" aria-controls="differences"></select>
+        </div>
+        <p id="earlierCutoff" role="status"></p>
+        <table aria-label="Observed service differences">
+          <thead><tr><th>Service</th><th>Earlier</th><th>Selected</th><th>Median change</th><th>Earlier / selected</th></tr></thead>
+          <tbody id="differences"></tbody>
+        </table>
+        <p id="comparisonLimit" class="muted">Each window has its own traffic mix. Differences alone cannot establish a cause. Incomplete windows show no change estimate.</p>
+        <details id="oldSources"><summary>Earlier evidence references</summary><ul id="oldEvidence"></ul></details>
+        <p class="muted">Keep this comparison open to include both windows in Export text.</p>
+      </details>
       <div class="report">
         <div id="decision" tabindex="-1">
           <div class="row">
