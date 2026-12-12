@@ -1,5 +1,7 @@
 # System architecture
 
+P7 temporal and graph models run as serial offline research workers. The evaluator reads sealed predictions and separate fixture truth. The model runner has no live service integration. Promotion would require a separate validated decision. [P7 scope](P7_ADVANCED.md)
+
 AEGIS supports two scientifically different tasks. Offline cases measure detection, ranking and evidence quality. A live, owned fault fixture supports a controlled intervention and independent observation of recovery. Static replay presents a sanitized recording. It cannot authorize actions or generate a new live verdict.
 
 ```mermaid

@@ -1,6 +1,6 @@
 # AEGIS progress audit · 8 December 2026
 
-**12 December · private MVP acceptance.** P0–P6 passed their local gates. P6 used the owner-approved synthetic seven-arm evaluation and AI-assisted software review at frozen revision `91968e5`. Weighted private MVP implementation is **100%**. Independent scientific validation and external release require separate review. P7 is unstarted.
+**12 December · private MVP acceptance.** P0–P6 passed their local gates. P6 used the owner-approved synthetic seven-arm evaluation and AI-assisted software review at frozen revision `91968e5`. Weighted private MVP implementation is **100%**. Independent scientific validation and external release require separate review. The approved two-study P7 milestone passed both private software gates. The other optional extensions remain open.
 
 **Historical P3 estimate. Estimated core MVP implementation progress is about 42%.** This estimate covers the private implementation branch through `24dd73b`. Using the midpoints of the P1–P6 roadmap estimates gives 272.5 planned hours. P1 and P2 local gates account for 90 of those hours (33%). Crediting half of P3's 50 hours for the tested retriever, workflow and verifier gives 115/272.5 (42%). Half-phase credit is a judgment. These figures measure milestone coverage. Actual labor, remaining calendar time and production readiness have separate evidence requirements. P0 research is complete within its declared scope, and P7 is optional. [Roadmap](PHASES.md) · [PRD](PRD.md)
 

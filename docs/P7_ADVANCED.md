@@ -1,5 +1,7 @@
 # P7 bounded study decision
 
+**Local acceptance · 2/2 studies.** Both frozen studies completed at all three seeds. Their sealed reports reproduced, and neither primary interval excluded zero. The accepted MVP defaults remain active. The worklog records resource observations, evidence hashes and scope limitations. [Evidence](WORKLOG.md)
+
 On 12 December 2026 the owner approved a two-study P7 milestone from accepted main `811153d`. Each half requires a preregistration before generation, fresh sealed owned fixtures, matched actual runs, resource and quality measurements, a rollback path and verified private evidence. The denominator is these two studies. It excludes the other discretionary extensions in the roadmap. P7 carries no weight in the accepted private MVP. This approval covers private synthetic software studies, without promotion or external release.
 
 | Approved study | Scope |
