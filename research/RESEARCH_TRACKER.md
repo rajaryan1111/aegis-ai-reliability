@@ -1,5 +1,7 @@
 # Research tracker
 
+**12 December · separate diagnostic comparison.** [Frozen design](experiments/hardening/README.md) at e2e379b. Development, validation and held-out episodes are disjoint. All arms were graded once. Directional support helped cascades but delayed observations remained a weakness. Preserve sealed outputs privately. No P6 or P7 amendment, production substitution or real-world inference.
+
 The separate [engineering quality diagnostic](experiments/quality/README.md) compared temporal evidence selection on new fixtures. The first capture failed. The independent corrected capture favored the deterministic median. No model promotion or new P7 credit.
 
 Two owner-approved post-MVP fixture studies completed at preregistration revision `d09af38`. Grouped uncertainty, unsuccessful hypotheses, matched training curves and resource observations are preserved privately. [P7 scope and limitations](../docs/P7_ADVANCED.md)

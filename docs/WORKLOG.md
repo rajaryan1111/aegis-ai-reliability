@@ -1,5 +1,24 @@
 # Research worklog
 
+## 12 December · advanced intelligence and production hardening
+
+Base a871abb. Local freeze 7930f01 and GitHub e2e379b share tree 73fb0cdfa000a7e780eafa1fa30f9237b92972e7. The original checkout denied Git metadata writes. The working checkout had the same accepted base tree. Before fitting, restored all 143 prior files from an owner-only ignored archive, verified four receipts and reproduced both held-out scores. The preferred private root denied writes. The fallback is local to the same machine. A second independent copy remains outstanding.
+
+| Private artifact | SHA-256 |
+|---|---|
+| Previous quality archive manifest | 4f837865c1e75cdfd7abd4778d188397846d0d73d986043d6fad646443e1e592 |
+| Diagnostic archive manifest | e2185ffcfb63809255bea257856b2d8a14f55488440225dabcafd78a91b2fae4 |
+| Diagnostic receipt | 815319ea756cc40411a4897c931999c957aeaa17dc18ae7e7df3e8b380340b11 |
+| Diagnostic report | a234dddc6b27e60ac6d2958570ebdd5bd1424d08e4be1d6ab7f2908eeebd8ed7 |
+
+In the locked environment use `python -m research.experiments.hardening.archive restore ARCHIVE NEW_PRIVATE_DIRECTORY MANIFEST_HASH` then `python -m research.experiments.hardening.study verify NEW_PRIVATE_DIRECTORY RECEIPT_HASH` for the diagnostic archive. Verification recomputes the score from sealed predictions without rerunning inference. Keep archives and restored files private. For a separately authorized independent reproduction, the frozen revision accepts `python -m research.experiments.hardening.study run NEW_PRIVATE_DIRECTORY` outside the checkout.
+
+The single synthetic run passed private review gates against both median variants and a temporal ablation. The paired gain depended heavily on cascades. Delayed and gradual cases regressed against the selected comparator. Test episodes share a generator and the evaluation lacks external replication. Keep existing defaults. No model download, LLM run or external dataset was needed.
+
+The two new trace and saturation tests failed before implementation. A four-thread, 144-call local WSGI sample before and after telemetry yielded 3397 and 2897 requests/s, zero errors, p50/p95/p99 of 0.273/0.554/13.001 and 1.288/2.438/3.142 ms respectively. Logging adds overhead. These short samples do not estimate hosted capacity. Both returned four expected 429s on the additional 40 requests. The updated process peaked at 27,918,336 bytes. The sandbox denied PostgreSQL shared memory in 11 local setups. Linux CI 48975123983 passed 290 tests with seven skips across four suites. Its predecessor failed on the four previously quarantined graph advisories. Application audit passed on 44 packages, npm on 11. Six scoped Semgrep rules found nothing across four files.
+
+On isolated Chromium, light desktop and dark mobile button/select minimum border contrast rose from 1.31/1.59 to 3.70/4.51. All 12 visible controls in each sample passed focused checks. Three local LCP observations changed from 128/84/68 to 220/100/84 ms, CLS stayed near 0.000055. No field, Lighthouse or assistive technology conclusion. The protected preview matched all seven source hashes. Anonymous requests redirected to login and the production alias returned 403. Authenticated checkout advanced from 418 to 386 ms, both probes passed and trace fields reached function logs.
+
 ## 12 December · replay engineering quality
 
 Base e6e6e4e. The first Linux verify job failed during collection because the P6 prompt imported optional NumPy through the model runner. The corrected probe loads P6 only during inference, checks the service roster and supports standard-library scoring. [Prospective criteria and reproducibility](../research/experiments/quality/README.md). The P6 and P7 evidence digests matched. The first CPU development attempt failed during Metal initialization. The explicit CPU run produced empty stdout with logging disabled. Its 32 captured decisions are invalid. The corrected probe used a fresh sealed set and blocked unsupported responses. The deterministic median performed best on this restricted rule. Private outputs and model weights remain outside Git.

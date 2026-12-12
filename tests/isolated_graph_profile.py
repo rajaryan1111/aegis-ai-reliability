@@ -2,8 +2,6 @@
 
 import pytest
 from graph_profile import test_graph_restarts_and_reports_one_abstention as _restart
-from langgraph.graph import END, START, StateGraph
-from langsmith import tracing_context
 
 from aegis import offline_graph
 from aegis.offline_graph import Node, State
@@ -12,6 +10,9 @@ from aegis.offline_graph import Node, State
 def _langgraph_drive(
     load: Node, read: Node, registry: Node, validate: Node, finish: Node
 ) -> None:
+    from langgraph.graph import END, START, StateGraph
+    from langsmith import tracing_context
+
     graph = StateGraph(State)
     for name, node in (
         ("load", load),
@@ -57,5 +58,16 @@ def _langgraph_drive(
 
 
 def test_isolated_graph_restart(db_roles, tmp_path, monkeypatch: pytest.MonkeyPatch):
+    import orjson
+
+    calls = []
+
+    def deny(*args, **kwargs):
+        calls.append(True)
+        raise AssertionError("orjson is quarantined")
+
+    for name in ("loads", "dumps"):
+        monkeypatch.setattr(orjson, name, deny)
     monkeypatch.setattr(offline_graph, "_drive", _langgraph_drive)
     _restart(db_roles, tmp_path)
+    assert not calls
