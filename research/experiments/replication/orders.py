@@ -16,7 +16,8 @@ HOST = "127.0.0.1"
 
 
 class Orders:
-    def __init__(self):
+    def __init__(self, *, measure_waits=False):
+        self.waits: list[float] | None = [] if measure_waits else None
         self.provider = TracerProvider(shutdown_on_exit=False)
         self.exporter = InMemorySpanExporter(max_spans=12)
         self.provider.add_span_processor(SimpleSpanProcessor(self.exporter))
@@ -76,6 +77,13 @@ class Orders:
         if layout == "diamond":
             self.handlers.update(pricing=["cache"], stock=["cache"])
 
+    def queued_call(self, service, parent, submitted):
+        if self.waits is None:
+            raise RuntimeError("unmeasured queue")
+        delay = (time.monotonic_ns() - submitted) / 1e6
+        self.waits[-1] = max(self.waits[-1], delay)
+        return self.call(service, parent)
+
     def call(self, service, parent):
         revision = self.revision if service == "checkout" else "v1"
         with self.tracer.start_as_current_span(
@@ -93,6 +101,9 @@ class Orders:
                 # The changed code path adds a synchronous discount lookup.
                 if revision == "v2" and self.delays.get("lookup"):
                     time.sleep(self.delays["lookup"] / 1000)
+                if self.waits is not None:
+                    self.waits.append(0.0)
+                other = None
                 if self.delays.get("slot") and self.layout != "queue":
                     acquired = Event()
 
@@ -104,8 +115,14 @@ class Orders:
                     other = self.queue.submit(reserve)
                     if not acquired.wait(1):
                         raise TimeoutError("shared slot")
+                if self.layout != "queue" and (
+                    self.delays.get("slot") or self.waits is not None
+                ):
+                    start = time.monotonic_ns()
                     with self.slot:
-                        pass
+                        if self.waits is not None:
+                            self.waits[-1] = (time.monotonic_ns() - start) / 1e6
+                if other is not None:
                     other.result(timeout=1)
                 if self.layout in ("parallel", "queue"):
                     pool = self.queue if self.layout == "queue" else self.workers
@@ -114,7 +131,13 @@ class Orders:
                         if self.layout == "queue" and self.delays.get("slot")
                         else None
                     )
-                    tasks = [pool.submit(self.call, c, ctx) for c in children]
+                    if self.waits is not None and self.layout == "queue":
+                        tasks = [
+                            pool.submit(self.queued_call, c, ctx, time.monotonic_ns())
+                            for c in children
+                        ]
+                    else:
+                        tasks = [pool.submit(self.call, c, ctx) for c in children]
                     values = [task.result(timeout=1) for task in tasks]
                     if blocker:
                         blocker.result(timeout=1)

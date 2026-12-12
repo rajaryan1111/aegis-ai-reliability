@@ -370,3 +370,25 @@ def test_historical_trial_cannot_create_new_approval_without_control(rig):
     with pytest.raises(PermissionError, match="policy registration"):
         live.approve(g, historical, data, rig.key)
     assert not historical.events("APPROVED") and g.dispatches == 0
+
+
+def test_action_brief_and_no_receipt_timeout(rig, monkeypatch, capsys):
+    g, j = rig.guest, rig.journal
+    data = live.propose(g, j)
+    live.show(data)
+    screen = capsys.readouterr().out
+    assert "60/60" in screen and "three healthy observer windows" in screen
+    assert digest(canonical(data["grant"])) in screen
+
+    def no_commit(*args):
+        raise TimeoutError("no receipt")
+
+    monkeypatch.setattr(g, "dispatch", no_commit)
+    with pytest.raises(ValueError, match="uncertain"):
+        live.approve(g, j, data, rig.key)
+    restored = live.Journal(g.directory, g.scope)
+    with pytest.raises(ValueError, match="pending dispatch"):
+        live.propose(g, restored)
+    with pytest.raises(ValueError, match="uncertain"):
+        live.observe_outcome(g, restored, data)
+    assert not restored.events("RESOLVED") and g.observe()["fault"] == 1

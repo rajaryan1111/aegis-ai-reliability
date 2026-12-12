@@ -1,5 +1,13 @@
 # Execution tracker
 
+**13 December · [Release evidence](research/experiments/completion/RESULTS.md)** 417 regression passes across four profiles, seven optional skips, separate real-clock recovery fixture passed. Retain the offline study and graph quarantine. [Scope](research/experiments/completion/PROTOCOL.md) makes acceptance contingent on merged CI, protected deployment identity, rollback availability and restored evidence. Human approval, independent replication, reader administration and responder outcomes remain external.
+
+**13 December · [Controlled completion](research/experiments/completion/PROTOCOL.md)** 108/110 sealed decisions, two queued weak misses, 118/118 signed pairs reproduced. Disposable ten-window HTTP exercise resolved after one fixture dispatch. Earlier native observation records reviewed offline. No fresh human grant. Protected preview health, readiness and recorded case change verified. Final gates pending.
+
+**13 December · [Completion freeze](research/experiments/completion/PROTOCOL.md)** Development and validation each 4/4 with wait evidence versus 2/4 prior decisions. Freeze before the single 110-case sealed draw. Real-clock disposable recovery passed ten minutes including three post-action checks. No new native grant.
+
+**13 December · [A–G completion](research/experiments/completion/PROTOCOL.md)** Owner approved final continuous execution from PR #18, including controlled recovery engineering only within existing boundaries. Exact human action grants remain mandatory. Preserve XR failures. New follow-up isolated.
+
 **13 December · [XR results](research/experiments/replication/RESULTS.md)** 130/150 decisions and 160 signed versions restored. The offline rule failed eligible leads, coverage, selective risk and holds. No promotion of experimental diagnosis. Added scoped evidence search, severity explanation, independent reader kit and protected recorded comparisons. Authorized preview and signed-out restrictions verified. Independent administration and 18 engineers outstanding. Retain recovery hold.
 
 **XR1–2 pre-seal freeze.** Chain development and fan validation each passed three wiring checks. [Protocol](research/experiments/replication/PROTOCOL.md) clarifies the five named eligible families before sealing. No threshold or label changes. Score all 150 first cuts, including 50 eligible single-source cases, and ten delayed updates separately.

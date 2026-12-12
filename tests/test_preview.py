@@ -367,3 +367,17 @@ def test_recorded_access_and_load_shedding(monkeypatch):
     assert request("record=A")[0] == 503
     monkeypatch.setattr(replay, "admitted", lambda: False)
     assert request("record=A")[0] == 429
+
+
+@pytest.mark.parametrize("key", list("ABCD"))
+def test_recorded_handoff_is_cited_and_read_only(key):
+    status, data = request("record=" + key)
+    assert status == 200
+    assert data["strength"] and "probability" not in data["strength"]
+    assert all(r in data["evidence"] for r in data["strength_refs"])
+    answer = next(a for a in data["answers"] if "recovery" in a["question"])
+    assert "No recovery is authorized" in answer["text"]
+    assert data["next"] in answer["text"]
+    assert set(answer["refs"]) <= set(data["evidence"])
+    if key == "C":
+        assert "Incomplete" in data["strength"]

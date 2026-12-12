@@ -25,7 +25,7 @@ def covered(intervals):
     return total
 
 
-def decide(data):
+def decide(data, *, local_times=None):
     if set(data) != {"rows", "switch", "cutoff"} or len(data["rows"]) > 128:
         raise ValueError("scope")
     switch, cutoff = data["switch"], data["cutoff"]
@@ -119,6 +119,8 @@ def decide(data):
             default=cutoff,
         )
 
+    if local_times is not None:
+        local_times.update(exclusive)
     detected = any(strength(duration[s], True) >= 25 for s in services)
     scores = {s: strength(exclusive[s], True) for s in services}
     order = sorted(services, key=lambda s: -scores[s])

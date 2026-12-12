@@ -74,3 +74,7 @@ Status reflects the latest tested surface. See [native P1 evidence](LOCAL_FOUNDA
 ### Accepted amendment · 13 December 2026 after PR #17
 
 [Cross-architecture diagnostic replication and complete product experience](../research/experiments/replication/PROTOCOL.md). XR1–2 map R04/05 and R16 to sealed ranking, risk, coverage and signed restoration. XR3 covers R09, R14, R17 through authorized pull checks. XR4 covers R13, R14 and R18 with browser, accessibility, export, release and study checks.
+
+### Accepted amendment · 13 December 2026 after PR #18
+
+[Internal completion and freeze](../research/experiments/completion/PROTOCOL.md). A maps R04/05 and R16 to signed paired comparisons. B/C cover R13/14 and R18 through local and protected browser checks. D covers R09–12 through the test signer, timeouts and historical observer review. E–G preserve CI, restoration and release controls. [Evidence](../research/experiments/completion/RESULTS.md) · [Handover](FINAL_HANDOVER.md).

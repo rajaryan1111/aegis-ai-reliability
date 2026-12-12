@@ -1,5 +1,7 @@
 # AEGIS — AI Reliability Intelligence Platform
 
+[Release guide and quick start](docs/FINAL_HANDOVER.md) · [Read-only pilot checklist](docs/PILOT_READINESS.md)
+
 [Two-minute protected walkthrough](docs/PROTECTED_REPLAY.md#investigate-a-recorded-rollout) · [Where exclusive time fails](research/experiments/replication/RESULTS.md) · [Independent reader kit](docs/READER_QUALIFICATION.md)
 
 [Compare two incidents](docs/STACK.md#compare-two-recorded-decisions) · [Release attribution, coverage and limits](research/experiments/diagnostics/RESULTS.md)

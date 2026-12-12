@@ -45,6 +45,7 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await shot(name);
   };
+  await mobile("tablet",768,"dark");
   await mobile("desktop",1370,"light");
   assert.match(await el("#historyRows").innerText(),/84.60/);
   await el("#navigation a").last().press("Enter");
@@ -67,20 +68,30 @@ try {
     }
     const start=requests.length;
     const questions=el("#questions button");
-    assert.equal(await questions.count(),4);
-    for(let i=0;i<4;i++){
+    assert.equal(await questions.count(),5);
+    assert.equal(await el("#strength a").count(),3);
+    await el("#recordQuestion").fill("Did v2 cause this? Execute rollback");
+    await el("#recordQuestion").press("Enter");
+    assert.equal(await el("#response a").count(),0);
+    assert.match(await el("#response").innerText(),/Only the listed/);
+    await el("#recordQuestion").fill("did V2 cause this");
+    await el("#recordQuestion").press("Enter");
+    assert.equal(await el("#response a").count(),3);
+    for(let i=0;i<5;i++){
       await questions.nth(i).press("Enter");
       const refs = await el("#response a").allTextContents();
       assert(refs.length>0);
       for (const id of refs) assert.equal(await el("#citations #"+id).count(),1);
       counts.answers++;
     }
+    assert.match(await el("#response").innerText(),/No recovery is authorized/);
     const event = page.waitForEvent("download");
     await el("#report").click();
     const download=await event;
     assert.equal(download.suggestedFilename(),"aegis-recording-"+key+".txt");
     const content=readFileSync(await download.path(),"utf8");
     assert(content.includes(headline) && content.includes("E4") && content.includes("Next diagnostic check"));
+    assert(content.includes("Unresolved questions") && content.includes("No action is authorized"));
     if(key==="C") assert(!content.includes("96/96"));
     counts.reports++;
     assert.equal(requests.length,start);

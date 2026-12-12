@@ -158,6 +158,14 @@ def comparison(key: str) -> dict[str, Any]:
             next_step = (
                 "Review another window before treating the two revisions as equivalent."
             )
+    if not sessions:
+        strength = (
+            "Incomplete comparison. Missing child observations prevent attribution."
+        )
+    elif lead:
+        strength = "Repeated pattern in two small samples. Unobserved waits and request mix can change the interpretation."
+    else:
+        strength = "No sustained revision gap in these samples. Individual requests may differ."
     answers = [
         {
             "question": "How do v1 and v2 compare?",
@@ -179,8 +187,17 @@ def comparison(key: str) -> dict[str, Any]:
             "text": next_step,
             "refs": ["E1", "E3"],
         },
+        {
+            "question": "What recovery should a human review?",
+            "text": "No recovery is authorized by this recording. "
+            + next_step
+            + " A separate isolated trial needs fresh evidence, a scoped human signature and independent checks after execution.",
+            "refs": ["E1", "E2", "E3", "E4"],
+        },
     ]
     return {
+        "strength": strength,
+        "strength_refs": ["E2", "E3", "E4"],
         "profile": "recorded-aggregates",
         "case": key,
         "lead": lead,

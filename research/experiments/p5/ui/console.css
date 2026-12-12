@@ -191,3 +191,6 @@ summary{padding:10px 0}
   #navigation{gap:14px;font-size:13px}
   #incident{margin-left:4px}
 }
+
+#askRecord{margin-top:16px;gap:10px;justify-content:flex-start}
+#recordQuestion{flex:1 1 16rem;min-width:0}

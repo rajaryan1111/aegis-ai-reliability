@@ -35,3 +35,7 @@ read-only adapter into a deployment writer. No new trust or remediation rights.
 ### Accepted amendment · 13 December 2026 after PR #17
 
 [Cross-architecture diagnostic replication and complete product experience](../research/experiments/replication/PROTOCOL.md). Measure the incremental value of child-interval union offline. Keep existing runtime decisions, scope, and seven-file hosting surface. Only published controlled aggregates may accompany synthetic examples.
+
+### Accepted amendment · 13 December 2026 after PR #18
+
+[Internal completion and freeze](../research/experiments/completion/PROTOCOL.md). Keep wait measurements in the isolated comparison. Use the existing scoped evidence and a bounded question list for review. No changes to native authority, hosting allowlist or operational inference. [Evidence](../research/experiments/completion/RESULTS.md) · [Handover](FINAL_HANDOVER.md).

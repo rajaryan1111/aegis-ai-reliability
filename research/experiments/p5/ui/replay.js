@@ -272,6 +272,7 @@ function recordedView() {
     put("classification",d.status);
     put("lead",d.headline);
     describe("support",d.support,["E2","E3","E4"]);
+    describe("strength",d.strength,d.strength_refs);
     describe("against",d.against,["E1","E2"]);
     describe("action",d.next,["E1","E3"]);
     describe("shared",d.evidence.E3,["E3"]);
@@ -286,13 +287,29 @@ function recordedView() {
     put("gap",incomplete ? d.evidence.E2 : "");
     put("questions","");
     put("response","");
+    const field=byId("recordQuestion");
+    field.value="";
+    const normalize=text=>text.trim().toLowerCase().replace(/ +/g," ").replace(/\?$/,"");
+    const choose=answer=>{
+      for(const b of byId("questions").children) b.setAttribute("aria-pressed",String(b.textContent===answer?.question));
+      if(answer) describe("response",answer.text,answer.refs);
+      else put("response","Only the listed questions have verified evidence. Choose one to continue.");
+    };
+    field.oninput=()=>{
+      for(const b of byId("questions").children) b.setAttribute("aria-pressed","false");
+      put("response","");
+    };
+    byId("askRecord").onsubmit=event=>{
+      event.preventDefault();
+      choose(d.answers.find(a=>normalize(a.question)===normalize(field.value)));
+    };
     for(const answer of d.answers) {
       const button = document.createElement("button");
       button.textContent = answer.question;
       button.setAttribute("aria-pressed","false");
       button.onclick = () => {
-        for(const b of byId("questions").children) b.setAttribute("aria-pressed",String(b===button));
-        describe("response",answer.text,answer.refs);
+        field.value=answer.question;
+        choose(answer);
       };
       byId("questions").append(button);
     }
@@ -318,7 +335,9 @@ function recordedView() {
       d.sessions.every((r,i)=>r.session===i+1 && [r.v1,r.v2,r.delta].every(Number.isFinite) &&
         r.v1>=0 && r.v2>=0 && Math.abs(r.v2-r.v1-r.delta)<0.005) &&
       references.every(id=>text(d.evidence?.[id])) &&
-      Array.isArray(d.answers) && d.answers.length===4 &&
+      text(d.strength) && Array.isArray(d.strength_refs) && d.strength_refs.length>0 &&
+      d.strength_refs.every(ref=>references.includes(ref)) &&
+      Array.isArray(d.answers) && d.answers.length===5 &&
       d.answers.every(a=>text(a.question) && text(a.text) && Array.isArray(a.refs) &&
         a.refs.length>0 && a.refs.every(ref=>references.includes(ref)));
   }
@@ -376,7 +395,8 @@ function recordedView() {
       d.source,"Fixed lab measurements. No live monitoring or operational authority.",
       "", "Observed evidence",...references.map(id=>id+" · "+d.evidence[id]),
       d.answers[0].text+" [E2]", "", "Assessment · "+d.status,d.headline,
-      d.support+" [E2 E3 E4]", "", "Counterevidence and limits",d.against+" [E1 E2]",
+      d.support+" [E2 E3 E4]",d.strength+" ["+d.strength_refs.join(" ")+"]",
+      "", "Unresolved questions","Customer impact, root cause and recovery remain unverified. No action is authorized.", "", "Counterevidence and limits",d.against+" [E1 E2]",
       "", "Next diagnostic check",d.next+" [E1 E3]",
       "", "Source · research/experiments/controlled/RESULTS.md · first decisions only.",
     ];
