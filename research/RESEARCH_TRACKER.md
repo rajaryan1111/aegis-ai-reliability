@@ -1,5 +1,7 @@
 # Research tracker
 
+The separate [engineering quality diagnostic](experiments/quality/README.md) compared temporal evidence selection on new fixtures. The first capture failed. The independent corrected capture favored the deterministic median. No model promotion or new P7 credit.
+
 Two owner-approved post-MVP fixture studies completed at preregistration revision `d09af38`. Grouped uncertainty, unsuccessful hypotheses, matched training curves and resource observations are preserved privately. [P7 scope and limitations](../docs/P7_ADVANCED.md)
 
 The private P6 software evaluation used generator truth and a preregistered revision. The real-data inventory is metadata only. No steward, independent human evaluator or external release review was available. [Private MVP amendment](../docs/P6_PRIVATE_MVP_PROPOSAL.md)

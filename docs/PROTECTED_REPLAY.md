@@ -29,3 +29,23 @@ Confirm Hobby, existing project protection and no paid add-ons before upload. No
 ## Required domain guard
 
 On Hobby, Standard Protection leaves the production domain public. The first anonymous probe of that domain returned synthetic data. The deployment URL itself required login. The project now has an active firewall deny rule for the production hostname. Preserve the rule through promotion and rollback. Never distribute the production alias. Use the authenticated deployment-specific URL. Before and after any promotion, check the alias from a clean session for HTTP 403 on both the root and API. Check that the deployment URL requires login and that an authorized session can render a scenario. Repeat the review before adding any domain. No private records, credentials or mutation routes are included in either build.
+
+## Engineering quality milestone
+
+```mermaid
+flowchart TD
+    Visitor[Browser] --> Gate{Vercel authentication}
+    Gate -->|Denied| Login[Sign in]
+    Gate -->|Authorized| UI[Replay controls]
+    UI -->|Same-origin GET| API[Python function]
+    API --> Dataset[Synthetic prefix]
+    Dataset --> Detector[Causal windows and ranking]
+    Detector --> UI
+    Alias[Production domain] --> Block[Firewall denial]
+```
+
+The protected URL restores case, step, service, filter and section. Back and Forward navigate selections. System follows the OS palette. Explicit light or dark preferences use local browser storage when available. Use the slider keys to inspect a minute, the chart to inspect a plotted observation, or the expandable table for exact samples.
+
+Use `?health=1` for function liveness and `?ready=1` to exercise the checkout detector, ranking and known crossing. A failed canary returns 503. Check Vercel function logs for the fixed replay_unavailable event. Logs omit queries, headers and exception text. A throttled client should honor Retry-After. No distributed limiter or continuous alerting is deployed. Site metadata after authentication can describe the initiating site. Permit top-level document navigation only for the two exact status queries when cross-site. Cross-site replay reads stay denied. The authentication edge is mandatory. Fetch Metadata alone cannot authenticate anyone.
+
+For this Vercel project a preview must be rebuilt for the production target using the verified preview deployment ID. Compare the seven source digests between builds, preserve the deny rule and keep the last known good production build for rollback. Verify private access again after the build. [Reproducible browser tests](../research/experiments/quality/README.md#browser-regression)

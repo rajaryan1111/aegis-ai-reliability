@@ -2,24 +2,49 @@ const byId = id => document.getElementById(id);
 const put = (id, value) => { byId(id).textContent = value; };
 const scenario = byId("scenario"), time = byId("time"), signal = byId("signal");
 const services = ["checkout", "cart", "payments", "gateway"];
-const query = new URLSearchParams(location.search);
-if (Array.from(scenario.options).some(o => o.value === query.get("case"))) scenario.value = query.get("case");
-if (/^([1-9]|1[0-2])$/.test(query.get("step"))) time.value = query.get("step");
+const filter = byId("filter"), theme = byId("theme");
 for (const name of services) signal.add(new Option(name, name));
 function selectDefault() {
   signal.value = scenario.value === "steady" ? "checkout" : scenario.value;
 }
-selectDefault();
-let data, active;
+function applyTheme() {
+  document.documentElement.dataset.theme = theme.value;
+  try { localStorage.setItem("aegis-theme", theme.value); } catch { /* optional preference */ }
+}
+try {
+  const saved = localStorage.getItem("aegis-theme");
+  if (["auto","light","dark"].includes(saved)) theme.value = saved;
+} catch { /* system theme */ }
+applyTheme();
+theme.onchange = applyTheme;
 
+function restoreSelection() {
+  const q = new URLSearchParams(location.search);
+  const key = q.get("case"), step = q.get("step");
+  scenario.value = Array.from(scenario.options).some(o=>o.value===key) ? key : "checkout";
+  time.value = /^([1-9]|1[0-2])$/.test(step) ? step : "9";
+  selectDefault();
+  if (services.includes(q.get("service"))) signal.value = q.get("service");
+  filter.value = q.get("filter")==="breach" ? "breach" : "all";
+}
+function remember(push) {
+  const params = new URLSearchParams({case:scenario.value,step:time.value,service:signal.value,filter:filter.value});
+  const next = "?"+params+location.hash;
+  if (next!==location.search+location.hash) {
+    history[push?"pushState":"replaceState"](null,"",next);
+  }
+}
+let data, active;
 function valid(d, key, step) {
   return d?.synthetic === true && d.inference === "disabled" && d.case === key &&
-    d.step === step && Number.isFinite(d.limit) && d.limit > 0 &&
+    d.step === step && d.limit === 200 && Array.isArray(d.alerts) && d.series && Object.keys(d.series).length === services.length &&
     Array.isArray(d.ranking) && d.ranking.length === services.length &&
     services.every(name => d.series[name].length === step &&
       d.series[name].every(row => row.length === 3 && row.every(Number.isFinite) &&
-        row[0] >= 0 && row[1] >= 0 && row[1] <= row[2]) &&
+        row[0] >= 0 && row[0] <= 500 && Number.isSafeInteger(row[1]) && Number.isSafeInteger(row[2]) && row[1] >= 0 && row[1] <= row[2]) &&
       d.ranking.some(r => r.service === name && Number.isFinite(r.score) && r.score >= 0)) &&
+    d.ranking.every((r,i)=>["requests","latency","error_rate"].includes(r.channel) &&
+      (i===0 || r.score<=d.ranking[i-1].score)) &&
     d.alerts.every(a => services.includes(a.service) && Number.isInteger(a.minute) &&
       a.minute > 0 && a.minute <= step);
 }
@@ -36,6 +61,7 @@ function draw() {
   const samples = data.series[signal.value];
   const x = i => 36 + width*i/11, y = value => 190 - value*0.36;
   chart.replaceChildren();
+  chart.setAttribute("aria-label", signal.value+" latency through minute "+samples.length+". Exact values under Detection evidence.");
   function shape(type, attributes, label="") {
     const el = document.createElementNS("http://www.w3.org/2000/svg",type);
     for (const [k,v] of Object.entries(attributes)) el.setAttribute(k,v);
@@ -56,8 +82,27 @@ function draw() {
   samples.forEach(([ms,errors,requests],i)=>{
     shape("circle",{cx:x(i),cy:y(ms),r:i===samples.length-1?5:3,
       fill:ms>data.limit?"var(--warn)":"var(--accent)"});
+    const title = document.createElementNS("http://www.w3.org/2000/svg","title");
+    title.textContent = "Minute "+(i+1)+": "+ms+" ms";
+    chart.lastElementChild.append(title);
     row("samples",[i+1,ms+" ms",errors,requests]);
   });
+  const pointsList = chart.querySelectorAll("circle");
+  let selected = -1;
+  function inspect(i) {
+    if (i===selected) return;
+    pointsList[selected]?.removeAttribute("data-current");
+    pointsList[i].setAttribute("data-current","");
+    selected = i;
+    const [ms, errors] = samples[i];
+    put("inspect","Min "+(i+1)+" · "+ms+" ms · "+errors+" failed");
+  }
+  chart.onpointermove = e => {
+    const i = Math.round((e.clientX-chart.getBoundingClientRect().left-36)*11/width);
+    inspect(Math.min(samples.length-1,Math.max(0,i)));
+  };
+  chart.onpointerleave = ()=>inspect(samples.length-1);
+  inspect(samples.length-1);
 }
 
 function renderServices() {
@@ -76,6 +121,7 @@ function renderServices() {
 }
 
 function render() {
+  byId("results").setAttribute("aria-busy","false");
   const current = services.map(s=>data.series[s].at(-1));
   const breaches = current.filter(r=>r[0]>data.limit).length;
   put("breaches",breaches+" / "+services.length);
@@ -112,11 +158,12 @@ async function load() {
   active = controller;
   const key = scenario.value, step = Number(time.value);
   const params = new URLSearchParams({case:key,step:String(step)});
-  history.replaceState(null,"","?"+params+location.hash);
+  time.setAttribute("aria-valuetext","Minute "+step+" of 12");
   put("clock","Minute "+String(step).padStart(2,"0")+" / 12");
   byId("prev").disabled = step===1;
   byId("next").disabled = step===12;
-  byId("results").hidden = byId("retry").hidden = true;
+  byId("retry").hidden = true;
+  byId("results").setAttribute("aria-busy","true");
   put("state","Loading replay…");
   byId("state").className = "";
   const timer = setTimeout(()=>controller.abort(),15000);
@@ -136,18 +183,23 @@ async function load() {
     if (controller!==active) return;
     data = undefined;
     byId("results").hidden = true;
+    byId("results").setAttribute("aria-busy","false");
     put("state",navigator.onLine?message:"Offline · reconnect to retry");
     byId("state").className = "warn";
     byId("retry").hidden = false;
   } finally { clearTimeout(timer); }
 }
-byId("prev").onclick = ()=>{time.stepDown();load();};
-byId("next").onclick = ()=>{time.stepUp();load();};
+function change() {
+  remember(true);
+  return load();
+}
+byId("prev").onclick = ()=>{time.stepDown();change();};
+byId("next").onclick = ()=>{time.stepUp();change();};
 byId("retry").onclick = load;
-time.onchange = load;
-scenario.onchange = ()=>{selectDefault();load();};
-signal.onchange = draw;
-byId("filter").onchange = renderServices;
+time.onchange = change;
+scenario.onchange = ()=>{selectDefault();change();};
+signal.onchange = ()=>{remember(true);draw();};
+filter.onchange = ()=>{remember(true);renderServices();};
 new ResizeObserver(draw).observe(byId("chart"));
 function mark() {
   for (const link of document.querySelectorAll("nav a")) {
@@ -155,8 +207,28 @@ function mark() {
     else link.removeAttribute("aria-current");
   }
 }
+function showSection() {
+  mark();
+  const section = location.hash.slice(1);
+  if (["overview","services","evidence","main"].includes(section)) {
+    byId(section).scrollIntoView();
+  }
+}
 window.addEventListener("hashchange",mark);
+window.addEventListener("popstate", async ()=>{
+  restoreSelection();
+  if (data?.case===scenario.value && data.step===Number(time.value)) {
+    active?.abort();
+    active = null;
+    render();
+  } else {
+    await load();
+  }
+  showSection();
+});
 window.addEventListener("offline",load);
 window.addEventListener("online",load);
+restoreSelection();
+remember(false);
 mark();
-load().then(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView());
+load().then(showSection);

@@ -1,5 +1,7 @@
 # Execution tracker
 
+**Engineering quality · 12 December.** The [protected viewer](docs/PROTECTED_REPLAY.md) now restores browser history, supports explicit themes, and checks computational readiness. The [offline diagnostic](research/experiments/quality/README.md) retained the deterministic default. No change to MVP or P7 acceptance.
+
 **12 December 2026 · protected replay.** The separate [productization milestone](docs/PROTECTED_REPLAY.md) adds a protected synthetic viewer and read-only P2 endpoint after PR #8. The local acceptance denominators are unchanged.
 
 **12 December · private MVP acceptance.** P0–P6 passed their local gates. P6 used the owner-approved synthetic seven-arm evaluation and AI-assisted software review at frozen revision `91968e5`. Weighted private MVP implementation is **100%**. Independent scientific validation and external release require separate review. The approved two-study P7 milestone passed both private software gates. The other optional extensions remain open. Earlier entries below document the sequence of accepted checkpoints.

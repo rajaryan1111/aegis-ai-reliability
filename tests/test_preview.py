@@ -104,3 +104,51 @@ def test_instance_limit_recovers(monkeypatch):
     assert request()[0] == 429
     monkeypatch.setattr(replay, "monotonic", lambda: 65)
     assert request()[0] == 200
+
+
+def test_readiness_checks_computation_and_fails_closed(monkeypatch, capsys):
+    from research.experiments.p5.ui.api import replay
+
+    assert request("ready=1") == (
+        200,
+        {"status": "ready", "profile": "synthetic-replay"},
+    )
+    monkeypatch.setattr(replay, "rank", lambda *_: [])
+    assert request("ready=1")[0] == 503
+    assert request("health=1")[0] == 200
+    monkeypatch.setattr(
+        replay, "rank", lambda *_: (_ for _ in ()).throw(OSError("private path"))
+    )
+    assert request("case=cart")[0] == 503
+    diagnostic = capsys.readouterr().err
+    assert "replay_unavailable" in diagnostic
+    assert "private path" not in diagnostic and "cart" not in diagnostic
+
+
+def test_origin_and_retry_headers(monkeypatch):
+    from research.experiments.p5.ui.api import replay
+
+    assert request(HTTP_SEC_FETCH_SITE="same-site")[0] == 403
+    assert request(HTTP_SEC_FETCH_SITE="same-origin")[0] == 200
+    assert request("ready=1&case=cart")[0] == 400
+    headers = {}
+    monkeypatch.setattr(replay, "admitted", lambda: False)
+    app({"REQUEST_METHOD": "GET"}, lambda code, h: headers.update(h))
+    assert headers["Retry-After"] == "60"
+    assert headers["Cross-Origin-Resource-Policy"] == "same-origin"
+
+
+@pytest.mark.parametrize("origin", ["cross-site", "same-site"])
+def test_authenticated_probe_navigation_after_edge_redirect(origin):
+    nav = {
+        "HTTP_SEC_FETCH_SITE": origin,
+        "HTTP_SEC_FETCH_MODE": "navigate",
+        "HTTP_SEC_FETCH_DEST": "document",
+    }
+    for probe in ("health=1", "ready=1"):
+        assert request(probe, **nav)[0] == 200
+        assert request(probe, **{**nav, "HTTP_SEC_FETCH_MODE": "cors"})[0] == 403
+        assert request(probe, **{**nav, "HTTP_SEC_FETCH_DEST": "iframe"})[0] == 403
+    assert request("case=checkout", **nav)[0] == 403
+    assert request("health=1&case=checkout", **nav)[0] == 403
+    assert request("health=1", method="POST", **nav)[0] == 405
