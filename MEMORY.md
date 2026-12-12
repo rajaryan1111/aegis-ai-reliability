@@ -1,5 +1,7 @@
 # Continuation snapshot
 
+**12 December · controlled release investigation.** Owner approved only [the bounded local investigation](research/experiments/controlled/README.md) from `ae30cca`. Preserve protected replay, P0–P7, private archives and operational defaults. No action grant. See the [tracker](TRACKER.md) for current status.
+
 **12 December · stabilization and handover.** One new frozen shared-offset comparison improved shifted localization but failed one calibration threshold. Stop here. Do not tune on the sealed set or change defaults. Both private copies restored on the same device. The [product assessment](docs/strategy/README.md) proposes a controlled release comparison for owner review. No new phase, integration or deployment is approved.
 
 **12 December · arrival resilience.** The [separate diagnostic trial](research/experiments/resilience/REPLICATION.md) failed the shifted calibration gate. Do not tune on this test set. Keep operational defaults. Verified synthetic replay caching, PostgreSQL restore and local rollback. Prior archives and the new run have separate same-host backup copies. Off-device protection and independent evaluation remain open.

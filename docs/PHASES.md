@@ -26,3 +26,7 @@ The owner subsequently authorized an additional offline P5 exception: a read-onl
 Allow only offline P6 report validation against invented fixtures on a separate branch. Check that a report rejects missing arms, inconsistent denominators, duplicate cases, unbound artifact hashes and omitted failures. Mark every input and output as synthetic. Keep held-out cases, private grades, rankings and measured study artifacts outside this workstream. Stop if a test would require reading them or revising a frozen criterion. This permits testing the reporting code before real results are accessible, reducing pressure to revise checks after seeing outcomes.
 
 This proposal grants no study runs, scientific credit, distribution or promotion. Retain the P1–P5 acceptance dependencies for real P6 work and the reviewed P6 baseline for optional P7 comparisons.
+
+### Accepted separate amendment · 12 December 2026
+
+The owner approved [controlled release investigation](../research/experiments/controlled/README.md) only, after PR #13. This supersedes the pending status of roadmap items 01–05. All prior accepted percentages, other pending proposals and external release gates remain unchanged.

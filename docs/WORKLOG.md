@@ -1,5 +1,9 @@
 # Research worklog
 
+## 12 December · controlled release investigation
+
+Verified origin main `ae30cca` before creating `codex/controlled-release-investigation` in an isolated worktree. [Owner amendment and fixed criteria](../research/experiments/controlled/README.md). The commercial deployment and recovery path are excluded.
+
 ## 12 December · final bounded stabilization and owner handover
 
 Started at accepted d4c3029 with an identical verified tree in a separate working checkout. Original Git metadata and the preferred private home directory still denied writes. No forced sync, untracked-file removal or access change. Restored both prior private copies against historical pins, including the nested archive and the arrival study. Verified owner-only directories, ignored paths and exclusion from the existing replay bundle. New primary and secondary restores also matched. Both are on one host. No authorized private off-device target was available.
