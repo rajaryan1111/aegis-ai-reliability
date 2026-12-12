@@ -1,5 +1,7 @@
 # Research tracker
 
+**13 December · [Controlled completion](experiments/completion/PROTOCOL.md)** 108/110 sealed decisions, two queued weak misses, 118/118 signed pairs reproduced. Disposable ten-window HTTP exercise resolved after one fixture dispatch. Earlier native observation records reviewed offline. No fresh human grant. Protected preview health, readiness and recorded case change verified. Final gates pending.
+
 **13 December · [Completion freeze](experiments/completion/PROTOCOL.md)** Development and validation each 4/4 with wait evidence versus 2/4 prior decisions. Freeze before the single 110-case sealed draw. Real-clock disposable recovery passed ten minutes including three post-action checks. No new native grant.
 
 **13 December · [A–G completion](experiments/completion/PROTOCOL.md)** Owner approved final continuous execution from PR #18, including controlled recovery engineering only within existing boundaries. Exact human action grants remain mandatory. Preserve XR failures. New follow-up isolated.

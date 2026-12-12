@@ -373,6 +373,19 @@ def propose(guest, journal, parent=None):
 
 def show(data):
     grant = data["grant"]
+    latest = data["windows"][-1]
+    print(
+        "Review only. No signature has been collected for this proposal.",
+        "Compensation restores the earlier flag and may reintroduce failures."
+        if grant["parent"]
+        else "Clearing this fixture flag may leave a separate fault unresolved.",
+        f"Observed checkout failures {latest['errors']}/{latest['requests']}, "
+        f"p95 {latest['p95_ms']} ms, guard errors {latest['guard']}.",
+        "Verify scope, generation, expiry and digest. Decline on any mismatch.",
+        "A receipt confirms execution only. Require three healthy observer windows.",
+        sep="\n",
+        flush=True,
+    )
     print(json.dumps(grant, indent=2, sort_keys=True), flush=True)
     print("Unsigned proposal SHA-256", digest(canonical(grant)), flush=True)
     print(

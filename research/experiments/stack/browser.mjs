@@ -98,6 +98,17 @@ try{
         supported++;
       }
     }
+    for (const q of ["Why is the diagnosis uncertain?", "Is recovery authorized?", "What evidence supports the hypothesis?"]) {
+      await ask(q);
+      if (q.startsWith("What evidence") && !p.candidates.length) {
+        assert.equal(await el("#answer a").count(),0);
+        continue;
+      }
+      assert(await el("#answer a").count()>0);
+      if(q.startsWith("Is recovery")) assert.match(await el("#answer").innerText(),/No recovery is authorized/);
+      if(q.startsWith("Why")) assert((await el("#answer").innerText()).includes(p.confidence));
+      supported++;
+    }
     for (const q of ["Compare checkout revisions", "How do v1 and v2 compare?"]) {
       await ask(q);
       const text = await el("#answer").innerText();
@@ -136,6 +147,7 @@ try{
   await earlier.press("Enter");
   const combined = await save();
   assert(combined.includes(await el("#reason").textContent()));
+  assert(combined.includes("Unresolved questions") && combined.includes("No recovery is authorized"));
   assert.match(combined,/Observed comparison · 01.1 to 02.1/);
   assert(!combined.includes("03.1/"));
   assert.equal(await el("#earlier option").count(),1);
@@ -155,7 +167,7 @@ try{
   await earlier.focus();
   const compareChecks = await audit(page);
   assertAudit(compareChecks);
-  for(const [width,theme] of [[1370,"light"],[375,"dark"],[320,"auto"]]){
+  for(const [width,theme] of [[1370,"light"],[768,"auto"],[375,"dark"],[320,"auto"]]){
     await page.setViewportSize({width,height:950});
     await el("#theme").selectOption(theme);
     await page.evaluate(()=>scrollTo(0,0));
@@ -171,7 +183,13 @@ try{
   await el("#cases").selectOption("03.1");
   await earlier.press("Enter");
   assert.equal(await el("#earlier option").count(),2);
+  if(!await el("#question").isVisible()) await el("#questions summary").click();
+  await ask("How do these incidents differ?");
+  assert.match(await el("#answer").innerText(),/02.1 to 03.1.*Incomplete data/);
+  assert.equal(await el("#answer a").last().getAttribute("href"),"#comparePast");
+  supported++;
   await el("#earlier").selectOption("01.1");
+  assert.equal(await el("#answer").innerText(),"");
   assert.equal(await el("#differences").getByText("Incomplete data").count(),3);
   assert.match(await save(),/Observed comparison · 01.1 to 03.1/);
   await el("#cases").selectOption("01.1");

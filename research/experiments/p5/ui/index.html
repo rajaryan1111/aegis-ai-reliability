@@ -96,6 +96,7 @@
         <div class="eyebrow" id="classification"></div>
         <h2 id="lead"></h2>
         <p id="support"></p>
+        <p id="strength" class="muted"></p>
         <h3>Counterevidence and limits</h3>
         <p id="against"></p>
       </div>
@@ -124,7 +125,13 @@
     </section>
     <section>
       <h2>Ask about the evidence</h2>
+      <p class="muted" id="questionHint">Choose a question or type one below. Only the listed questions are supported. Your text stays in this tab.</p>
       <div class="filters" id="questions"></div>
+      <form class="row" id="askRecord" autocomplete="off">
+        <label for="recordQuestion">Question</label>
+        <input id="recordQuestion" maxlength="120" aria-describedby="questionHint" spellcheck="false" required>
+        <button type="submit">Ask</button>
+      </form>
       <p id="response" role="status"></p>
     </section>
     <section id="references" tabindex="-1">

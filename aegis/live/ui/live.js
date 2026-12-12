@@ -81,6 +81,10 @@ function measurements(rows, cohort) {
 
 // Match whole questions only. Free-form input never reaches a network or model.
 const questions = {
+  support:["What supports this explanation?", "What evidence supports the hypothesis?"],
+  uncertainty:["Why is the diagnosis uncertain?", "How reliable is this decision?"],
+  review:["What recovery should a human review?", "Is recovery authorized?"],
+  difference:["How do these incidents differ?", "Compare the selected incidents"],
   revisions:["Compare checkout revisions", "How do v1 and v2 compare?"],
   why:["Why did checkout latency increase?", "Why is checkout slow?", "What happened?"],
   deployment:["Did the latest deployment cause this incident?", "Was it the deployment?", "What changed?"],
@@ -92,10 +96,39 @@ const questions = {
 };
 const normalize = q => q.trim().toLowerCase().replace(/\?$/, "").replace(/ +/g, " ");
 
+function strength(p) {
+  if (p.outcome === "abstain" || p.missing.length) return "Incomplete or conflicting evidence. Resolve the gaps before assigning cause.";
+  if (p.outcome === "healthy") return "No threshold crossing in this sample. Small or intermittent changes can go undetected.";
+  return "Investigative lead only. Time attributed to a service can include unobserved resource waits.";
+}
+
+function citedAnswer(p,key) {
+  const lead = p.candidates[0];
+  if (key === "revisions") return revisionAnswer(p);
+  if (key === "support" && lead) return {text:lead.support, refs:lead.refs};
+  if (key === "review") return {
+    text:"No recovery is authorized here. " + p.next_step + " Any isolated action needs a separate scoped human approval and independent observation.",
+    refs:p.next_refs,
+  };
+  if (key === "uncertainty") return {
+    text:strength(p) + " " + p.confidence,
+    refs:[...new Set([...(lead?.refs || []),...p.next_refs])],
+  };
+  if (key === "difference") {
+    const prior = priorDecisions(p).find(item => item.id === byId("earlier").value);
+    if (!prior) return null;
+    const rows = compareDecisions(p,prior);
+    return {text:prior.id+" to "+p.id+" · "+rows.map(r=>r.service+" — "+r.difference).join(". ")+
+      ". Check request counts and both evidence columns in the open comparison.",
+      refs:rows.map(r=>r.ref)};
+  }
+  return p.answers[key];
+}
+
 function answerQuestion(p) {
   const q = normalize(byId("question").value);
   const key = Object.keys(questions).find(k => questions[k].some(item => normalize(item) === q));
-  const answer = key === "revisions" ? revisionAnswer(p) : key && p.answers[key];
+  const answer = key && citedAnswer(p,key);
   const panel = byId("answer");
   if (!answer?.text || !answer.refs?.length ||
       !answer.refs.every(ref => p.evidence.some(e => e.ref === ref))) {
@@ -103,13 +136,19 @@ function answerQuestion(p) {
     return;
   }
   panel.replaceChildren(answer.text, " ", ...refs(answer.refs));
+  if (key === "difference") {
+    byId("comparePast").open = true;
+    const link = element("a","Evidence from both decisions","ref");
+    link.href = "#comparePast";
+    panel.append(" ",link);
+  }
 }
 
 function questionPanel(p) {
   if (!p.answers) return;
   byId("questions").hidden = false;
   for (const [key, labels] of Object.entries(questions)) {
-    if (!(key === "revisions" ? revisionAnswer(p) : p.answers[key])) continue;
+    if (!citedAnswer(p,key)) continue;
     const button = element("button", labels[0]);
     button.setAttribute("aria-label",labels[0]);
     button.onclick = () => {
@@ -214,7 +253,10 @@ function showComparison(p) {
       cell.append(link," / ",selectedLink);
     }
   };
-  chooser.onchange = render;
+  chooser.onchange = () => {
+    byId("answer").replaceChildren();
+    render();
+  };
   render();
 }
 
@@ -408,7 +450,7 @@ function present() {
   byId("classification").classList.toggle("warn", p.outcome !== "healthy");
   byId("cutoff").textContent = "As of " + utc(p.cutoff);
   byId("summary").textContent = p.summary;
-  byId("confidence").textContent = p.confidence;
+  byId("confidence").textContent = strength(p) + " " + p.confidence;
   explainSeverity(p);
   byId("missing").append(...p.missing.map(item => element("li",item)));
   byId("next").textContent = p.next_step;
@@ -558,10 +600,12 @@ function download() {
     "AEGIS · Private local application · Recorded decision " + p.id,
     p.source_kind || "Owned local test environment",
     "Data sources", ...(p.sources || [{name:"OpenTelemetry",message:"Local spans"}]).map(s => [s.name,s.status,s.message,s.arrival,s.ref].join(" | ")),
-    title(p) + " · " + outcomes[p.outcome], "As of " + utc(p.cutoff), p.summary, p.confidence,
+    title(p) + " · " + outcomes[p.outcome], "As of " + utc(p.cutoff), "Working assessment", p.summary, strength(p), p.confidence,
     byId("reason").textContent,
-    ...p.missing, "", "Next check", p.next_step + " " + p.next_refs.join(" "),
-    "", "Timeline", ...p.timeline.map(item => utc(item.time) + " · " + item.label),
+    "Unresolved questions", ...p.missing,
+    "Confirm affected users, impact and attribution separately. No recovery is authorized by this report.",
+    "", "Next check", p.next_step + " " + p.next_refs.join(" "),
+    "", "Observed timeline", ...p.timeline.map(item => utc(item.time) + " · " + item.label),
     ...["onset","freshness","deployment"].map(id => byId(id).textContent), "",
     ...(p.releases ?? []).map(r => [r.service,r.environment,r.revision,r.sha,r.time,r.state,r.ref].join(" | ")),
     p.cohorts.length ? "Checkout revision | Requests | Errors | Checkout median | Inventory median | Evidence"
