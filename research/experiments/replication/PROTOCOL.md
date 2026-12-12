@@ -127,3 +127,14 @@ disk reserve over 10 GiB. Stop at two consecutive macOS availability samples
 below 10% or swap increase above 768 MiB. No new Grafana install or model.
 Check signed cut restoration and remove verification scratch. Use owner-only
 storage and existing 30-day access and deletion policy.
+
+### Pre-seal denominator clarification · 13 December 2026
+
+Before drawing sealed cases, correct the prose count of “six resolvable
+families” above to **five**. The unchanged table lists release, dependency,
+coincident, offset and weak. Across 150 first windows this gives 50 eligible
+single-source cases, 70 mandatory holds and 30 quiet controls. Every case
+remains in its original family. The measurable gate uses correct issued leads
+for eligible top-1. Unthresholded order statistics are additional comparisons.
+The exposure contrast is added only to the union hybrid. Count evidence with
+all expected arrivals and valid timing separately from raw admitted counts.
