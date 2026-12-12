@@ -58,7 +58,10 @@ def _langgraph_drive(
 
 
 def test_isolated_graph_restart(db_roles, tmp_path, monkeypatch: pytest.MonkeyPatch):
-    import orjson
+    from importlib import import_module
+
+    orjson = import_module("orjson")
+    native = import_module("orjson.orjson")
 
     calls = []
 
@@ -68,6 +71,7 @@ def test_isolated_graph_restart(db_roles, tmp_path, monkeypatch: pytest.MonkeyPa
 
     for name in ("loads", "dumps"):
         monkeypatch.setattr(orjson, name, deny)
+        monkeypatch.setattr(native, name, deny)
     monkeypatch.setattr(offline_graph, "_drive", _langgraph_drive)
     _restart(db_roles, tmp_path)
     assert not calls

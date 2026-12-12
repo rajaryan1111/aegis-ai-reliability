@@ -1,5 +1,7 @@
 # Continuation snapshot
 
+**12 December · arrival resilience.** The [separate diagnostic trial](research/experiments/resilience/REPLICATION.md) failed the shifted calibration gate. Do not tune on this test set. Keep operational defaults. Verified synthetic replay caching, PostgreSQL restore and local rollback. Prior archives and the new run have separate same-host backup copies. Off-device protection and independent evaluation remain open.
+
 **12 December · advanced intelligence and production hardening.** The [separate synthetic comparison](research/experiments/hardening/README.md) is sealed and scored. Do not tune on it. Prior failed and corrected runs and this study have verified private restores. Retain the median and operational defaults. Independent replication, approved cohorts, a separate backup and external release approval remain open. Use the [replay runbook](docs/PROTECTED_REPLAY.md) for telemetry, overload and rollback.
 
 **12 December · replay quality.** Use the current main and [protected viewer guide](docs/PROTECTED_REPLAY.md). The CLI capture failure and corrected small-sample study have separate receipts. Do not repeat held-out inference. Check [worklog](docs/WORKLOG.md) for pins.

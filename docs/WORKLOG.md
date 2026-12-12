@@ -1,5 +1,23 @@
 # Research worklog
 
+## 12 December · arrival resilience and operational recovery
+
+Started from accepted 4dacb1b on a dedicated branch with the same verified local tree. The Mac checkout metadata and preferred archive root were still read-only. Verified permissions and restored 143 prior quality files and 13 diagnostic files using a second owner-only same-host archive. Stored and restored the new study separately. SHA-256 pins follow.
+
+| Object | Manifest |
+|---|---|
+| Prior archive backup | 1b5fe6a4c3417989eaeda4f47f49de0063090084dc2702018402dd55f9d6230f |
+| Arrival archive | b926a246c2d4c21aa3bd7e0dd1b66ae3977283fbd00118b7b482a46782969888 |
+| Arrival backup | 38fdb761e4d1ae89bf05acf46647ec7c42549780b9f49ceaf89cca4f6cd305d5 |
+
+Use the archive restore command below, then [verify the study](../research/experiments/resilience/REPLICATION.md). The prior backup wraps both original archives and requires a second restore using their original manifest pins. Keep test, prediction and score files private. The one permitted reproduction ran in a fresh site-disabled tree. Paired non-cascade improvement and maintained cascade performance did not overcome the shifted calibration failure. No retuning, promotion or LLM runs.
+
+Stale support initially passed the spike check incorrectly. Requiring a recent corroborating sample fixed it before the freeze. The cache contract test initially failed due to the missing cache. The graph serializer loaded before a test-level check in CI 48976910234. Moving denial ahead of discovery passed CI 48977089140, including the optional graph test. Four unpatched isolated advisories remain. No dependencies were added to the deployed runtime.
+
+Five matched fresh-process bursts per mode gave median throughput 3106 to 9060 requests/s with line-buffered logs and 3206 to 9991 with memory logs. File sink p95 changed from 0.758 to 0.795 ms. Three-minute paired workloads produced 364 successes per version with unique traces. Old and new p50/p95/p99 were 4.477/9.932/12.243 and 0.773/4.377/7.477 ms. Peak RSS was 27,557,888 and 26,722,304 bytes with zero late sampled peak growth. This short run cannot exclude long-term leaks. The first isolated PostgreSQL restore took 252.23 ms with snapshot age 120.02 ms and exactly one post-snapshot marker absent. Local rollback rejected altered bytes and recovered five probes in 34.59 ms. No production alias switch was exercised.
+
+The loopback Lighthouse 13.8.0 mobile audit scored 100 for performance, accessibility and best practices with LCP 752 ms and CLS 0.00044. Back-forward cache, dependency chain and render-blocking diagnostics remain. The protected preview matched seven hashes. Cart showed 343 ms before and after reload. Both preview and rollback readiness passed. Anonymous deployment access redirected to login and the production alias returned 403.
+
 ## 12 December · advanced intelligence and production hardening
 
 Base a871abb. Local freeze 7930f01 and GitHub e2e379b share tree 73fb0cdfa000a7e780eafa1fa30f9237b92972e7. The original checkout denied Git metadata writes. The working checkout had the same accepted base tree. Before fitting, restored all 143 prior files from an owner-only ignored archive, verified four receipts and reproduced both held-out scores. The preferred private root denied writes. The fallback is local to the same machine. A second independent copy remains outstanding.

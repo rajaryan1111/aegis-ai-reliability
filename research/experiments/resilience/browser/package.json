@@ -1,0 +1,7 @@
+{
+  "name": "replay-lab",
+  "dependencies": {
+    "lighthouse": "13.8.0"
+  },
+  "private": true
+}

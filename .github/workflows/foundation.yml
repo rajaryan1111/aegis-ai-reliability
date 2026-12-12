@@ -49,7 +49,21 @@ jobs:
           UV_PROJECT_ENVIRONMENT: .graph-test-venv
         run: |
           uv sync --locked --group graph-test
-          uv run --no-sync python -m pytest -q tests/isolated_graph_profile.py
+          uv run --no-sync python -m scripts.run_graph_test
+  browser-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install isolated audit tooling
+        working-directory: research/experiments/resilience/browser
+        run: |
+          npm ci --ignore-scripts --no-fund
+          npm audit --audit-level=high
+      - name: Measure mobile replay on loopback only
+        run: python3 -m research.experiments.resilience.browser_lab
   advanced-model-contracts:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
