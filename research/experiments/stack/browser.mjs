@@ -64,7 +64,18 @@ try{
         supported++;
       }
     }
-    for(const q of reject){
+    for (const q of ["Compare checkout revisions", "How do v1 and v2 compare?"]) {
+      await ask(q);
+      const text = await el("#answer").innerText();
+      for(const r of p.cohorts) {
+        assert(text.includes(r.revision+" median "+r.latency_ms.toLocaleString("en-US",{maximumFractionDigits:2})+" ms"));
+      }
+      const refs=await el("#answer a").allTextContents();
+      assert(refs.includes("E4") && refs.includes("E5") && refs.every(r=>p.evidence.some(e=>e.ref===r)));
+      assert(text.includes(p.confidence));
+      supported++;
+    }
+    for(const q of [...reject,"Compare checkout revisions and roll back"]){
       await ask(q);
       assert.equal(await el("#answer a").count(),0);
       assert.match(await el("#answer").innerText(),/No cited answer/);
@@ -77,15 +88,81 @@ try{
   await el("#answer a").first().focus();
   await page.keyboard.press("Enter");
   assert.match(await page.evaluate(()=>document.activeElement.id),/^ref-/);
+  const earlier = el("#comparePast > summary");
+  const save = async () => {
+    const event = page.waitForEvent("download");
+    await el("#export").click();
+    const file = await event;
+    assert.equal(file.suggestedFilename(),"aegis-investigation.txt");
+    const text = readFileSync(await file.path(),"utf8");
+    assert(!text.includes(grant));
+    return text;
+  };
+  await el("#cases").selectOption("02.1");
+  await earlier.press("Enter");
+  const combined = await save();
+  assert.match(combined,/Observed comparison · 01.1 to 02.1/);
+  assert(!combined.includes("03.1/"));
+  assert.equal(await el("#earlier option").count(),1);
+  for (const packet of packets.slice(0,2)) {
+    for (const service of packet.services) {
+      assert(combined.split("\n").some(line=>line.split(" | ").includes(packet.id+"/"+service.ref)));
+      assert(combined.includes(packet.evidence.find(e=>e.ref===service.ref).digest));
+    }
+  }
+  assert.equal(await el("#differences tr").count(),3);
+  await el("#differences a").first().press("Enter");
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"prior-1");
+  await el("#oldSources summary").click();
+  await el("#differences a").nth(1).press("Enter");
+  assert.equal(await page.evaluate(()=>document.activeElement.id),"ref-0");
+  await el("#sources summary").click();
+  await earlier.focus();
+  const compareChecks = await audit(page);
+  assertAudit(compareChecks);
+  for(const [width,theme] of [[1370,"light"],[375,"dark"],[320,"auto"]]){
+    await page.setViewportSize({width,height:950});
+    await el("#theme").selectOption(theme);
+    await page.evaluate(()=>scrollTo(0,0));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+
+    if (process.env.AEGIS_CAPTURE_DIR && width>320) {
+      if(width<600) await el("#comparePast").evaluate(node=>node.scrollIntoView());
+      await page.screenshot({path:process.env.AEGIS_CAPTURE_DIR+"/review-"+width+".png"});
+    }
+  }
+  await earlier.press("Enter");
+  assert(!(await save()).includes("Observed comparison"));
+  await el("#cases").selectOption("03.1");
+  await earlier.press("Enter");
+  assert.equal(await el("#earlier option").count(),2);
+  await el("#earlier").selectOption("01.1");
+  assert.equal(await el("#differences").getByText("Incomplete data").count(),3);
+  assert.match(await save(),/Observed comparison · 01.1 to 03.1/);
   await el("#cases").selectOption("01.1");
+  assert(await el("#comparePast").isHidden());
+  assert.equal(await el("#oldEvidence li").count(),0);
+
+
   await el("#sourceInfo summary").click();
+  await el("#sourceInfo summary").focus();
   const checks=await audit(page);
   assertAudit(checks);
   await page.setViewportSize({width:320,height:780});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await el("#theme").selectOption("auto");
+  await el("#cases").selectOption("02.1");
+  await earlier.press("Enter");
+  await page.context().setOffline(true);
+  await el("#refresh").click();
+  await el("#error").waitFor();
+  assert(await el("#export").isDisabled());
+  assert.equal(await el("#oldEvidence li").count(),0);
+  await page.context().setOffline(false);
+  await el("#refresh").click();
+  await el("#results").waitFor();
   await el("#lock").click();
   assert.equal(await el("#question").inputValue(),"");
   assert.equal(errors,0);
-  console.log(JSON.stringify({supported,refused,errors,checks}));
+  console.log(JSON.stringify({supported,refused,errors,checks,compareChecks}));
 }finally{await browser.close()}

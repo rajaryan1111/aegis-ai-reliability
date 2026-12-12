@@ -1,5 +1,7 @@
 # AEGIS — AI Reliability Intelligence Platform
 
+[Compare two incidents](docs/STACK.md#compare-two-recorded-decisions) · [Release attribution, coverage and limits](research/experiments/diagnostics/RESULTS.md)
+
 **[Real-stack walkthrough](docs/STACK.md)** · [Connect your sources](docs/INTEGRATION.md) · [Measured results and limitations](research/experiments/stack/RESULTS.md) · [Responder study toolkit](research/experiments/responders/README.md)
 
 AEGIS helps engineers decide whether to inspect a release, a dependency or a gap in monitoring. The read-only workspace connects bounded Prometheus recordings and GitHub deployment statuses, links out to Grafana and explains the evidence behind a next check.

@@ -127,3 +127,22 @@ td meter { display:block; height:10px; margin-top:4px; min-width:32px }
   #edges li { gap:4px 8px }
   #questions button { max-width:100% }
 }
+#comparePast { margin-bottom:12px; border-bottom:1px solid var(--line) }
+#comparePast .picker { margin:8px 0 }
+#earlier { max-width:100%; margin:0 }
+#earlierCutoff, #comparePast p { font-size:14px; line-height:1.55 }
+#oldEvidence code { display:block; overflow-wrap:anywhere; font-size:12px }
+#oldEvidence li { padding-block:8px }
+#differences td { font-variant-numeric:tabular-nums }
+@media(max-width:760px) {
+  #comparePast table, #differences { display:block }
+  #comparePast thead { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
+  #differences tr { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px 0; border-bottom:1px solid var(--line) }
+  #differences td, #differences th { border:0; padding:0; text-align:left; grid-area:auto; min-width:0 }
+  #differences th { grid-column:1/-1 }
+  #differences td::before { display:block; content:attr(data-label); font-size:12px; color:var(--muted) }
+}
+#differences .ref { white-space:nowrap }
+@media(max-width:760px) {
+  #differences td:last-child { grid-column:1/-1 }
+}

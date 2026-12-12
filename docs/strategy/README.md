@@ -1,5 +1,7 @@
 # AEGIS decision brief and technical handover
 
+> **13 December · qualification follow-up.** [Measured results](../../research/experiments/diagnostics/RESULTS.md) leave the PR #16 ratings unchanged. The original decisions below are historical.
+
 > **13 December 2026.** [Real-stack evidence](../../research/experiments/stack/RESULTS.md) supersedes the earlier integration assessment only. Preserve the historical roadmap below. The next proposed decision is independent read-only source qualification followed by consented responder feasibility.
 
 > **Later integration decision.** The [workspace and software rehearsal](../../research/experiments/integration/RESULTS.md) cover the approved bounded portions of 06–08. The adoption and engineering rubrics remain unchanged.

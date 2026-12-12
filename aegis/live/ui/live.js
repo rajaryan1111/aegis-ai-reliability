@@ -77,6 +77,7 @@ function measurements(rows, cohort) {
 
 // Match whole questions only. Free-form input never reaches a network or model.
 const questions = {
+  revisions:["Compare checkout revisions", "How do v1 and v2 compare?"],
   why:["Why did checkout latency increase?", "Why is checkout slow?", "What happened?"],
   deployment:["Did the latest deployment cause this incident?", "Was it the deployment?", "What changed?"],
   affected:["Which services are affected?", "What is affected?"],
@@ -90,7 +91,7 @@ const normalize = q => q.trim().toLowerCase().replace(/\?$/, "").replace(/ +/g, 
 function answerQuestion(p) {
   const q = normalize(byId("question").value);
   const key = Object.keys(questions).find(k => questions[k].some(item => normalize(item) === q));
-  const answer = key && p.answers[key];
+  const answer = key === "revisions" ? revisionAnswer(p) : key && p.answers[key];
   const panel = byId("answer");
   if (!answer?.text || !answer.refs?.length ||
       !answer.refs.every(ref => p.evidence.some(e => e.ref === ref))) {
@@ -104,7 +105,7 @@ function questionPanel(p) {
   if (!p.answers) return;
   byId("questions").hidden = false;
   for (const [key, labels] of Object.entries(questions)) {
-    if (!p.answers[key]) continue;
+    if (!(key === "revisions" ? revisionAnswer(p) : p.answers[key])) continue;
     const button = element("button", labels[0]);
     button.setAttribute("aria-label",labels[0]);
     button.onclick = () => {
@@ -130,6 +131,109 @@ function jump(p, context) {
   const row = element("li");
   row.append(button, element("span", context, "muted"));
   return row;
+}
+
+// Work only with the verified prefix already displayed in this viewer.
+function priorDecisions(p) {
+  const index = packets.findIndex(item => item.id === p.id);
+  if (index <= 0) return [];
+  return packets.slice(0,index).reverse().filter(item =>
+    Date.parse(item.cutoff) < Date.parse(p.cutoff) &&
+    item.source_kind === p.source_kind && item.id !== p.id);
+}
+
+function compareDecisions(p, previous) {
+  return p.services.flatMap(now => {
+    const old = previous.services.find(row => row.service === now.service);
+    const evidence = previous.evidence.find(item => item.ref === old?.ref);
+    if (!old || !evidence || !p.evidence.some(item => item.ref === now.ref)) return [];
+    // Never interpret missing rows, partial cuts or unmatched ranges as improvements.
+    const complete = [now,old].every(r => r.count > 0 && Number.isFinite(r.latency_ms)) &&
+      [p,previous].every(x => x.expected == null || x.received === x.expected) &&
+      [p,previous].every(x => !x.sources || x.sources[0]?.status === "ok");
+    const describe = r => r.count > 0
+      ? ms(r.latency_ms) + " · " + (r.errors ?? "—") + "/" + r.count + " errors"
+      : "Unavailable";
+    const delta = complete ? now.latency_ms - old.latency_ms : null;
+    const difference = delta == null ? "Incomplete data" :
+      delta === 0 ? "Unchanged median" : ms(Math.abs(delta)) + (delta > 0 ? " higher" : " lower");
+    return [{service:now.service, before:describe(old), after:describe(now), difference,
+      ref:now.ref, earlier:evidence}];
+  });
+}
+
+function showComparison(p) {
+  const prior = priorDecisions(p);
+  if (!prior.length) return;
+  const chooser = byId("earlier");
+  byId("comparePast").hidden = false;
+  chooser.replaceChildren(...prior.map(option));
+  const render = () => {
+    const previous = prior.find(item => item.id === chooser.value);
+    const body = byId("differences");
+    body.replaceChildren();
+    byId("oldEvidence").replaceChildren();
+    byId("earlierCutoff").textContent = "";
+    if (!previous) return;
+    byId("earlierCutoff").textContent = "Earlier " + previous.id + " · " + utc(previous.cutoff)
+      + "   /   Selected " + p.id + " · " + utc(p.cutoff);
+    const rows = compareDecisions(p,previous);
+    for (const item of rows) {
+      const row = body.insertRow();
+      const label = element("th",item.service);
+      label.scope = "row";
+      row.append(label);
+      for (const [name,text] of [["Earlier",item.before],["Selected",item.after],["Median change",item.difference]]) {
+        const cell = row.insertCell();
+        cell.dataset.label = name;
+        cell.textContent = text;
+      }
+      const evidence = element("li");
+      evidence.id = "prior-" + row.rowIndex;
+      evidence.tabIndex = -1;
+      evidence.append(element("strong",previous.id+" / "+item.earlier.ref+" · "),
+        item.earlier.detail,element("code",item.earlier.digest));
+      byId("oldEvidence").append(evidence);
+      const link = element("a",previous.id+" · "+item.earlier.ref,"ref");
+      link.href = "#" + evidence.id;
+      link.setAttribute("aria-label","Earlier " + item.service + " evidence " + item.earlier.ref);
+      link.onclick = event => {
+        event.preventDefault();
+        byId("oldSources").open = true;
+        evidence.focus();
+      };
+      const cell = row.insertCell();
+      cell.dataset.label = "Earlier / selected";
+      const [selectedLink] = refs([item.ref]);
+      selectedLink.textContent = p.id+" · "+item.ref;
+      selectedLink.setAttribute("aria-label","Selected "+item.service+" evidence "+item.ref);
+      cell.append(link," / ",selectedLink);
+    }
+  };
+  chooser.onchange = render;
+  render();
+}
+
+function comparisonReport(p) {
+  if (!byId("comparePast").open) return [];
+  const prior = priorDecisions(p).find(item => item.id === byId("earlier").value);
+  if (!prior) return [];
+  const rows = compareDecisions(p,prior);
+  return ["", "Observed comparison · " + prior.id + " to " + p.id,
+    "Earlier cutoff " + utc(prior.cutoff), byId("comparisonLimit").textContent,
+    "Service | Earlier | Selected | Median change | Earlier ref | Selected ref",
+    ...rows.map(r => [r.service,r.before,r.after,r.difference,prior.id+"/"+r.earlier.ref,p.id+"/"+r.ref].join(" | ")),
+    "Earlier evidence", ...rows.map(r => [prior.id+"/"+r.earlier.ref,r.earlier.detail,r.earlier.digest].join(" | "))];
+}
+
+function revisionAnswer(p) {
+  const v1 = p.cohorts.find(c => c.revision === "v1");
+  const v2 = p.cohorts.find(c => c.revision === "v2");
+  if (![v1,v2].every(c => c?.count > 0 && Number.isFinite(c.latency_ms))) return;
+  const describe = c => c.revision + " median " + ms(c.latency_ms)
+    + " across " + c.count + " requests (" + c.errors + " errors).";
+  return {text:describe(v1)+" "+describe(v2)+" "+p.confidence,
+    refs:[v1.ref,v2.ref,...(p.missing.length ? p.next_refs : [])]};
 }
 
 function showHistory() {
@@ -307,6 +411,7 @@ function present() {
   byId("identifier").textContent = "Decision " + p.id;
   addSources(p);
   addContext(p);
+  showComparison(p);
   questionPanel(p);
 }
 
@@ -426,6 +531,7 @@ function download() {
     "", "Possible explanations",
     ...p.candidates.flatMap((item,i) => [`${i+1}. ${item.name}`,item.support,"Counterevidence",item.against,item.refs.join(" ")]),
     ...(p.similar?.length ? ["", "Earlier matching observations", ...p.similar.map(m=>m.id+" · "+m.reason)] : []),
+    ...comparisonReport(p),
     "", "Evidence references", ...p.evidence.map(item => [item.ref,item.detail,item.digest].join(" | ")),
   ];
   const link = element("a");

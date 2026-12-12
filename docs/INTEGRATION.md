@@ -123,3 +123,27 @@ The browser recognizes seven question families and explicit aliases using whole-
 - **Stopped viewer or expired grant.** Issue a new view command with the same UUID. The server binds only to loopback. Ctrl-C closes it and removes its code file. A forced kill can leave an inert file. An expired, altered or incomplete receipt must stay unavailable.
 - **Retention.** Under `~/AEGIS-private/integration`, each run has one UUID directory and a corresponding `keys/UUID` file. Read access expires after 30 days. Deletion is manual. Stop the viewer, check history dependencies, then remove only the verified disposable run, matching key and any local text exports. Preserve scored records and failures within the approved policy. Never delete the parent directory. Local signatures detect corruption but do not defeat a privileged account with the key.
 - **Hosting.** Only the existing [protected synthetic replay](PROTECTED_REPLAY.md) belongs in its seven-file serverless deployment. Keep new source pulls, records and local viewer out of that bundle. Future shared hosting needs revocable identity and tenant isolation, outbound policy and secret management, an always-available worker, durable scoped evidence storage, an audit custodian, lifecycle deletion, tested independent backups and explicit operational funding. No replacement or promotion is approved here.
+
+## Rotate or withdraw read access
+
+Register only an operator-approved source. For remote HTTPS, the reader checks
+every DNS answer before opening a socket. Local, non-global, reserved, mixed
+and transition addresses are denied. The connection uses a checked numeric
+peer and verifies the original hostname with system TLS trust. Only the exact
+numeric 127.0.0.1 origin is reserved for the local lab, including verified TLS.
+Do not configure a private service as a public endpoint. The current reader
+cannot authorize private-network remote sources. Keep an independent egress
+policy. System resolver delays are outside the Python socket timeout.
+
+1. Issue a replacement short-lived read grant at the provider. Use a private
+   directory, write the new single token into a separate 0600 file and atomically
+   replace the token at the registered path. Run the existing **check** command.
+   A request already in flight may use the previous grant.
+2. Withdraw the old grant at the provider. Verify denial through an authorized
+   operator check. A file rotation alone cannot revoke a remote grant.
+3. On denial, check permissions, expiration, certificate trust and the registered
+   origin. A certificate rejection ends the pull immediately. Never turn off
+   TLS verification. Rate limiting stops the pull. Try later.
+4. If the origin changes, validate it and start a new history. Never combine
+   an earlier source receipt with a different scope. Already signed local
+   evidence remains available until the owner removes it or access expires.

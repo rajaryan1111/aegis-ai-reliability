@@ -27,3 +27,7 @@ Use the [bounded local protocol](../research/experiments/stack/PROTOCOL.md) to q
 the existing adapters. Separate the owned controller's rollout clock from remote
 status publication. Retain both sources' actual provenance. Do not turn the
 read-only adapter into a deployment writer. No new trust or remediation rights.
+
+### Owner-approved amendment · 13 December 2026
+
+[Advanced diagnostics and product qualification](../research/experiments/diagnostics/PROTOCOL.md). Use the accepted trace engine with offline exclusive-time ranking only. Keep recorded receipts reproducible. Do not promote experimental scores or grant new authority.
