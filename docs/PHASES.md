@@ -1,5 +1,7 @@
 # Delivery roadmap
 
+The owner approved a separate private P6 MVP gate for sealed synthetic cases, actual local inference and AI-assisted software review. The original real-cohort, human calibration and external distribution gates remain open. [P6 decision](P6_PRIVATE_MVP_PROPOSAL.md)
+
 The owner authorized implementation on 7 December 2026 after reviewing P0. Advance only through satisfied phase gates. Effort ranges are engineering estimates for one developer. Each row specifies the deliverable, test and stop condition. Advance when the artifacts and measurements are reviewed, even if a model comparison yields a negative result.
 
 | Phase / dependency | Objective, proposed modules and technology | Requirements and acceptance | Effort and stop condition |

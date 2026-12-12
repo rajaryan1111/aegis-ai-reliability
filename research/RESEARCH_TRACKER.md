@@ -1,5 +1,7 @@
 # Research tracker
 
+The private P6 software evaluation used generator truth and a preregistered revision. The real-data inventory is metadata only. No steward, independent human evaluator or external release review was available. [Private MVP amendment](../docs/P6_PRIVATE_MVP_PROPOSAL.md)
+
 | Stage | Recorded disposition and evidence |
 |---|---|
 | R0–R1 | Ten originals preserved with byte parity at 924fe8a. [Manifest](MANIFEST.md) |

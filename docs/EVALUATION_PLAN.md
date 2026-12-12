@@ -1,5 +1,7 @@
 # Scientific evaluation protocol
 
+The owner approved a separate private P6 MVP gate for sealed synthetic cases, actual local inference and AI-assisted software review. The original real-cohort, human calibration and external distribution gates remain open. [P6 decision](P6_PRIVATE_MVP_PROPOSAL.md)
+
 **Proposed preregistration before final data access.** Freeze eligibility rules, immutable manifest, primary comparison, cost ceiling, candidate universe, prompt/tool versions, seeds, annotation rubric, thresholds and analysis code hash before producing final predictions. Log amendments in a new version. The measurements in research are feasibility observations.
 
 ## Population and splits

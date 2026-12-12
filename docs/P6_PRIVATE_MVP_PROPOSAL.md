@@ -1,0 +1,9 @@
+# Proposed decision for a private P6 MVP evaluation
+
+**Approved by the owner on 12 December 2026 for private MVP evaluation.** The P3 decision applies to the P3 local gate. It does not authorize a P6 research finding or public release.
+
+For a separate, private MVP gate, allow an AEGIS-authored synthetic held-out cohort with a sealed generator, groups, seeds, candidate sets, common masks and time cuts. Before generating test predictions, freeze the trial design, analysis revision, model weights, prompts, resource limits, training and validation choices, and supported metrics. The evaluator may use generator truth for objective detection and ranking scores. Automated checks and an explicitly identified AI-assisted review may assess the private software evidence. Record the reviewer method and limitations. Use the actual seven arms, preserve failed calls and abstentions, and publish no superiority claim from this MVP exercise. Require a zero-cost inference path and the original isolation rules.
+
+Owner review of that evidence may close a separately labelled private MVP milestone. Retain the original P6 independent review, steward-approved real cohort, human claim calibration and legal/privacy review as open gates for scientific validation and external distribution. Keep causal claim quality unavailable until its original calibration or human-label requirements are met. Existing SciFact, P2 development results and replay histories retain their original populations. Do not count them as matched P6 trials.
+
+The owner subsequently authorized autonomous private MVP execution, CI and merge, and separately authorized a verified project-local inference runtime using existing Qwen weights. No global installation, new model download or paid API is permitted. Actual measurements and the acceptance review must precede merge.
