@@ -1,5 +1,8 @@
 # AEGIS — AI Reliability Intelligence Platform
 
+**[Protected demo guide](docs/PROTECTED_REPLAY.md)** · [Developer portfolio](https://raj-aryan-portfolio-nine.vercel.app/). Hosted replay requires authorized access; no public access link is published.
+
+
 [Release guide and quick start](docs/FINAL_HANDOVER.md) · [Read-only pilot checklist](docs/PILOT_READINESS.md)
 
 [Two-minute protected walkthrough](docs/PROTECTED_REPLAY.md#investigate-a-recorded-rollout) · [Where exclusive time fails](research/experiments/replication/RESULTS.md) · [Independent reader kit](docs/READER_QUALIFICATION.md)
